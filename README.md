@@ -1,31 +1,36 @@
-# Code Mode vs Classic MCP
+# Code Mode vs Classic MCP — Interactive Architecture Demo
 
-Live architecture benchmark comparing Classic MCP tool-calling with Code Mode and dynamic tool discovery.
+Interactive architecture demo comparing Classic MCP-style tool calling with Code Mode and dynamic tool discovery.
 
-Built by Nayil. AI agents and MCP architecture demo.
+Built by Nayil Khasbutdinov. AI agents and MCP architecture demo.
 
 ## What this is
 
 A side-by-side runtime demo for SaaS and DevOps agent workloads. Both engines call the same 32 tool handlers and the same deterministic in-memory dataset covering GitHub, Linear, Stripe, Slack, and telemetry.
 
-- **Classic MCP** loads all 32 JSON schemas into context and runs a sequential tool-calling loop. Intermediate payloads stay in the model context and add round trips.
-- **Code Mode** calls `discover_tools`, receives a few typed stubs, then executes a JavaScript orchestration script in an isolated Node `vm` sandbox. The sandbox has a timeout and no `fs`, `net`, `process`, or `require` access. Only the distilled result comes back.
+- **Classic MCP** loads all 32 JSON schemas into context and runs a tool-calling loop that can batch independent calls in one round. Intermediate payloads stay in the model context.
+- **Code Mode** calls `discover_tools`, receives a few typed stubs, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
 
 The sample data is local. The tool handlers and sandbox execution are real.
 
+## Modes
+
+- **Built-in Simulation Mode** needs no API key. Handlers and the sandbox run for real. LLM turns, token bills, and round-trip latency are modeled so the architecture is visible without calling a provider.
+- **Live LLM Mode (BYOK)** uses a visitor OpenAI or Anthropic key. The key stays in browser memory and is sent only with the current request. In this mode the model discovers tools and writes the Code Mode script itself. If that script fails, the demo feeds the sanitized sandbox error back for one repair round and counts those tokens.
+
+Live OpenAI calls use `gpt-5.4-mini`. Live Anthropic calls use `claude-haiku-4-5`. Built-in cost estimates use the same `gpt-5.4-mini` list prices. The UI shows estimated cost **without prompt caching** and **with prompt caching**.
+
 ## Features
 
-- 32 MCP tools with JSON Schema definitions and working handlers
+- 32 tools with JSON Schema definitions and working handlers
 - Four multi-step scenarios:
   - Q4 churn and refund audit
   - PR velocity and stale issue triage
   - Incident root-cause correlation
   - Enterprise account health scoring
-- Side-by-side live execution, token accounting, and round-trip comparison
-- Interactive sandbox editor: inspect, edit, and re-run the Code Mode script
+- Side-by-side execution, token accounting, cached vs uncached cost, and round-trip comparison
+- Sandbox editor: inspect, edit, and re-run a Code Mode script with **Re-run edited script**
 - Schema inspector for all 32 tools and the discovered stubs
-- Built-in engine mode with no API keys
-- Optional BYOK mode: a visitor OpenAI or Anthropic key stays in browser memory and is sent only with the current request
 
 ## Local setup
 
@@ -44,8 +49,37 @@ npm run typecheck
 npm run lint
 npm run build
 npm start
+npm run capture-results
 ```
 
-## Notes
+## Capture real live runs
 
-No API key is required for the default demo. Live LLM mode is optional and never writes the visitor key to disk.
+CI has no provider key, so this repository does not ship fabricated LLM measurements. To record 5–10 real BYOK runs:
+
+```bash
+npm run build
+npm start
+OPENAI_API_KEY=... npm run capture-results
+```
+
+Or with Anthropic:
+
+```bash
+ANTHROPIC_API_KEY=... LLM_PROVIDER=anthropic npm run capture-results
+```
+
+The helper writes `results.json` from actual `/api/benchmark` streams. Do not hand-edit that file with invented numbers.
+
+## What is real vs modeled, and limitations
+
+- Built-in Simulation Mode does **not** call a live LLM. Classic and Code Mode answers come from real handlers and a real sandbox. Token counts for modeled turns are computed with `gpt-tokenizer`.
+- Live LLM Mode calls the provider named above. Classic MCP can issue parallel tool calls in one round, matching current tool-calling APIs.
+- This project does **not** embed the MCP SDK or speak MCP JSON-RPC. Both engines use an in-process tool-dispatch loop over the same handlers.
+- Prompt-cache costs are estimates. Built-in mode models a repeated schema/system prefix. Live mode uses provider usage fields when they are present.
+- Code Mode in Built-in Simulation Mode executes the checked-in scenario script. That script is an architecture illustration, not a measured model completion. Live Mode is the path where a model writes the script.
+- The sandbox runs in a worker with `node:vm`, a timeout, memory limits, and a blocked-API list. **`node:vm` is not a hardened multi-tenant security boundary.** Node documents that `vm` is not a security mechanism. A public deployment should isolate `/api/sandbox` in a container or microVM such as gVisor or Firecracker, or set `ALLOW_CUSTOM_SANDBOX=false` to disable visitor-supplied scripts.
+- No hosted demo URL is published with this repository.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

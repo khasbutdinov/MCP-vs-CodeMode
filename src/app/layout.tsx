@@ -14,9 +14,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Code Mode vs Classic MCP — Live Architecture Benchmark",
+  title: "Code Mode vs Classic MCP — Interactive Architecture Demo",
   description:
-    "Side-by-side benchmark of Classic MCP tool-calling loops versus Code Mode with dynamic tool discovery and a real server-side sandbox.",
+    "Interactive architecture demo comparing Classic MCP-style tool calling with Code Mode discovery and a real server-side sandbox.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta property="og:title" content="Code Mode vs Classic MCP — Live Architecture Benchmark" />
+        <meta property="og:title" content="Code Mode vs Classic MCP — Interactive Architecture Demo" />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />

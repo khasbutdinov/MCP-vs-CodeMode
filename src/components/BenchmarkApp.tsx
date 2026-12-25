@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buildBenchmarkRequestBody } from "@/lib/benchmark-request";
 import { isPlausibleApiKey } from "@/lib/llm/config";
+import { ANTHROPIC_LIVE_MODEL, BUILTIN_PRICING_MODEL, MODEL_PRICES, OPENAI_LIVE_MODEL } from "@/lib/pricing";
 import type {
   ComparisonMetrics,
   EngineId,
@@ -41,6 +43,9 @@ function formatMs(ms: number | undefined) {
 
 function formatUsd(n: number | undefined) {
   if (n === undefined) return "—";
+  if (n === 0) return "$0.00";
+  if (Math.abs(n) < 0.01) return `$${n.toFixed(4)}`;
+  if (Math.abs(n) < 1) return `$${n.toFixed(3)}`;
   return `$${n.toFixed(2)}`;
 }
 
@@ -177,6 +182,8 @@ export function BenchmarkApp() {
       pushTrace("codemode", "sandbox", "Sandbox started", event.scriptPreview);
     } else if (event.type === "sandbox_log") {
       pushTrace("codemode", "log", event.line);
+    } else if (event.type === "sandbox_error") {
+      pushTrace("codemode", "sandbox", `Sandbox failed, repair round ${event.repairRound}`, event.error);
     } else if (event.type === "sandbox_done") {
       pushTrace("codemode", "sandbox", `Sandbox finished in ${event.latencyMs} ms`, `${event.resultTokens} distilled tokens`, event.resultTokens);
     } else if (event.type === "engine_final") {
@@ -223,7 +230,7 @@ export function BenchmarkApp() {
       const res = await fetch("/api/benchmark", {
         method: "POST",
         headers,
-        body: JSON.stringify({ scenarioId: scenario.id, script }),
+        body: JSON.stringify(buildBenchmarkRequestBody(scenario.id)),
       });
       if (!res.ok || !res.body) {
         const text = await res.text();
@@ -291,7 +298,12 @@ export function BenchmarkApp() {
           <div className="max-w-3xl">
             <h1 className="text-[28px] leading-none font-medium tracking-tight sm:text-[40px]">Code Mode vs Classic MCP</h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-6 text-[var(--mute)]">
-              Run one scenario and watch Classic MCP load every tool schema, then compare it with Code Mode discovering a few stubs and executing a sandbox script.
+              Interactive architecture demo. Classic MCP loads every tool schema and keeps intermediate payloads in context. Code Mode discovers a few stubs and runs one sandbox script.
+            </p>
+            <p className="mt-2 text-[13px] text-[var(--mute)]">
+              {liveEnabled && isPlausibleApiKey(apiKey)
+                ? `Live LLM Mode (BYOK) using ${provider === "anthropic" ? MODEL_PRICES[ANTHROPIC_LIVE_MODEL].label : MODEL_PRICES[OPENAI_LIVE_MODEL].label}. In-process tool dispatch, not MCP JSON-RPC.`
+                : "Built-in Simulation Mode: real 32 handlers and a real sandbox, with modeled LLM turns. No external model is called."}
             </p>
             <p className="mt-2 text-[13px] text-[var(--mute)]">Built by Nayil. AI agents and MCP architecture demo.</p>
           </div>
@@ -306,7 +318,7 @@ export function BenchmarkApp() {
               className="min-h-11 border border-[var(--ink)] px-4 text-[14px]"
               onClick={() => setSettingsOpen(true)}
             >
-              {liveEnabled && isPlausibleApiKey(apiKey) ? "Live LLM on" : "Built-in engine"}
+              {liveEnabled && isPlausibleApiKey(apiKey) ? "Live LLM Mode" : "Built-in Simulation"}
             </button>
           </div>
         </div>
@@ -395,9 +407,14 @@ export function BenchmarkApp() {
                 note={comparison ? `Code Mode ${formatMs(comparison.codeModeLatencyMs)}` : undefined}
               />
               <Metric
-                label="Cost per 1,000 runs"
+                label="Cost / 1,000 runs, no cache"
                 value={comparison ? formatUsd(comparison.classicCostPerThousandUsd) : "—"}
                 note={comparison ? `Code Mode ${formatUsd(comparison.codeModeCostPerThousandUsd)}` : undefined}
+              />
+              <Metric
+                label="Cost / 1,000 runs, with cache"
+                value={comparison ? formatUsd(comparison.classicCostPerThousandUsdCached) : "—"}
+                note={comparison ? `Code Mode ${formatUsd(comparison.codeModeCostPerThousandUsdCached)}` : undefined}
               />
               <Metric
                 label="Round trips"
@@ -407,8 +424,8 @@ export function BenchmarkApp() {
           </div>
           <p className="mt-4 text-[12px] text-[var(--mute)]">
             {liveEnabled && isPlausibleApiKey(apiKey)
-              ? "Latency is measured from the live model and the tool server."
-              : "Latency includes modeled model round trips plus measured tool and sandbox time. Cost uses GPT-4o list prices."}
+              ? `Latency is measured from the live ${comparison?.pricingModel ?? (provider === "anthropic" ? ANTHROPIC_LIVE_MODEL : OPENAI_LIVE_MODEL)} call and the in-process tool handlers. Costs use that model's list prices, with and without prompt caching.`
+              : `Latency includes modeled model round trips plus measured tool and sandbox time. Built-in Simulation Mode prices tokens with ${MODEL_PRICES[BUILTIN_PRICING_MODEL].label} list prices and does not call a live LLM.`}
           </p>
           {error ? <p className="mt-3 text-[14px] text-[var(--ink)]">{error}</p> : null}
         </section>
@@ -444,7 +461,7 @@ export function BenchmarkApp() {
             <div>
               <h2 className="text-[18px] font-medium">Sandbox editor</h2>
               <p className="mt-1 text-[13px] text-[var(--mute)]">
-                Edit the Code Mode script and run it against the same tool handlers. No API key required.
+                Edit the Code Mode script and run it against the same tool handlers. Benchmark runs never treat this editor text as a Live Mode override. node:vm is not a hardened public security boundary.
               </p>
             </div>
             <div className="flex gap-2">
@@ -463,7 +480,7 @@ export function BenchmarkApp() {
                 onClick={() => void rerunSandbox()}
                 disabled={sandboxRunning}
               >
-                {sandboxRunning ? "Running sandbox" : "Re-run in sandbox"}
+                {sandboxRunning ? "Running sandbox" : "Re-run edited script"}
               </button>
             </div>
           </div>
@@ -491,7 +508,7 @@ export function BenchmarkApp() {
 
       <footer className="border-t border-[var(--ink)] px-4 py-5 text-[12px] text-[var(--mute)]">
         <div className="mx-auto max-w-[1280px]">
-          Built by Nayil. AI agents and MCP architecture demo. Sample datasets, real handlers, isolated sandbox.
+          Built by Nayil. Interactive architecture demo. Sample datasets, real handlers, worker sandbox with documented node:vm limits.
         </div>
       </footer>
 
@@ -546,9 +563,9 @@ export function BenchmarkApp() {
       {settingsOpen ? (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-[rgba(20,24,29,0.28)] p-0 sm:items-center sm:p-4">
           <div className="w-full max-w-md border border-[var(--ink)] bg-[var(--paper)] p-5">
-            <h2 className="text-[20px] font-medium">Live LLM mode</h2>
+            <h2 className="text-[20px] font-medium">Live LLM Mode (BYOK)</h2>
             <p className="mt-2 text-[14px] leading-6 text-[var(--mute)]">
-              Built-in engine mode needs no key. A visitor key stays in browser memory and is sent only with the current request. It is never written to disk.
+              Built-in Simulation Mode needs no key and does not call a live model. A visitor key stays in browser memory and is sent only with the current request. It is never written to disk. OpenAI uses {OPENAI_LIVE_MODEL}. Anthropic uses {ANTHROPIC_LIVE_MODEL}.
             </p>
             <label className="mt-4 block text-[13px]" htmlFor="provider">
               Provider
@@ -576,7 +593,7 @@ export function BenchmarkApp() {
             />
             <label className="mt-3 flex min-h-11 items-center gap-2 text-[14px]">
               <input type="checkbox" checked={liveEnabled} onChange={(e) => setLiveEnabled(e.target.checked)} />
-              Use live LLM generation for the next run
+              Use Live LLM Mode for the next run
             </label>
             <div className="mt-4 flex justify-end gap-2">
               <button

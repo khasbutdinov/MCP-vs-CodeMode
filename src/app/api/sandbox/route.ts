@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { runInSandbox, validateSandboxScript } from "@/lib/sandbox/run";
+import { customSandboxAllowed, runInSandbox, validateSandboxScript } from "@/lib/sandbox/run";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { countTokens } from "@/lib/tokens";
 
@@ -7,6 +7,16 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (!customSandboxAllowed()) {
+    return NextResponse.json(
+      {
+        error:
+          "Custom sandbox execution is disabled. node:vm is not a multi-tenant security boundary; set ALLOW_CUSTOM_SANDBOX=true only for a trusted demo.",
+      },
+      { status: 403 },
+    );
+  }
+
   const limited = rateLimit(`sandbox:${clientKey(req)}`, 30, 10 * 60_000);
   if (!limited.ok) {
     return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } });

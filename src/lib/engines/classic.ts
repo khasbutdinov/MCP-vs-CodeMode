@@ -1,8 +1,14 @@
 import { Q4_END, Q4_START, STALE_BEFORE } from "../data/dataset";
 import {
+  BUILTIN_PRICING_MODEL,
+  estimateCachedCostUsd,
+  estimateUncachedCostUsd,
+  modeledCachedInputTokens,
+  type BilledRound,
+} from "../pricing";
+import {
   contextFillPct,
   countTokens,
-  estimateCostUsd,
   modeledLlmLatencyMs,
   previewJson,
 } from "../tokens";
@@ -14,7 +20,9 @@ import { synthesizeHealth, synthesizeIncident, synthesizePr, synthesizeQ4 } from
 type Emit = (event: StreamEvent) => void;
 
 const SYSTEM_PROMPT =
-  "You are a Classic MCP agent. All tool JSON schemas are loaded into context. Call one tool at a time, read the full JSON payload, then continue until you can answer.";
+  "You are a Classic MCP agent. All tool JSON schemas are loaded into context. Call independent tools in parallel in the same round, read the full JSON payloads, then continue until you can answer.";
+
+type ParallelCall = { name: string; args: unknown };
 
 class ClassicSession {
   round = 0;
@@ -26,13 +34,18 @@ class ClassicSession {
   schemaTokens: number;
   started = Date.now();
   measuredExecMs = 0;
+  cacheablePrefixTokens: number;
+  rounds: BilledRound[] = [];
 
   constructor(
     private emit: Emit,
     question: string,
   ) {
     this.schemaTokens = allSchemaTokenCost();
-    this.contextTokens = this.schemaTokens + countTokens(SYSTEM_PROMPT) + countTokens(question);
+    const systemTokens = countTokens(SYSTEM_PROMPT);
+    const questionTokens = countTokens(question);
+    this.cacheablePrefixTokens = this.schemaTokens + systemTokens + questionTokens;
+    this.contextTokens = this.cacheablePrefixTokens;
   }
 
   loadSchemas() {
@@ -47,42 +60,74 @@ class ClassicSession {
   }
 
   async call<T>(name: string, args: unknown): Promise<T> {
+    const [result] = await this.callParallel<T>([{ name, args }]);
+    return result as T;
+  }
+
+  async callParallel<T = unknown>(calls: ParallelCall[]): Promise<T[]> {
+    if (calls.length === 0) return [];
     this.round += 1;
-    const callPayload = { name, arguments: args };
-    const callTokens = countTokens(callPayload);
+    const callPayloads = calls.map((call) => ({ name: call.name, arguments: call.args }));
+    const callTokens = callPayloads.map((payload) => countTokens(payload));
+    const outputTokens = callTokens.reduce((sum, n) => sum + n, 0);
     const inputTokens = this.contextTokens;
     this.billedInput += inputTokens;
-    this.billedOutput += callTokens;
+    this.billedOutput += outputTokens;
+    this.rounds.push({
+      inputTokens,
+      outputTokens,
+      cacheablePrefixTokens: this.cacheablePrefixTokens,
+    });
     this.emit({
       type: "llm_round",
       engine: "classic",
       round: this.round,
-      purpose: `Select and invoke ${name}`,
+      purpose:
+        calls.length === 1
+          ? `Select and invoke ${calls[0]!.name}`
+          : `Invoke ${calls.length} independent tools in parallel`,
       inputTokens,
-      outputTokens: callTokens,
+      outputTokens,
       contextFillPct: contextFillPct(this.contextTokens),
     });
-    this.emit({ type: "tool_call", engine: "classic", round: this.round, name, args, callTokens });
+
+    const results: T[] = [];
+    for (let i = 0; i < calls.length; i++) {
+      const call = calls[i]!;
+      this.emit({
+        type: "tool_call",
+        engine: "classic",
+        round: this.round,
+        name: call.name,
+        args: call.args,
+        callTokens: callTokens[i]!,
+      });
+    }
 
     const t0 = Date.now();
-    const data = executeToolOrThrow(name, args) as T;
+    const executed = calls.map((call) => executeToolOrThrow(call.name, call.args) as T);
     this.measuredExecMs += Date.now() - t0;
-    this.toolCalls += 1;
+    this.toolCalls += calls.length;
 
-    const resultTokens = countTokens(data);
-    this.intermediate += callTokens + resultTokens;
-    this.contextTokens += callTokens + resultTokens;
-    this.emit({
-      type: "tool_result",
-      engine: "classic",
-      round: this.round,
-      name,
-      resultTokens,
-      preview: previewJson(data),
-      contextTokens: this.contextTokens,
-      contextFillPct: contextFillPct(this.contextTokens),
-    });
-    return data;
+    for (let i = 0; i < calls.length; i++) {
+      const call = calls[i]!;
+      const data = executed[i]!;
+      const resultTokens = countTokens(data);
+      this.intermediate += callTokens[i]! + resultTokens;
+      this.contextTokens += callTokens[i]! + resultTokens;
+      this.emit({
+        type: "tool_result",
+        engine: "classic",
+        round: this.round,
+        name: call.name,
+        resultTokens,
+        preview: previewJson(data),
+        contextTokens: this.contextTokens,
+        contextFillPct: contextFillPct(this.contextTokens),
+      });
+      results.push(data);
+    }
+    return results;
   }
 
   finish(result: unknown): { result: unknown; metrics: EngineMetrics } {
@@ -90,6 +135,11 @@ class ClassicSession {
     const outputTokens = countTokens(result);
     this.billedInput += this.contextTokens;
     this.billedOutput += outputTokens;
+    this.rounds.push({
+      inputTokens: this.contextTokens,
+      outputTokens,
+      cacheablePrefixTokens: this.cacheablePrefixTokens,
+    });
     this.emit({
       type: "llm_round",
       engine: "classic",
@@ -116,7 +166,10 @@ class ClassicSession {
       latencyMs: modeled + this.measuredExecMs,
       modeledLlmMs: modeled,
       measuredExecMs: this.measuredExecMs,
-      estimatedCostUsd: estimateCostUsd(this.billedInput, this.billedOutput),
+      estimatedCostUsd: estimateUncachedCostUsd(this.rounds, BUILTIN_PRICING_MODEL),
+      estimatedCostUsdCached: estimateCachedCostUsd(this.rounds, BUILTIN_PRICING_MODEL),
+      pricingModel: BUILTIN_PRICING_MODEL,
+      cachedInputTokens: modeledCachedInputTokens(this.rounds, BUILTIN_PRICING_MODEL),
       contextWindowTokens: this.contextTokens + outputTokens,
       contextFillPct: contextFillPct(this.contextTokens + outputTokens),
     };
@@ -132,113 +185,115 @@ export async function runClassicBuiltin(scenarioId: ScenarioId, question: string
 
   let result: unknown;
   if (scenarioId === "q4-churn-refund-audit") {
-    const refunds = await session.call<Array<{ customer: string; amount_usd: number }>>("stripe.list_refunds", {
-      created_gte: Q4_START,
-      created_lte: Q4_END,
-      limit: 100,
-    });
-    const customers = await session.call<Array<{ id: string; name: string; slug: string; mrr_usd: number; status: string; plan: string }>>(
-      "stripe.list_customers",
-      { limit: 100 },
-    );
-    const refundedIds = [...new Set(refunds.map((r) => r.customer))];
-    for (const id of refundedIds) {
-      await session.call("stripe.get_customer", { customer_id: id });
-      await session.call("stripe.list_invoices", { customer: id, limit: 20 });
-    }
-    const issues = await session.call<Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>>(
-      "linear.list_issues",
-      { state: "open", limit: 200 },
-    );
-    const high = issues.filter((i) => i.priority === 1 || i.priority === 2).slice(0, 6);
-    for (const issue of high) {
-      await session.call("linear.get_issue", { issue_id: issue.identifier });
-    }
-    const slackHits = await session.call<Array<{ channel: string; text: string; thread_ts: string | null; ts: string; user: string; reply_count: number }>>(
-      "slack.search_messages",
-      { query: "refund churn cancel", limit: 50 },
-    );
-    for (const hit of slackHits.filter((m) => m.thread_ts && m.reply_count > 0).slice(0, 3)) {
-      await session.call("slack.get_thread", { channel: hit.channel, thread_ts: hit.thread_ts });
-    }
-    result = synthesizeQ4({ refunds, customers, issues, slackHits });
+    const [refunds, customers, issues, slackHits] = await session.callParallel([
+      { name: "stripe.list_refunds", args: { created_gte: Q4_START, created_lte: Q4_END, limit: 100 } },
+      { name: "stripe.list_customers", args: { limit: 100 } },
+      { name: "linear.list_issues", args: { state: "open", limit: 200 } },
+      { name: "slack.search_messages", args: { query: "refund churn cancel", limit: 50 } },
+    ]);
+    const refundRows = refunds as Array<{ customer: string; amount_usd: number }>;
+    const customerRows = customers as Array<{ id: string; name: string; slug: string; mrr_usd: number; status: string; plan: string }>;
+    const issueRows = issues as Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>;
+    const slackRows = slackHits as Array<{ channel: string; text: string; thread_ts: string | null; ts: string; user: string; reply_count: number }>;
+    const refundedIds = [...new Set(refundRows.map((r) => r.customer))];
+    const high = issueRows.filter((i) => i.priority === 1 || i.priority === 2).slice(0, 6);
+    const threads = slackRows.filter((m) => m.thread_ts && m.reply_count > 0).slice(0, 3);
+    await session.callParallel([
+      ...refundedIds.flatMap((id) => [
+        { name: "stripe.get_customer", args: { customer_id: id } },
+        { name: "stripe.list_invoices", args: { customer: id, limit: 20 } },
+      ]),
+      ...high.map((issue) => ({ name: "linear.get_issue", args: { issue_id: issue.identifier } })),
+      ...threads.map((hit) => ({ name: "slack.get_thread", args: { channel: hit.channel, thread_ts: hit.thread_ts } })),
+    ]);
+    result = synthesizeQ4({ refunds: refundRows, customers: customerRows, issues: issueRows, slackHits: slackRows });
   } else if (scenarioId === "pr-velocity-stale-triage") {
-    const pulls = await session.call<Array<{ number: number; title: string; linked_issue: string | null }>>("github.list_pull_requests", {
-      state: "open",
-      limit: 30,
-    });
+    const [pulls, issues, allOpen] = await session.callParallel([
+      { name: "github.list_pull_requests", args: { state: "open", limit: 30 } },
+      { name: "linear.list_issues", args: { state: "open", updated_before: STALE_BEFORE, limit: 200 } },
+      { name: "linear.list_issues", args: { state: "open", limit: 200 } },
+    ]);
+    const pullRows = pulls as Array<{ number: number; title: string; linked_issue: string | null }>;
+    const issueRows = issues as Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>;
+    const allOpenRows = allOpen as typeof issueRows;
+    const followUps: ParallelCall[] = [];
+    for (const pr of pullRows) {
+      followUps.push({ name: "github.list_check_runs", args: { pull_number: pr.number } });
+      followUps.push({ name: "github.get_pull_request", args: { pull_number: pr.number } });
+    }
+    for (const pr of pullRows.filter((p) => p.linked_issue).slice(0, 6)) {
+      followUps.push({ name: "linear.get_issue", args: { issue_id: pr.linked_issue } });
+    }
+    const followResults = await session.callParallel(followUps);
     const checks: Array<{ pull_number: number; name: string; conclusion: string | null }> = [];
-    for (const pr of pulls) {
-      const rows = await session.call<Array<{ pull_number: number; name: string; conclusion: string | null }>>("github.list_check_runs", {
-        pull_number: pr.number,
-      });
+    let cursor = 0;
+    for (let i = 0; i < pullRows.length; i++) {
+      const rows = followResults[cursor] as Array<{ pull_number: number; name: string; conclusion: string | null }>;
       checks.push(...rows);
-      await session.call("github.get_pull_request", { pull_number: pr.number });
+      cursor += 2;
     }
-    const issues = await session.call<Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>>(
-      "linear.list_issues",
-      { state: "open", updated_before: STALE_BEFORE, limit: 200 },
-    );
-    const allOpen = await session.call<typeof issues>("linear.list_issues", { state: "open", limit: 200 });
-    for (const pr of pulls.filter((p) => p.linked_issue).slice(0, 6)) {
-      await session.call("linear.get_issue", { issue_id: pr.linked_issue });
-    }
-    void issues;
-    result = synthesizePr({ pulls, issues: allOpen, checks });
+    void issueRows;
+    result = synthesizePr({ pulls: pullRows, issues: allOpenRows, checks });
   } else if (scenarioId === "incident-root-cause") {
-    const errors = await session.call<Array<{ id: string; service: string; fingerprint: string; message: string; count: number; first_seen: string }>>(
-      "telemetry.query_errors",
-      { since: "2026-12-17T00:00:00.000Z", until: "2026-12-19T00:00:00.000Z" },
-    );
-    const spike = errors.slice().sort((a, b) => b.count - a.count)[0]!;
-    await session.call("telemetry.get_error_group", { error_id: spike.id });
-    await session.call("telemetry.get_trace", { fingerprint: spike.fingerprint, service: spike.service });
-    await session.call("telemetry.list_alerts", { service: spike.service });
-    const deployments = await session.call<Array<{ id: string; sha: string; service: string; created_at: string; environment: string }>>(
-      "github.list_deployments",
-      { environment: "production" },
-    );
-    const prodDeploys = deployments
+    const [errors, deployments, slackHits] = await session.callParallel([
+      {
+        name: "telemetry.query_errors",
+        args: { since: "2026-12-17T00:00:00.000Z", until: "2026-12-19T00:00:00.000Z" },
+      },
+      { name: "github.list_deployments", args: { environment: "production" } },
+      { name: "slack.search_messages", args: { query: "HMAC deploy dep_1042", channel: "incidents", limit: 20 } },
+    ]);
+    const errorRows = errors as Array<{ id: string; service: string; fingerprint: string; message: string; count: number; first_seen: string }>;
+    const deploymentRows = deployments as Array<{ id: string; sha: string; service: string; created_at: string; environment: string }>;
+    const slackRows = slackHits as Array<{ channel: string; text: string; thread_ts: string | null; ts: string; user: string; reply_count: number }>;
+    const spike = errorRows.slice().sort((a, b) => b.count - a.count)[0]!;
+    await session.callParallel([
+      { name: "telemetry.get_error_group", args: { error_id: spike.id } },
+      { name: "telemetry.get_trace", args: { fingerprint: spike.fingerprint, service: spike.service } },
+      { name: "telemetry.list_alerts", args: { service: spike.service } },
+    ]);
+    const prodDeploys = deploymentRows
       .filter((d) => d.service === spike.service && d.created_at <= spike.first_seen)
       .sort((a, b) => a.created_at.localeCompare(b.created_at));
     const culpritDeploy = prodDeploys[prodDeploys.length - 1]!;
-    await session.call("github.list_commits", { sha: culpritDeploy.sha });
-    const commit = await session.call<{ sha: string; message: string; author: string; files: string[]; pull_number: number | null }>(
-      "github.get_commit",
-      { sha: culpritDeploy.sha },
-    );
-    const slackHits = await session.call<Array<{ channel: string; text: string; thread_ts: string | null; ts: string; user: string; reply_count: number }>>(
-      "slack.search_messages",
-      { query: "HMAC deploy dep_1042", channel: "incidents", limit: 20 },
-    );
-    const threadParent = slackHits.find((msg) => msg.thread_ts && msg.reply_count > 0) || slackHits[0];
-    const thread = threadParent
-      ? await session.call<typeof slackHits>("slack.get_thread", {
-          channel: "incidents",
-          thread_ts: threadParent.thread_ts || threadParent.ts,
-        })
-      : [];
-    result = synthesizeIncident({ errors, deployments, commit, thread });
+    const threadParent = slackRows.find((msg) => msg.thread_ts && msg.reply_count > 0) || slackRows[0];
+    const follow = await session.callParallel([
+      { name: "github.list_commits", args: { sha: culpritDeploy.sha } },
+      { name: "github.get_commit", args: { sha: culpritDeploy.sha } },
+      ...(threadParent
+        ? [{ name: "slack.get_thread", args: { channel: "incidents", thread_ts: threadParent.thread_ts || threadParent.ts } }]
+        : []),
+    ]);
+    const commitRow = follow[1] as { sha: string; message: string; author: string; files: string[]; pull_number: number | null };
+    const thread = threadParent ? (follow[2] as typeof slackRows) : [];
+    result = synthesizeIncident({ errors: errorRows, deployments: deploymentRows, commit: commitRow, thread });
   } else {
-    const customers = await session.call<Array<{ id: string; name: string; slug: string; mrr_usd: number; status: string; plan: string }>>(
-      "stripe.list_customers",
-      { limit: 100 },
-    );
-    const invoices = await session.call<Array<{ customer: string; status: string }>>("stripe.list_invoices", { limit: 200 });
-    const subscriptions = await session.call<Array<{ customer: string; status: string }>>("stripe.list_subscriptions", {});
-    const issues = await session.call<Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>>(
-      "linear.list_issues",
-      { state: "open", limit: 200 },
-    );
-    const usage = await session.call<Array<{ account_slug: string; metric: string; window: string; value: number }>>("telemetry.query_metrics", {
-      metric: "api_requests",
-    });
-    for (const customer of customers.filter((c) => c.status === "past_due" || c.plan === "enterprise").slice(0, 8)) {
-      await session.call("stripe.get_customer", { customer_id: customer.id });
-      await session.call("linear.list_issues", { state: "open", label: customer.slug, limit: 20 });
-      await session.call("telemetry.query_metrics", { account_slug: customer.slug, metric: "api_requests" });
+    const [customers, invoices, subscriptions, issues, usage] = await session.callParallel([
+      { name: "stripe.list_customers", args: { limit: 100 } },
+      { name: "stripe.list_invoices", args: { limit: 200 } },
+      { name: "stripe.list_subscriptions", args: {} },
+      { name: "linear.list_issues", args: { state: "open", limit: 200 } },
+      { name: "telemetry.query_metrics", args: { metric: "api_requests" } },
+    ]);
+    const customerRows = customers as Array<{ id: string; name: string; slug: string; mrr_usd: number; status: string; plan: string }>;
+    const invoiceRows = invoices as Array<{ customer: string; status: string }>;
+    const subscriptionRows = subscriptions as Array<{ customer: string; status: string }>;
+    const issueRows = issues as Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>;
+    const usageRows = usage as Array<{ account_slug: string; metric: string; window: string; value: number }>;
+    const fanOut: ParallelCall[] = [];
+    for (const customer of customerRows.filter((c) => c.status === "past_due" || c.plan === "enterprise").slice(0, 8)) {
+      fanOut.push({ name: "stripe.get_customer", args: { customer_id: customer.id } });
+      fanOut.push({ name: "linear.list_issues", args: { state: "open", label: customer.slug, limit: 20 } });
+      fanOut.push({ name: "telemetry.query_metrics", args: { account_slug: customer.slug, metric: "api_requests" } });
     }
-    result = synthesizeHealth({ customers, invoices, subscriptions, issues, usage });
+    await session.callParallel(fanOut);
+    result = synthesizeHealth({
+      customers: customerRows,
+      invoices: invoiceRows,
+      subscriptions: subscriptionRows,
+      issues: issueRows,
+      usage: usageRows,
+    });
   }
 
   return session.finish(result);

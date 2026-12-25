@@ -3,6 +3,7 @@ import { runBenchmark } from "@/lib/engines/run";
 import { publicErrorMessage } from "@/lib/errors";
 import { parseLiveLlmHeaders, redactSecrets } from "@/lib/llm/config";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
+import { liveModeIgnoresClientScript } from "@/lib/benchmark-request";
 import { validateSandboxScript } from "@/lib/sandbox/run";
 import type { StreamEvent } from "@/lib/types";
 
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
   }
 
   const live = liveParse.live;
+  const script = liveModeIgnoresClientScript(Boolean(live), typeof body.script === "string" ? body.script : undefined);
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -113,7 +115,7 @@ export async function POST(req: Request) {
           scenarioId: body.scenarioId as typeof body.scenarioId & string,
           emit,
           live,
-          script: typeof body.script === "string" ? body.script : undefined,
+          script,
           signal: req.signal,
         });
         await Promise.all(Object.values(chains));
