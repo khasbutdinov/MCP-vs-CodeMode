@@ -19,6 +19,7 @@ export async function runCodeModeBuiltin(
   question: string,
   emit: Emit,
   scriptOverride?: string,
+  signal?: AbortSignal,
 ) {
   emit({ type: "engine_started", engine: "codemode" });
   const started = Date.now();
@@ -84,6 +85,7 @@ export async function runCodeModeBuiltin(
 
   const sandbox = await runInSandbox(script, {
     onLog: (line) => emit({ type: "sandbox_log", engine: "codemode", line }),
+    signal,
   });
   measuredExecMs += sandbox.latencyMs;
 

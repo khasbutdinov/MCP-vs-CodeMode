@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isPlausibleApiKey } from "@/lib/llm/config";
 import type {
   ComparisonMetrics,
   EngineId,
@@ -212,7 +213,10 @@ export function BenchmarkApp() {
     setRunning(true);
     try {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (liveEnabled && apiKey.trim()) {
+      if (liveEnabled) {
+        if (!isPlausibleApiKey(apiKey)) {
+          throw new Error("Enter a valid API key before using live LLM mode.");
+        }
         headers["x-llm-provider"] = provider;
         headers["x-llm-key"] = apiKey.trim();
       }
@@ -237,7 +241,11 @@ export function BenchmarkApp() {
         for (const chunk of chunks) {
           const line = chunk.split("\n").find((l) => l.startsWith("data: "));
           if (!line) continue;
-          applyEvent(JSON.parse(line.slice(6)) as StreamEvent);
+          try {
+            applyEvent(JSON.parse(line.slice(6)) as StreamEvent);
+          } catch {
+            throw new Error("Benchmark stream returned a malformed event.");
+          }
         }
       }
     } catch (err) {
@@ -256,8 +264,12 @@ export function BenchmarkApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ script }),
       });
-      const data = (await res.json()) as { stdout: string[]; result: unknown; error?: string; latencyMs: number; ok: boolean };
-      setSandboxOut({ stdout: data.stdout ?? [], result: data.result, error: data.error, latencyMs: data.latencyMs });
+      const data = (await res.json()) as { stdout?: string[]; result?: unknown; error?: string; latencyMs?: number; ok?: boolean };
+      if (!res.ok) {
+        setSandboxOut({ stdout: [], result: null, error: data.error ?? `Sandbox failed (${res.status})`, latencyMs: 0 });
+        return;
+      }
+      setSandboxOut({ stdout: data.stdout ?? [], result: data.result ?? null, error: data.error, latencyMs: data.latencyMs ?? 0 });
       if (data.ok) setCodeResult(data.result);
     } catch (err) {
       setSandboxOut({ stdout: [], result: null, error: err instanceof Error ? err.message : "Sandbox failed", latencyMs: 0 });
@@ -294,7 +306,7 @@ export function BenchmarkApp() {
               className="min-h-11 border border-[var(--ink)] px-4 text-[14px]"
               onClick={() => setSettingsOpen(true)}
             >
-              {liveEnabled && apiKey ? "Live LLM on" : "Built-in engine"}
+              {liveEnabled && isPlausibleApiKey(apiKey) ? "Live LLM on" : "Built-in engine"}
             </button>
           </div>
         </div>
@@ -394,7 +406,7 @@ export function BenchmarkApp() {
             </dl>
           </div>
           <p className="mt-4 text-[12px] text-[var(--mute)]">
-            {liveEnabled && apiKey
+            {liveEnabled && isPlausibleApiKey(apiKey)
               ? "Latency is measured from the live model and the tool server."
               : "Latency includes modeled model round trips plus measured tool and sandbox time. Cost uses GPT-4o list prices."}
           </p>
@@ -466,7 +478,7 @@ export function BenchmarkApp() {
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               <pre className="mono max-w-full overflow-auto border-t border-[var(--rule)] pt-3 text-[12px] text-[var(--mute)]">
                 {sandboxOut.stdout.length ? sandboxOut.stdout.join("\n") : "No stdout"}
-                {sandboxOut.error ? `\nError: ${sandboxOut.error}` : ""}
+                {sandboxOut.error ? `\n${sandboxOut.error}` : ""}
                 {`\nLatency ${sandboxOut.latencyMs} ms`}
               </pre>
               <pre className="mono max-w-full overflow-auto border-t border-[var(--rule)] pt-3 text-[12px]">

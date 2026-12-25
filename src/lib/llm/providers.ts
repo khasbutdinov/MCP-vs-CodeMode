@@ -1,5 +1,6 @@
 import { listTools } from "../tools/registry";
 import { DISCOVER_TOOLS_SCHEMA } from "../tools/discover";
+import { redactSecrets } from "./config";
 
 export type LlmToolCall = { id: string; name: string; arguments: unknown };
 export type LlmTurn = {
@@ -19,10 +20,16 @@ function fromProviderName(name: string): string {
   return tool?.name ?? name.replaceAll("_", ".");
 }
 
+function requestSignal(signal?: AbortSignal): AbortSignal {
+  const timeout = AbortSignal.timeout(30_000);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
 export async function completeOpenAI(options: {
   apiKey: string;
   messages: unknown[];
   tools: unknown[];
+  signal?: AbortSignal;
 }): Promise<LlmTurn> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -36,10 +43,11 @@ export async function completeOpenAI(options: {
       messages: options.messages,
       ...(options.tools.length ? { tools: options.tools, tool_choice: "auto" } : {}),
     }),
+    signal: requestSignal(options.signal),
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`OpenAI request failed (${res.status}): ${text.slice(0, 240)}`);
+    throw new Error(`OpenAI request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
   }
   const json = (await res.json()) as {
     usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -69,6 +77,7 @@ export async function completeAnthropic(options: {
   system: string;
   messages: unknown[];
   tools: unknown[];
+  signal?: AbortSignal;
 }): Promise<LlmTurn> {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -85,10 +94,11 @@ export async function completeAnthropic(options: {
       messages: options.messages,
       ...(options.tools.length ? { tools: options.tools } : {}),
     }),
+    signal: requestSignal(options.signal),
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Anthropic request failed (${res.status}): ${text.slice(0, 240)}`);
+    throw new Error(`Anthropic request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
   }
   const json = (await res.json()) as {
     usage?: { input_tokens?: number; output_tokens?: number };

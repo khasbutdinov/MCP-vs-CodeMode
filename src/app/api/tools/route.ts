@@ -8,6 +8,9 @@ export const runtime = "nodejs";
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const query = url.searchParams.get("discover");
+  if (query && query.length > 500) {
+    return NextResponse.json({ error: "Discover query is too long." }, { status: 400 });
+  }
   const tools = listTools().map((tool) => ({
     ...tool,
     tokens: schemaTokenCost(tool),

@@ -30,6 +30,7 @@ export async function runClassicLive(
   question: string,
   live: LiveLlmConfig,
   emit: Emit,
+  signal?: AbortSignal,
 ) {
   emit({ type: "engine_started", engine: "classic" });
   const schemaTokens = allSchemaTokenCost();
@@ -63,12 +64,13 @@ export async function runClassicLive(
     round += 1;
     const turn =
       live.provider === "openai"
-        ? await completeOpenAI({ apiKey: live.apiKey, messages: openaiMessages, tools: openaiClassicTools() })
+        ? await completeOpenAI({ apiKey: live.apiKey, messages: openaiMessages, tools: openaiClassicTools(), signal })
         : await completeAnthropic({
             apiKey: live.apiKey,
             system,
             messages: anthropicMessages,
             tools: anthropicClassicTools(),
+            signal,
           });
     billedInput += turn.inputTokens;
     billedOutput += turn.outputTokens;
@@ -186,6 +188,7 @@ export async function runCodeModeLive(
   live: LiveLlmConfig,
   emit: Emit,
   scriptOverride?: string,
+  signal?: AbortSignal,
 ) {
   emit({ type: "engine_started", engine: "codemode" });
   const scenario = getScenario(scenarioId)!;
@@ -205,12 +208,14 @@ export async function runCodeModeLive(
             { role: "user", content: question },
           ],
           tools: openaiDiscoverTools(),
+          signal,
         })
       : await completeAnthropic({
           apiKey: live.apiKey,
           system: discoverSystem,
           messages: [{ role: "user", content: question }],
           tools: anthropicDiscoverTools(),
+          signal,
         });
   billedInput += discoverTurn.inputTokens;
   billedOutput += discoverTurn.outputTokens;
@@ -254,12 +259,14 @@ export async function runCodeModeLive(
               { role: "user", content: question },
             ],
             tools: [],
+            signal,
           })
         : await completeAnthropic({
             apiKey: live.apiKey,
             system: writeSystem,
             messages: [{ role: "user", content: question }],
             tools: [],
+            signal,
           });
     billedInput += writeTurn.inputTokens;
     billedOutput += writeTurn.outputTokens;
@@ -278,6 +285,7 @@ export async function runCodeModeLive(
   emit({ type: "sandbox_start", engine: "codemode", scriptPreview: script.slice(0, 240) });
   const sandbox = await runInSandbox(script, {
     onLog: (line) => emit({ type: "sandbox_log", engine: "codemode", line }),
+    signal,
   });
   measuredExecMs += sandbox.latencyMs;
   if (!sandbox.ok) {

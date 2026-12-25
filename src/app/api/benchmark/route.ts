@@ -1,19 +1,13 @@
 import { isScenarioId } from "@/lib/scenarios/catalog";
 import { runBenchmark } from "@/lib/engines/run";
+import { publicErrorMessage } from "@/lib/errors";
+import { parseLiveLlmHeaders, redactSecrets } from "@/lib/llm/config";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import type { LiveLlmConfig, StreamEvent } from "@/lib/types";
+import { validateSandboxScript } from "@/lib/sandbox/run";
+import type { StreamEvent } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function readLiveConfig(req: Request): LiveLlmConfig | null {
-  const provider = req.headers.get("x-llm-provider");
-  const apiKey = req.headers.get("x-llm-key");
-  if (!apiKey) return null;
-  if (provider !== "openai" && provider !== "anthropic") return null;
-  if (apiKey.length < 8 || apiKey.length > 256) return null;
-  return { provider, apiKey };
-}
 
 export async function POST(req: Request) {
   const limited = rateLimit(`bench:${clientKey(req)}`, 20, 10 * 60_000);
@@ -41,17 +35,56 @@ export async function POST(req: Request) {
     });
   }
 
-  const live = readLiveConfig(req);
+  if (body.script !== undefined) {
+    if (typeof body.script !== "string") {
+      return new Response(JSON.stringify({ error: "Script must be a string." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    const invalid = validateSandboxScript(body.script);
+    if (invalid) {
+      return new Response(JSON.stringify({ error: invalid }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+
+  const liveParse = parseLiveLlmHeaders(req.headers);
+  if (!liveParse.ok) {
+    return new Response(JSON.stringify({ error: liveParse.error }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const live = liveParse.live;
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        try {
+          controller.close();
+        } catch {
+          // The client may already have cancelled the stream.
+        }
+      };
       const chains: Record<string, Promise<void>> = {
         classic: Promise.resolve(),
         codemode: Promise.resolve(),
         shared: Promise.resolve(),
       };
       const write = (event: StreamEvent) => {
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        if (closed || req.signal.aborted) return;
+        try {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        } catch {
+          closed = true;
+        }
       };
       const paceMs = (event: StreamEvent) => {
         if (event.type === "tool_result" || event.type === "llm_round" || event.type === "discover") return 70;
@@ -71,19 +104,29 @@ export async function POST(req: Request) {
           await new Promise((resolve) => setTimeout(resolve, paceMs(event)));
         });
       };
+      const onAbort = () => {
+        closed = true;
+      };
+      req.signal.addEventListener("abort", onAbort, { once: true });
       try {
         await runBenchmark({
           scenarioId: body.scenarioId as typeof body.scenarioId & string,
           emit,
           live,
           script: typeof body.script === "string" ? body.script : undefined,
+          signal: req.signal,
         });
         await Promise.all(Object.values(chains));
       } catch (err) {
-        write({ type: "run_error", error: err instanceof Error ? err.message : "Benchmark failed." });
+        const message = redactSecrets(publicErrorMessage(err, "Benchmark failed."), live?.apiKey);
+        write({ type: "run_error", error: message });
       } finally {
-        controller.close();
+        req.signal.removeEventListener("abort", onAbort);
+        close();
       }
+    },
+    cancel() {
+      // Client disconnected; req.signal abort stops remaining work.
     },
   });
 
