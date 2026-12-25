@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { buildBenchmarkRequestBody, liveModeIgnoresClientScript } from "../src/lib/benchmark-request";
+import { benchmarkRejectsClientScript, buildBenchmarkRequestBody } from "../src/lib/benchmark-request";
 import { getDefaultScript } from "../src/lib/scenarios/scripts";
 import type { StreamEvent } from "../src/lib/types";
 
@@ -36,10 +36,8 @@ describe("Live Mode request and repair path", () => {
     const body = buildBenchmarkRequestBody("q4-churn-refund-audit");
     expect(body).toEqual({ scenarioId: "q4-churn-refund-audit" });
     expect(body).not.toHaveProperty("script");
-    expect(liveModeIgnoresClientScript(true, getDefaultScript("q4-churn-refund-audit"))).toBeUndefined();
-    expect(liveModeIgnoresClientScript(false, getDefaultScript("q4-churn-refund-audit"))).toBe(
-      getDefaultScript("q4-churn-refund-audit"),
-    );
+    expect(benchmarkRejectsClientScript(getDefaultScript("q4-churn-refund-audit"))).toBe(true);
+    expect(benchmarkRejectsClientScript(undefined)).toBe(false);
   });
 
   it("lets the live model write Code Mode and retries once after a sandbox error", async () => {

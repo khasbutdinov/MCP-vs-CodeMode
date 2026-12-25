@@ -196,6 +196,4 @@ export function synthesizeHealth(input: {
   };
 }
 
-export function canonicalAnswer(value: unknown): string {
-  return JSON.stringify(value);
-}
+export { canonicalAnswer } from "./compare";
