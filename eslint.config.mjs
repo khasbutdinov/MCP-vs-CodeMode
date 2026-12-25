@@ -18,7 +18,6 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
-      "sandbox-worker.cjs",
       "src/lib/sandbox/worker.cjs",
     ],
   },

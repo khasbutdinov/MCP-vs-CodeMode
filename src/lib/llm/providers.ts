@@ -1,5 +1,6 @@
 import { listTools } from "../tools/registry";
 import { DISCOVER_TOOLS_SCHEMA } from "../tools/discover";
+import { ANTHROPIC_LIVE_MODEL, OPENAI_LIVE_MODEL } from "../pricing";
 import { redactSecrets } from "./config";
 
 export type LlmToolCall = { id: string; name: string; arguments: unknown };
@@ -8,6 +9,8 @@ export type LlmTurn = {
   toolCalls: LlmToolCall[];
   inputTokens: number;
   outputTokens: number;
+  cachedInputTokens: number;
+  cacheWriteTokens: number;
 };
 
 function toProviderName(name: string): string {
@@ -38,8 +41,9 @@ export async function completeOpenAI(options: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: OPENAI_LIVE_MODEL,
       temperature: 0,
+      parallel_tool_calls: options.tools.length > 0,
       messages: options.messages,
       ...(options.tools.length ? { tools: options.tools, tool_choice: "auto" } : {}),
     }),
@@ -50,7 +54,11 @@ export async function completeOpenAI(options: {
     throw new Error(`OpenAI request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
   }
   const json = (await res.json()) as {
-    usage?: { prompt_tokens?: number; completion_tokens?: number };
+    usage?: {
+      prompt_tokens?: number;
+      completion_tokens?: number;
+      prompt_tokens_details?: { cached_tokens?: number };
+    };
     choices?: Array<{
       message?: {
         content?: string | null;
@@ -69,6 +77,8 @@ export async function completeOpenAI(options: {
     toolCalls,
     inputTokens: json.usage?.prompt_tokens ?? 0,
     outputTokens: json.usage?.completion_tokens ?? 0,
+    cachedInputTokens: json.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+    cacheWriteTokens: 0,
   };
 }
 
@@ -79,6 +89,11 @@ export async function completeAnthropic(options: {
   tools: unknown[];
   signal?: AbortSignal;
 }): Promise<LlmTurn> {
+  const tools = options.tools.map((tool, index) =>
+    index === options.tools.length - 1 && tool && typeof tool === "object"
+      ? { ...(tool as Record<string, unknown>), cache_control: { type: "ephemeral" } }
+      : tool,
+  );
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -87,12 +102,12 @@ export async function completeAnthropic(options: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "claude-3-5-haiku-latest",
-      max_tokens: 2000,
+      model: ANTHROPIC_LIVE_MODEL,
+      max_tokens: 4000,
       temperature: 0,
-      system: options.system,
+      system: [{ type: "text", text: options.system, cache_control: { type: "ephemeral" } }],
       messages: options.messages,
-      ...(options.tools.length ? { tools: options.tools } : {}),
+      ...(tools.length ? { tools } : {}),
     }),
     signal: requestSignal(options.signal),
   });
@@ -101,7 +116,12 @@ export async function completeAnthropic(options: {
     throw new Error(`Anthropic request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
   }
   const json = (await res.json()) as {
-    usage?: { input_tokens?: number; output_tokens?: number };
+    usage?: {
+      input_tokens?: number;
+      output_tokens?: number;
+      cache_read_input_tokens?: number;
+      cache_creation_input_tokens?: number;
+    };
     content?: Array<{ type: string; text?: string; id?: string; name?: string; input?: unknown }>;
   };
   const toolCalls: LlmToolCall[] = [];
@@ -112,11 +132,16 @@ export async function completeAnthropic(options: {
       toolCalls.push({ id: block.id, name: fromProviderName(block.name), arguments: block.input ?? {} });
     }
   }
+  const uncached = json.usage?.input_tokens ?? 0;
+  const cached = json.usage?.cache_read_input_tokens ?? 0;
+  const written = json.usage?.cache_creation_input_tokens ?? 0;
   return {
     text,
     toolCalls,
-    inputTokens: json.usage?.input_tokens ?? 0,
+    inputTokens: uncached + cached + written,
     outputTokens: json.usage?.output_tokens ?? 0,
+    cachedInputTokens: cached,
+    cacheWriteTokens: written,
   };
 }
 

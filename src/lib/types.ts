@@ -62,6 +62,9 @@ export type EngineMetrics = {
   modeledLlmMs: number;
   measuredExecMs: number;
   estimatedCostUsd: number;
+  estimatedCostUsdCached: number;
+  pricingModel: string;
+  cachedInputTokens: number;
   contextWindowTokens: number;
   contextFillPct: number;
 };
@@ -74,6 +77,9 @@ export type ComparisonMetrics = {
   codeModeLatencyMs: number;
   classicCostPerThousandUsd: number;
   codeModeCostPerThousandUsd: number;
+  classicCostPerThousandUsdCached: number;
+  codeModeCostPerThousandUsdCached: number;
+  pricingModel: string;
   answersMatch: boolean;
 };
 
@@ -138,6 +144,12 @@ export type StreamEvent =
       engine: EngineId;
       latencyMs: number;
       resultTokens: number;
+    }
+  | {
+      type: "sandbox_error";
+      engine: EngineId;
+      error: string;
+      repairRound: number;
     }
   | {
       type: "engine_final";

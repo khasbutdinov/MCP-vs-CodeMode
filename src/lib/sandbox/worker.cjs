@@ -1,5 +1,9 @@
 "use strict";
 
+// Single source of truth for the Code Mode sandbox worker.
+// node:vm is not a security boundary for untrusted public traffic.
+// Keep this file as the only worker implementation; do not duplicate it.
+
 const { parentPort } = require("node:worker_threads");
 const vm = require("node:vm");
 

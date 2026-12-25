@@ -1,6 +1,10 @@
 import type { ComparisonMetrics, EngineMetrics } from "../types";
 import { canonicalAnswer } from "./synthesize";
 
+function perThousand(cost: number): number {
+  return Math.round(cost * 1000 * 10000) / 10000;
+}
+
 export function compareEngines(
   classic: EngineMetrics,
   codeMode: EngineMetrics,
@@ -16,8 +20,11 @@ export function compareEngines(
     codeModeRoundTrips: codeMode.roundTrips,
     classicLatencyMs: classic.latencyMs,
     codeModeLatencyMs: codeMode.latencyMs,
-    classicCostPerThousandUsd: Math.round(classic.estimatedCostUsd * 1000 * 100) / 100,
-    codeModeCostPerThousandUsd: Math.round(codeMode.estimatedCostUsd * 1000 * 100) / 100,
+    classicCostPerThousandUsd: perThousand(classic.estimatedCostUsd),
+    codeModeCostPerThousandUsd: perThousand(codeMode.estimatedCostUsd),
+    classicCostPerThousandUsdCached: perThousand(classic.estimatedCostUsdCached),
+    codeModeCostPerThousandUsdCached: perThousand(codeMode.estimatedCostUsdCached),
+    pricingModel: classic.pricingModel,
     answersMatch: canonicalAnswer(classicResult) === canonicalAnswer(codeModeResult),
   };
 }

@@ -1,12 +1,18 @@
 import { Worker } from "node:worker_threads";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { publicErrorMessage } from "../errors";
 import { executeTool } from "../tools/handlers";
 import type { SandboxRunResult } from "../types";
-import { SANDBOX_WORKER_SOURCE } from "./worker-source";
 
+/**
+ * node:vm is not a hardened multi-tenant security boundary.
+ * Node's own documentation warns that vm is not a security mechanism.
+ * This worker still applies timeouts, memory caps, a blocked-API list, and an
+ * empty environment, which is enough for a local architecture demo. A public
+ * deployment should isolate /api/sandbox in a container or microVM
+ * (gVisor, Firecracker) or set ALLOW_CUSTOM_SANDBOX=false.
+ */
 const MAX_SCRIPT_CHARS = 24_000;
 const DEFAULT_TIMEOUT_MS = 4_000;
 const MAX_CONCURRENT_WORKERS = 4;
@@ -30,6 +36,14 @@ const BLOCKED = [
 
 let activeWorkers = 0;
 
+export const SANDBOX_WORKER_RELATIVE_PATH = "src/lib/sandbox/worker.cjs";
+
+export function customSandboxAllowed(): boolean {
+  const raw = process.env.ALLOW_CUSTOM_SANDBOX;
+  if (raw === undefined || raw.trim() === "") return true;
+  return raw === "1" || raw.toLowerCase() === "true";
+}
+
 export function validateSandboxScript(script: string): string | null {
   if (typeof script !== "string" || script.trim().length === 0) return "Script is empty.";
   if (script.length > MAX_SCRIPT_CHARS) return `Script exceeds ${MAX_SCRIPT_CHARS} characters.`;
@@ -39,19 +53,15 @@ export function validateSandboxScript(script: string): string | null {
   return null;
 }
 
-function workerPath(): string {
+export function resolveSandboxWorkerPath(): string {
   const candidates = [
-    path.join(process.cwd(), "src/lib/sandbox/worker.cjs"),
-    path.join(process.cwd(), "sandbox-worker.cjs"),
+    path.join(process.cwd(), SANDBOX_WORKER_RELATIVE_PATH),
+    path.join(process.cwd(), "MCP-vs-CodeMode", SANDBOX_WORKER_RELATIVE_PATH),
   ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
-  const dir = path.join(os.tmpdir(), "code-mode-sandbox");
-  mkdirSync(dir, { recursive: true });
-  const fallback = path.join(dir, "worker.cjs");
-  writeFileSync(fallback, SANDBOX_WORKER_SOURCE);
-  return fallback;
+  throw new Error("Sandbox worker is missing.");
 }
 
 function clipStdout(lines: unknown): string[] {
@@ -86,7 +96,7 @@ export async function runInSandbox(
   activeWorkers += 1;
 
   return await new Promise<SandboxRunResult>((resolve) => {
-    const worker = new Worker(workerPath(), {
+    const worker = new Worker(resolveSandboxWorkerPath(), {
       env: {},
       execArgv: [],
       resourceLimits: {

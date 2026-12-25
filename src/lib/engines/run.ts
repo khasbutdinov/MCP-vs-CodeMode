@@ -1,3 +1,4 @@
+import { liveModeIgnoresClientScript } from "../benchmark-request";
 import { publicErrorMessage } from "../errors";
 import { redactSecrets } from "../llm/config";
 import { getScenario } from "../scenarios/catalog";
@@ -32,13 +33,15 @@ export async function runBenchmark(options: {
     startedAt: new Date().toISOString(),
   });
 
+  const scriptOverride = liveModeIgnoresClientScript(Boolean(options.live), options.script);
+
   const classicPromise = options.live
     ? runClassicLive(scenario.id, scenario.question, options.live, options.emit, options.signal)
     : runClassicBuiltin(scenario.id, scenario.question, options.emit);
 
   const codePromise = options.live
-    ? runCodeModeLive(scenario.id, scenario.question, options.live, options.emit, options.script, options.signal)
-    : runCodeModeBuiltin(scenario.id, scenario.question, options.emit, options.script, options.signal);
+    ? runCodeModeLive(scenario.id, scenario.question, options.live, options.emit, undefined, options.signal)
+    : runCodeModeBuiltin(scenario.id, scenario.question, options.emit, scriptOverride, options.signal);
 
   const [classicSettled, codeSettled] = await Promise.allSettled([classicPromise, codePromise]);
 

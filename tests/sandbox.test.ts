@@ -1,7 +1,24 @@
+import { existsSync, readdirSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { runInSandbox, validateSandboxScript } from "../src/lib/sandbox/run";
+import {
+  resolveSandboxWorkerPath,
+  runInSandbox,
+  SANDBOX_WORKER_RELATIVE_PATH,
+  validateSandboxScript,
+} from "../src/lib/sandbox/run";
 
 describe("sandbox isolation and timeout guards", () => {
+  it("loads a single sandbox worker source of truth", () => {
+    const workerPath = resolveSandboxWorkerPath();
+    expect(workerPath.endsWith(SANDBOX_WORKER_RELATIVE_PATH)).toBe(true);
+    expect(existsSync(workerPath)).toBe(true);
+    expect(existsSync(path.join(process.cwd(), "sandbox-worker.cjs"))).toBe(false);
+    expect(existsSync(path.join(process.cwd(), "src/lib/sandbox/worker-source.ts"))).toBe(false);
+    const sandboxDir = readdirSync(path.join(process.cwd(), "src/lib/sandbox"));
+    expect(sandboxDir.filter((name) => name.includes("worker")).sort()).toEqual(["worker.cjs"]);
+  });
+
   it("executes a real script against tool handlers", async () => {
     const result = await runInSandbox(`
       const customers = await stripe.list_customers({ limit: 5 });

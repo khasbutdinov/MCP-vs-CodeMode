@@ -4,6 +4,7 @@ import { runCodeModeBuiltin } from "../src/lib/engines/codemode";
 import { compareEngines } from "../src/lib/engines/compare";
 import { SCENARIOS } from "../src/lib/scenarios/catalog";
 import { canonicalAnswer } from "../src/lib/engines/synthesize";
+import type { StreamEvent } from "../src/lib/types";
 
 describe("execution pipelines", () => {
   for (const scenario of SCENARIOS) {
@@ -22,11 +23,24 @@ describe("execution pipelines", () => {
       const comparison = compareEngines(classic.metrics, code.metrics, classic.result, code.result);
       expect(comparison.answersMatch).toBe(true);
       expect(comparison.tokensSavedPct).toBeGreaterThan(20);
+      expect(comparison.classicCostPerThousandUsdCached).toBeLessThan(comparison.classicCostPerThousandUsd);
+      expect(comparison.codeModeCostPerThousandUsd).toBeGreaterThan(0);
+      expect(classic.metrics.estimatedCostUsdCached).toBeLessThan(classic.metrics.estimatedCostUsd);
       expect(classicEvents).toContain("schemas_loaded");
       expect(codeEvents).toContain("discover");
       expect(codeEvents).toContain("sandbox_done");
     });
   }
+
+  it("batches independent Classic MCP tool calls in the same round", async () => {
+    const events: StreamEvent[] = [];
+    const classic = await runClassicBuiltin("q4-churn-refund-audit", "q", (event) => events.push(event));
+    const firstRoundCalls = events.filter((event) => event.type === "tool_call" && event.round === 1);
+    expect(firstRoundCalls.length).toBeGreaterThan(1);
+    expect(classic.metrics.toolCalls).toBeGreaterThan(classic.metrics.roundTrips);
+    const sequentialWouldNeed = classic.metrics.toolCalls + 1;
+    expect(classic.metrics.roundTrips).toBeLessThan(sequentialWouldNeed);
+  });
 
   it("produces scenario-specific facts from real tool results", async () => {
     const q4 = await runCodeModeBuiltin("q4-churn-refund-audit", "q", () => undefined);

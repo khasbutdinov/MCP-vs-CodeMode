@@ -1,11 +1,16 @@
+import { publicErrorMessage } from "../errors";
+import {
+  estimateCachedCostUsd,
+  estimateUncachedCostUsd,
+  modeledCachedInputTokens,
+  pricingModelForProvider,
+  type BilledRound,
+} from "../pricing";
 import { runInSandbox } from "../sandbox/run";
 import { getScenario } from "../scenarios/catalog";
-import { getDefaultScript } from "../scenarios/scripts";
 import {
   contextFillPct,
   countTokens,
-  estimateCostUsd,
-  modeledLlmLatencyMs,
   previewJson,
 } from "../tokens";
 import { discoverTools } from "../tools/discover";
@@ -19,11 +24,23 @@ import {
   completeOpenAI,
   openaiClassicTools,
   openaiDiscoverTools,
+  type LlmTurn,
 } from "./providers";
 
 type Emit = (event: StreamEvent) => void;
 
 const MAX_CLASSIC_ROUNDS = 16;
+const MAX_CODE_REPAIRS = 1;
+
+function recordTurn(rounds: BilledRound[], turn: LlmTurn, cacheablePrefixTokens: number) {
+  rounds.push({
+    inputTokens: turn.inputTokens,
+    outputTokens: turn.outputTokens,
+    cacheablePrefixTokens,
+    cachedInputTokens: turn.cachedInputTokens,
+    cacheWriteTokens: turn.cacheWriteTokens,
+  });
+}
 
 export async function runClassicLive(
   scenarioId: ScenarioId,
@@ -44,7 +61,7 @@ export async function runClassicLive(
   });
 
   const system =
-    "You are a Classic MCP agent. Use the provided tools one or more at a time. After you have enough evidence, reply with a single JSON object and no markdown.";
+    "You are a Classic MCP agent. Independent tools may be called in parallel in the same turn. After you have enough evidence, reply with a single JSON object and no markdown.";
   let billedInput = 0;
   let billedOutput = 0;
   let toolCalls = 0;
@@ -52,6 +69,9 @@ export async function runClassicLive(
   let round = 0;
   let measuredExecMs = 0;
   const started = Date.now();
+  const model = pricingModelForProvider(live.provider);
+  const rounds: BilledRound[] = [];
+  const cacheablePrefixTokens = schemaTokens + countTokens(system) + countTokens(question);
 
   const openaiMessages: unknown[] = [
     { role: "system", content: system },
@@ -74,11 +94,16 @@ export async function runClassicLive(
           });
     billedInput += turn.inputTokens;
     billedOutput += turn.outputTokens;
+    recordTurn(rounds, turn, cacheablePrefixTokens);
     emit({
       type: "llm_round",
       engine: "classic",
       round,
-      purpose: turn.toolCalls.length ? "Model requested tool calls" : "Model produced a final answer",
+      purpose: turn.toolCalls.length
+        ? turn.toolCalls.length === 1
+          ? "Model requested a tool call"
+          : `Model requested ${turn.toolCalls.length} parallel tool calls`
+        : "Model produced a final answer",
       inputTokens: turn.inputTokens,
       outputTokens: turn.outputTokens,
       contextFillPct: contextFillPct(billedInput),
@@ -111,7 +136,6 @@ export async function runClassicLive(
       });
     }
 
-    const toolResultsAnthropic: unknown[] = [];
     for (const call of turn.toolCalls) {
       emit({
         type: "tool_call",
@@ -121,9 +145,16 @@ export async function runClassicLive(
         args: call.arguments,
         callTokens: countTokens(call),
       });
-      const t0 = Date.now();
-      const outcome = executeTool(call.name, call.arguments);
-      measuredExecMs += Date.now() - t0;
+    }
+
+    const t0 = Date.now();
+    const outcomes = turn.toolCalls.map((call) => executeTool(call.name, call.arguments));
+    measuredExecMs += Date.now() - t0;
+
+    const toolResultsAnthropic: unknown[] = [];
+    for (let i = 0; i < turn.toolCalls.length; i++) {
+      const call = turn.toolCalls[i]!;
+      const outcome = outcomes[i]!;
       toolCalls += 1;
       const payload = outcome.ok ? outcome.data : { error: outcome.error };
       const resultTokens = countTokens(payload);
@@ -174,12 +205,43 @@ export async function runClassicLive(
     latencyMs: Date.now() - started,
     modeledLlmMs: Date.now() - started - measuredExecMs,
     measuredExecMs,
-    estimatedCostUsd: estimateCostUsd(billedInput, billedOutput),
+    estimatedCostUsd: estimateUncachedCostUsd(rounds, model),
+    estimatedCostUsdCached: estimateCachedCostUsd(rounds, model),
+    pricingModel: model,
+    cachedInputTokens: modeledCachedInputTokens(rounds, model),
     contextWindowTokens: billedInput,
     contextFillPct: contextFillPct(billedInput),
   };
   emit({ type: "engine_final", engine: "classic", result, metrics });
   return { result, metrics };
+}
+
+async function completeTurn(
+  live: LiveLlmConfig,
+  system: string,
+  user: string,
+  tools: { openai: unknown[]; anthropic: unknown[] },
+  signal?: AbortSignal,
+  extraMessages?: { openai: unknown[]; anthropic: unknown[] },
+): Promise<LlmTurn> {
+  if (live.provider === "openai") {
+    return completeOpenAI({
+      apiKey: live.apiKey,
+      messages: extraMessages?.openai ?? [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      tools: tools.openai,
+      signal,
+    });
+  }
+  return completeAnthropic({
+    apiKey: live.apiKey,
+    system,
+    messages: extraMessages?.anthropic ?? [{ role: "user", content: user }],
+    tools: tools.anthropic,
+    signal,
+  });
 }
 
 export async function runCodeModeLive(
@@ -196,33 +258,27 @@ export async function runCodeModeLive(
   let billedInput = 0;
   let billedOutput = 0;
   let measuredExecMs = 0;
+  let round = 0;
+  const model = pricingModelForProvider(live.provider);
+  const rounds: BilledRound[] = [];
 
   const discoverSystem =
     "Call discover_tools with a focused query for this task. Do not answer the question yet.";
-  const discoverTurn =
-    live.provider === "openai"
-      ? await completeOpenAI({
-          apiKey: live.apiKey,
-          messages: [
-            { role: "system", content: discoverSystem },
-            { role: "user", content: question },
-          ],
-          tools: openaiDiscoverTools(),
-          signal,
-        })
-      : await completeAnthropic({
-          apiKey: live.apiKey,
-          system: discoverSystem,
-          messages: [{ role: "user", content: question }],
-          tools: anthropicDiscoverTools(),
-          signal,
-        });
+  const discoverTurn = await completeTurn(
+    live,
+    discoverSystem,
+    question,
+    { openai: openaiDiscoverTools(), anthropic: anthropicDiscoverTools() },
+    signal,
+  );
+  round += 1;
   billedInput += discoverTurn.inputTokens;
   billedOutput += discoverTurn.outputTokens;
+  recordTurn(rounds, discoverTurn, countTokens(discoverSystem) + countTokens(question));
   emit({
     type: "llm_round",
     engine: "codemode",
-    round: 1,
+    round,
     purpose: "Discover a small set of typed SDK stubs",
     inputTokens: discoverTurn.inputTokens,
     outputTokens: discoverTurn.outputTokens,
@@ -246,48 +302,69 @@ export async function runCodeModeLive(
     contextFillPct: contextFillPct(stubTokens),
   });
 
-  let script = scriptOverride;
+  const stubText = discovered.map((d) => d.stub).join("\n\n");
+  const writeSystem = `You write one JavaScript async script for a sandbox. Available APIs:\n${stubText}\nNamespaces are objects: await stripe.list_refunds({...}). The script must return the distilled JSON answer. Return only JavaScript, no markdown.`;
+
+  let script = scriptOverride?.trim() ? scriptOverride : "";
   if (!script) {
-    const stubText = discovered.map((d) => d.stub).join("\n\n");
-    const writeSystem = `You write one JavaScript async script for a sandbox. Available APIs:\n${stubText}\nNamespaces are objects: await stripe.list_refunds({...}). The script must return the distilled JSON answer. Return only JavaScript, no markdown.`;
-    const writeTurn =
-      live.provider === "openai"
-        ? await completeOpenAI({
-            apiKey: live.apiKey,
-            messages: [
-              { role: "system", content: writeSystem },
-              { role: "user", content: question },
-            ],
-            tools: [],
-            signal,
-          })
-        : await completeAnthropic({
-            apiKey: live.apiKey,
-            system: writeSystem,
-            messages: [{ role: "user", content: question }],
-            tools: [],
-            signal,
-          });
+    const writeTurn = await completeTurn(live, writeSystem, question, { openai: [], anthropic: [] }, signal);
+    round += 1;
     billedInput += writeTurn.inputTokens;
     billedOutput += writeTurn.outputTokens;
+    recordTurn(rounds, writeTurn, countTokens(writeSystem) + countTokens(question));
     emit({
       type: "llm_round",
       engine: "codemode",
-      round: 2,
+      round,
       purpose: "Generate the orchestration script",
       inputTokens: writeTurn.inputTokens,
       outputTokens: writeTurn.outputTokens,
       contextFillPct: contextFillPct(writeTurn.inputTokens),
     });
-    script = stripFences(writeTurn.text) || getDefaultScript(scenarioId);
+    script = stripFences(writeTurn.text);
   }
 
-  emit({ type: "sandbox_start", engine: "codemode", scriptPreview: script.slice(0, 240) });
-  const sandbox = await runInSandbox(script, {
-    onLog: (line) => emit({ type: "sandbox_log", engine: "codemode", line }),
-    signal,
-  });
+  let sandbox = await runGeneratedScript(script, emit, signal);
   measuredExecMs += sandbox.latencyMs;
+  let repairs = 0;
+
+  while (!sandbox.ok && repairs < MAX_CODE_REPAIRS && !scriptOverride) {
+    repairs += 1;
+    const sanitized = publicErrorMessage(sandbox.error ?? "Sandbox failed.", "Sandbox failed.");
+    emit({
+      type: "sandbox_error",
+      engine: "codemode",
+      error: sanitized,
+      repairRound: repairs,
+    });
+    const repairUser = [
+      question,
+      "",
+      "The previous script failed in the sandbox. Fix it and return only JavaScript.",
+      "Previous script:",
+      script || "(empty)",
+      "Sanitized error:",
+      sanitized,
+    ].join("\n");
+    const repairTurn = await completeTurn(live, writeSystem, repairUser, { openai: [], anthropic: [] }, signal);
+    round += 1;
+    billedInput += repairTurn.inputTokens;
+    billedOutput += repairTurn.outputTokens;
+    recordTurn(rounds, repairTurn, countTokens(writeSystem) + countTokens(question));
+    emit({
+      type: "llm_round",
+      engine: "codemode",
+      round,
+      purpose: "Repair the orchestration script after a sandbox error",
+      inputTokens: repairTurn.inputTokens,
+      outputTokens: repairTurn.outputTokens,
+      contextFillPct: contextFillPct(repairTurn.inputTokens),
+    });
+    script = stripFences(repairTurn.text);
+    sandbox = await runGeneratedScript(script, emit, signal);
+    measuredExecMs += sandbox.latencyMs;
+  }
+
   if (!sandbox.ok) {
     emit({ type: "engine_error", engine: "codemode", error: sandbox.error ?? "Sandbox failed" });
     throw new Error(sandbox.error ?? "Sandbox failed");
@@ -302,8 +379,8 @@ export async function runCodeModeLive(
   const outputTokens = countTokens(sandbox.result);
   const metrics: EngineMetrics = {
     engine: "codemode",
-    roundTrips: scriptOverride ? 1 : 2,
-    toolCalls: 0,
+    roundTrips: round,
+    toolCalls: 1,
     tokens: {
       schemas: stubTokens,
       intermediate: 0,
@@ -313,14 +390,32 @@ export async function runCodeModeLive(
     billedInputTokens: billedInput,
     billedOutputTokens: billedOutput,
     latencyMs: Date.now() - started,
-    modeledLlmMs: modeledLlmLatencyMs(2, billedInput),
+    modeledLlmMs: Date.now() - started - measuredExecMs,
     measuredExecMs,
-    estimatedCostUsd: estimateCostUsd(billedInput, billedOutput),
+    estimatedCostUsd: estimateUncachedCostUsd(rounds, model),
+    estimatedCostUsdCached: estimateCachedCostUsd(rounds, model),
+    pricingModel: model,
+    cachedInputTokens: modeledCachedInputTokens(rounds, model),
     contextWindowTokens: billedInput,
     contextFillPct: contextFillPct(billedInput),
   };
   emit({ type: "engine_final", engine: "codemode", result: sandbox.result, metrics });
   return { result: sandbox.result, metrics, script, stdout: sandbox.stdout };
+}
+
+async function runGeneratedScript(
+  script: string,
+  emit: Emit,
+  signal?: AbortSignal,
+) {
+  emit({ type: "sandbox_start", engine: "codemode", scriptPreview: (script || "(empty script)").slice(0, 240) });
+  if (!script.trim()) {
+    return { ok: false, result: null, stdout: [] as string[], error: "Model returned an empty script.", latencyMs: 0, timedOut: false };
+  }
+  return runInSandbox(script, {
+    onLog: (line) => emit({ type: "sandbox_log", engine: "codemode", line }),
+    signal,
+  });
 }
 
 function parseMaybeJson(text: string): unknown {
@@ -342,6 +437,6 @@ function parseMaybeJson(text: string): unknown {
   }
 }
 
-function stripFences(text: string): string {
+export function stripFences(text: string): string {
   return text.replace(/^```(?:javascript|js|ts)?\s*/i, "").replace(/```$/i, "").trim();
 }

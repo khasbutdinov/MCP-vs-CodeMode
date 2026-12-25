@@ -1,4 +1,10 @@
 import { encode } from "gpt-tokenizer";
+import {
+  BUILTIN_PRICING_MODEL,
+  estimateUncachedCostUsd,
+  type BilledRound,
+  type PricingModelId,
+} from "./pricing";
 
 export const CONTEXT_WINDOW = 128_000;
 
@@ -27,12 +33,18 @@ export function previewJson(value: unknown, maxChars = 2400): string {
   return `${text.slice(0, maxChars)}…`;
 }
 
-/** GPT-4o list prices used only for the public cost estimate. */
-export const PRICE_INPUT_PER_MILLION = 2.5;
-export const PRICE_OUTPUT_PER_MILLION = 10;
-
-export function estimateCostUsd(inputTokens: number, outputTokens: number): number {
-  return (inputTokens / 1_000_000) * PRICE_INPUT_PER_MILLION + (outputTokens / 1_000_000) * PRICE_OUTPUT_PER_MILLION;
+/** Uncached list-price estimate for a single pair of token totals. */
+export function estimateCostUsd(
+  inputTokens: number,
+  outputTokens: number,
+  model: PricingModelId = BUILTIN_PRICING_MODEL,
+): number {
+  const round: BilledRound = {
+    inputTokens,
+    outputTokens,
+    cacheablePrefixTokens: 0,
+  };
+  return estimateUncachedCostUsd([round], model);
 }
 
 export function modeledLlmLatencyMs(roundTrips: number, billedInputTokens: number): number {

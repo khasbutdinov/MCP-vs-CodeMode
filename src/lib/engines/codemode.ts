@@ -1,9 +1,15 @@
+import {
+  BUILTIN_PRICING_MODEL,
+  estimateCachedCostUsd,
+  estimateUncachedCostUsd,
+  modeledCachedInputTokens,
+  type BilledRound,
+} from "../pricing";
 import { runInSandbox } from "../sandbox/run";
 import { getDefaultScript } from "../scenarios/scripts";
 import {
   contextFillPct,
   countTokens,
-  estimateCostUsd,
   modeledLlmLatencyMs,
 } from "../tokens";
 import { DISCOVER_TOOLS_SCHEMA, discoverTools } from "../tools/discover";
@@ -26,21 +32,29 @@ export async function runCodeModeBuiltin(
   let measuredExecMs = 0;
   let billedInput = 0;
   let billedOutput = 0;
+  const rounds: BilledRound[] = [];
 
   const discoverSchemaTokens = countTokens(DISCOVER_TOOLS_SCHEMA);
   const questionTokens = countTokens(question) + countTokens(SYSTEM_PROMPT);
   let contextTokens = discoverSchemaTokens + questionTokens;
+  const discoverPrefix = contextTokens;
 
   billedInput += contextTokens;
   const discoverCall = { name: "discover_tools", arguments: { query: scenarioId, limit: 5 } };
-  billedOutput += countTokens(discoverCall);
+  const discoverOutput = countTokens(discoverCall);
+  billedOutput += discoverOutput;
+  rounds.push({
+    inputTokens: contextTokens,
+    outputTokens: discoverOutput,
+    cacheablePrefixTokens: discoverPrefix,
+  });
   emit({
     type: "llm_round",
     engine: "codemode",
     round: 1,
     purpose: "Call discover_tools instead of loading 32 schemas",
     inputTokens: contextTokens,
-    outputTokens: countTokens(discoverCall),
+    outputTokens: discoverOutput,
     contextFillPct: contextFillPct(contextTokens),
   });
 
@@ -72,11 +86,16 @@ export async function runCodeModeBuiltin(
   billedInput += contextTokens;
   const scriptTokens = countTokens(script);
   billedOutput += scriptTokens;
+  rounds.push({
+    inputTokens: contextTokens,
+    outputTokens: scriptTokens,
+    cacheablePrefixTokens: countTokens(SYSTEM_PROMPT) + countTokens(question),
+  });
   emit({
     type: "llm_round",
     engine: "codemode",
     round: 2,
-    purpose: "Write one orchestration script against the discovered stubs",
+    purpose: "Modeled turn: write one orchestration script against the discovered stubs",
     inputTokens: contextTokens,
     outputTokens: scriptTokens,
     contextFillPct: contextFillPct(contextTokens),
@@ -106,7 +125,7 @@ export async function runCodeModeBuiltin(
   const metrics: EngineMetrics = {
     engine: "codemode",
     roundTrips: 2,
-    toolCalls: 0,
+    toolCalls: 1,
     tokens: {
       schemas: discoverSchemaTokens + stubTokens,
       intermediate: 0,
@@ -118,7 +137,10 @@ export async function runCodeModeBuiltin(
     latencyMs: modeled + measuredExecMs,
     modeledLlmMs: modeled,
     measuredExecMs,
-    estimatedCostUsd: estimateCostUsd(billedInput, billedOutput),
+    estimatedCostUsd: estimateUncachedCostUsd(rounds, BUILTIN_PRICING_MODEL),
+    estimatedCostUsdCached: estimateCachedCostUsd(rounds, BUILTIN_PRICING_MODEL),
+    pricingModel: BUILTIN_PRICING_MODEL,
+    cachedInputTokens: modeledCachedInputTokens(rounds, BUILTIN_PRICING_MODEL),
     contextWindowTokens: contextTokens + scriptTokens,
     contextFillPct: contextFillPct(contextTokens + scriptTokens),
   };
