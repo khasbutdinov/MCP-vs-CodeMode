@@ -40,9 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# captured live BYOK runs stay local unless the owner chooses to publish real measurements
-/results.json
-
 # editor / local artifacts
 .idea/
 .vscode/

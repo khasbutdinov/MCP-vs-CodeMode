@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { runClassicBuiltin } from "../src/lib/engines/classic";
 import { runCodeModeBuiltin } from "../src/lib/engines/codemode";
-import { compareEngines } from "../src/lib/engines/compare";
+import { answersEqual, compareEngines } from "../src/lib/engines/compare";
 import { SCENARIOS } from "../src/lib/scenarios/catalog";
-import { canonicalAnswer } from "../src/lib/engines/synthesize";
 import type { StreamEvent } from "../src/lib/types";
 
 describe("execution pipelines", () => {
@@ -18,7 +17,7 @@ describe("execution pipelines", () => {
       expect(classic.metrics.tokens.schemas).toBeGreaterThan(code.metrics.tokens.schemas);
       expect(classic.metrics.toolCalls).toBeGreaterThan(4);
       expect(code.metrics.roundTrips).toBe(2);
-      expect(canonicalAnswer(classic.result)).toBe(canonicalAnswer(code.result));
+      expect(answersEqual(classic.result, code.result)).toBe(true);
 
       const comparison = compareEngines(classic.metrics, code.metrics, classic.result, code.result);
       expect(comparison.answersMatch).toBe(true);
@@ -40,6 +39,17 @@ describe("execution pipelines", () => {
     expect(classic.metrics.toolCalls).toBeGreaterThan(classic.metrics.roundTrips);
     const sequentialWouldNeed = classic.metrics.toolCalls + 1;
     expect(classic.metrics.roundTrips).toBeLessThan(sequentialWouldNeed);
+  });
+
+  it("does not issue a discarded Linear list call in the PR triage scenario", async () => {
+    const events: StreamEvent[] = [];
+    await runClassicBuiltin("pr-velocity-stale-triage", "q", (event) => events.push(event));
+    const issueListCalls = events.filter(
+      (event): event is Extract<StreamEvent, { type: "tool_call" }> =>
+        event.type === "tool_call" && event.name === "linear.list_issues",
+    );
+    expect(issueListCalls).toHaveLength(1);
+    expect(issueListCalls[0]?.args).toEqual({ state: "open", limit: 200 });
   });
 
   it("produces scenario-specific facts from real tool results", async () => {

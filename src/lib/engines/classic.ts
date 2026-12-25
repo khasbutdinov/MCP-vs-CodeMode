@@ -1,4 +1,4 @@
-import { Q4_END, Q4_START, STALE_BEFORE } from "../data/dataset";
+import { Q4_END, Q4_START } from "../data/dataset";
 import {
   BUILTIN_PRICING_MODEL,
   estimateCachedCostUsd,
@@ -208,14 +208,12 @@ export async function runClassicBuiltin(scenarioId: ScenarioId, question: string
     ]);
     result = synthesizeQ4({ refunds: refundRows, customers: customerRows, issues: issueRows, slackHits: slackRows });
   } else if (scenarioId === "pr-velocity-stale-triage") {
-    const [pulls, issues, allOpen] = await session.callParallel([
+    const [pulls, issues] = await session.callParallel([
       { name: "github.list_pull_requests", args: { state: "open", limit: 30 } },
-      { name: "linear.list_issues", args: { state: "open", updated_before: STALE_BEFORE, limit: 200 } },
       { name: "linear.list_issues", args: { state: "open", limit: 200 } },
     ]);
     const pullRows = pulls as Array<{ number: number; title: string; linked_issue: string | null }>;
     const issueRows = issues as Array<{ identifier: string; title: string; priority: number; state: string; labels: string[]; updatedAt: string }>;
-    const allOpenRows = allOpen as typeof issueRows;
     const followUps: ParallelCall[] = [];
     for (const pr of pullRows) {
       followUps.push({ name: "github.list_check_runs", args: { pull_number: pr.number } });
@@ -232,8 +230,7 @@ export async function runClassicBuiltin(scenarioId: ScenarioId, question: string
       checks.push(...rows);
       cursor += 2;
     }
-    void issueRows;
-    result = synthesizePr({ pulls: pullRows, issues: allOpenRows, checks });
+    result = synthesizePr({ pulls: pullRows, issues: issueRows, checks });
   } else if (scenarioId === "incident-root-cause") {
     const [errors, deployments, slackHits] = await session.callParallel([
       {

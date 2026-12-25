@@ -3,8 +3,7 @@ import { runBenchmark } from "@/lib/engines/run";
 import { publicErrorMessage } from "@/lib/errors";
 import { parseLiveLlmHeaders, redactSecrets } from "@/lib/llm/config";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
-import { liveModeIgnoresClientScript } from "@/lib/benchmark-request";
-import { validateSandboxScript } from "@/lib/sandbox/run";
+import { benchmarkRejectsClientScript } from "@/lib/benchmark-request";
 import type { StreamEvent } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -19,9 +18,9 @@ export async function POST(req: Request) {
     });
   }
 
-  let body: { scenarioId?: string; script?: string };
+  let body: { scenarioId?: string; script?: unknown };
   try {
-    body = (await req.json()) as { scenarioId?: string; script?: string };
+    body = (await req.json()) as { scenarioId?: string; script?: unknown };
   } catch {
     return new Response(JSON.stringify({ error: "Invalid JSON body." }), {
       status: 400,
@@ -36,20 +35,16 @@ export async function POST(req: Request) {
     });
   }
 
-  if (body.script !== undefined) {
-    if (typeof body.script !== "string") {
-      return new Response(JSON.stringify({ error: "Script must be a string." }), {
+  if (benchmarkRejectsClientScript(body.script)) {
+    return new Response(
+      JSON.stringify({
+        error: "Custom scripts are not accepted on /api/benchmark. Re-run an edited script through /api/sandbox.",
+      }),
+      {
         status: 400,
         headers: { "Content-Type": "application/json" },
-      });
-    }
-    const invalid = validateSandboxScript(body.script);
-    if (invalid) {
-      return new Response(JSON.stringify({ error: invalid }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
+      },
+    );
   }
 
   const liveParse = parseLiveLlmHeaders(req.headers);
@@ -61,7 +56,6 @@ export async function POST(req: Request) {
   }
 
   const live = liveParse.live;
-  const script = liveModeIgnoresClientScript(Boolean(live), typeof body.script === "string" ? body.script : undefined);
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -115,7 +109,6 @@ export async function POST(req: Request) {
           scenarioId: body.scenarioId as typeof body.scenarioId & string,
           emit,
           live,
-          script,
           signal: req.signal,
         });
         await Promise.all(Object.values(chains));
