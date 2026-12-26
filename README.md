@@ -68,7 +68,7 @@ Or with Anthropic:
 ANTHROPIC_API_KEY=... LLM_PROVIDER=anthropic npm run capture-results
 ```
 
-The helper writes `results.json` from actual `/api/benchmark` streams. Do not hand-edit that file with invented numbers.
+The helper writes `results.json` from actual `/api/benchmark` streams after each completed run, so earlier captures survive a later failure. If a run fails, the error names the engine and its message. Do not hand-edit that file with invented numbers.
 
 ## What is real vs modeled, and limitations
 
@@ -77,7 +77,7 @@ The helper writes `results.json` from actual `/api/benchmark` streams. Do not ha
 - This project does **not** embed the MCP SDK or speak MCP JSON-RPC. Both engines use an in-process tool-dispatch loop over the same handlers.
 - Prompt-cache costs are estimates. Built-in mode models a repeated schema/system prefix. Live mode uses provider usage fields when they are present.
 - Code Mode in Built-in Simulation Mode executes the checked-in scenario script. That script is an architecture illustration, not a measured model completion. Live Mode is the path where a model writes the script.
-- The sandbox runs in a worker with `node:vm`, a timeout, memory limits, and a blocked-API list. **`node:vm` is not a hardened multi-tenant security boundary.** Node documents that `vm` is not a security mechanism. A public deployment should isolate `/api/sandbox` in a container or microVM such as gVisor or Firecracker, or set `ALLOW_CUSTOM_SANDBOX=false` to disable visitor-supplied scripts.
+- The sandbox runs in a worker with `node:vm`, a timeout, memory limits, a 256 tool-call safety cap, and a blocked-API list. **`node:vm` is not a hardened multi-tenant security boundary.** Node documents that `vm` is not a security mechanism. A public deployment should isolate `/api/sandbox` in a container or microVM such as gVisor or Firecracker, or set `ALLOW_CUSTOM_SANDBOX=false` to disable visitor-supplied scripts.
 - No hosted demo URL is published with this repository.
 
 ## License

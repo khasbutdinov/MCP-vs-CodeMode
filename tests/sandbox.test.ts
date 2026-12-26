@@ -134,4 +134,34 @@ describe("sandbox isolation and timeout guards", () => {
     const result = await runInSandbox(`return eval("1+1");`);
     expect(result.ok).toBe(false);
   });
+
+  it("allows more than 64 tool calls for multi-account scripts", async () => {
+    const result = await runInSandbox(
+      `
+      let n = 0;
+      for (let i = 0; i < 80; i++) {
+        await stripe.list_customers({ limit: 1 });
+        n += 1;
+      }
+      return { n };
+    `,
+      { timeoutMs: 15_000 },
+    );
+    expect(result.ok).toBe(true);
+    expect(result.result).toEqual({ n: 80 });
+  });
+
+  it("stops a script that exceeds the 256 tool-call safety cap", async () => {
+    const result = await runInSandbox(
+      `
+      for (let i = 0; i < 257; i++) {
+        await stripe.list_customers({ limit: 1 });
+      }
+      return { ok: true };
+    `,
+      { timeoutMs: 20_000 },
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error ?? "").toMatch(/Sandbox exceeded 256 tool calls/);
+  });
 });

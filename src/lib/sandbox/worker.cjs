@@ -10,7 +10,7 @@ const vm = require("node:vm");
 const MAX_STDOUT_LINES = 80;
 const MAX_STDOUT_LINE_CHARS = 500;
 const MAX_RESULT_CHARS = 100_000;
-const MAX_TOOL_CALLS = 64;
+const MAX_TOOL_CALLS = 256;
 const VM_TIMEOUT_MS = 2500;
 
 let context = null;
