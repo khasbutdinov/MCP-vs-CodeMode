@@ -13,7 +13,8 @@ import {
   countTokens,
   previewJson,
 } from "../tokens";
-import { discoverTools } from "../tools/discover";
+import { classicLiveSystemPrompt, codeModeWriteSystemPrompt } from "../scenarios/guidance";
+import { discoverTools, formatDiscoveredSdk } from "../tools/discover";
 import { executeTool } from "../tools/handlers";
 import { allMcpSchemas, allSchemaTokenCost } from "../tools/registry";
 import type { EngineMetrics, LiveLlmConfig, ScenarioId, StreamEvent } from "../types";
@@ -60,8 +61,7 @@ export async function runClassicLive(
     preview: previewJson(allMcpSchemas(), 280),
   });
 
-  const system =
-    "You are a Classic MCP agent. Independent tools may be called in parallel in the same turn. After you have enough evidence, reply with a single JSON object and no markdown.";
+  const system = classicLiveSystemPrompt(scenarioId);
   let billedInput = 0;
   let billedOutput = 0;
   let toolCalls = 0;
@@ -302,8 +302,8 @@ export async function runCodeModeLive(
     contextFillPct: contextFillPct(stubTokens),
   });
 
-  const stubText = discovered.map((d) => d.stub).join("\n\n");
-  const writeSystem = `You write one JavaScript async script for a sandbox. Available APIs:\n${stubText}\nNamespaces are objects: await stripe.list_refunds({...}). The script must return the distilled JSON answer. Return only JavaScript, no markdown.`;
+  const stubText = formatDiscoveredSdk(discovered);
+  const writeSystem = codeModeWriteSystemPrompt(scenarioId, stubText);
 
   let script = scriptOverride?.trim() ? scriptOverride : "";
   if (!script) {
@@ -341,6 +341,7 @@ export async function runCodeModeLive(
       question,
       "",
       "The previous script failed in the sandbox. Fix it and return only JavaScript.",
+      "The script already runs inside an async function body. Call namespace.method APIs, do not wrap the script in an unreturned async IIFE, and end with return <finalAnswer>;.",
       "Previous script:",
       script || "(empty)",
       "Sanitized error:",
@@ -412,10 +413,19 @@ async function runGeneratedScript(
   if (!script.trim()) {
     return { ok: false, result: null, stdout: [] as string[], error: "Model returned an empty script.", latencyMs: 0, timedOut: false };
   }
-  return runInSandbox(script, {
+  const sandbox = await runInSandbox(script, {
     onLog: (line) => emit({ type: "sandbox_log", engine: "codemode", line }),
     signal,
   });
+  if (sandbox.ok && (sandbox.result === null || sandbox.result === undefined)) {
+    return {
+      ...sandbox,
+      ok: false,
+      error:
+        "Sandbox returned null. The script already runs inside an async function body and must end with return <finalAnswer>; do not wrap it in an unreturned async IIFE.",
+    };
+  }
+  return sandbox;
 }
 
 function parseMaybeJson(text: string): unknown {

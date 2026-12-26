@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DATASET } from "../src/lib/data/dataset";
 import { executeTool } from "../src/lib/tools/handlers";
-import { allSchemaTokenCost, listTools, NAMESPACES } from "../src/lib/tools/registry";
-import { discoverTools } from "../src/lib/tools/discover";
+import { allSchemaTokenCost, listTools, NAMESPACES, sdkMethodName, toSdkStub } from "../src/lib/tools/registry";
+import { discoverTools, formatDiscoveredSdk } from "../src/lib/tools/discover";
 import { SCENARIOS } from "../src/lib/scenarios/catalog";
 
 describe("32-tool registry", () => {
@@ -52,6 +52,34 @@ describe("32-tool registry", () => {
       const found = discoverTools(scenario.discoverQuery, 5);
       expect(found.length).toBeGreaterThanOrEqual(3);
       expect(found.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("emits discovery stubs as sandbox namespace.method bindings, never underscore globals", () => {
+    for (const tool of listTools()) {
+      const stub = toSdkStub(tool);
+      const method = sdkMethodName(tool);
+      expect(stub).toContain(`await ${tool.namespace}.${method}(args)`);
+      expect(stub).toContain(`declare const ${tool.namespace}:`);
+      expect(stub).toContain(`${method}(args:`);
+      expect(stub).not.toMatch(/declare function\s+[a-z]+_[a-z0-9_]+\s*\(/);
+      expect(stub).not.toContain(`${tool.namespace}_${method}`);
+    }
+
+    for (const scenario of SCENARIOS) {
+      const found = discoverTools(scenario.discoverQuery, 5);
+      for (const item of found) {
+        expect(item.stub).toContain(`await ${item.name}(args)`);
+        expect(item.stub).not.toMatch(/declare function\s+/);
+        expect(item.stub).not.toContain(item.name.replace(".", "_"));
+      }
+      const grouped = formatDiscoveredSdk(found);
+      expect(grouped).toContain("declare const ");
+      expect(grouped).not.toMatch(/declare function\s+/);
+      for (const item of found) {
+        expect(grouped).toContain(`await ${item.name}(args)`);
+        expect(grouped).not.toContain(item.name.replace(".", "_"));
+      }
     }
   });
 });

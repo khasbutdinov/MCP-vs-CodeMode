@@ -33,20 +33,57 @@ export function allSchemaTokenCost(): number {
   return countTokens(allMcpSchemas());
 }
 
-export function toSdkStub(tool: ToolDefinition): string {
+export function sdkMethodName(tool: ToolDefinition): string {
+  const prefix = `${tool.namespace}.`;
+  return tool.name.startsWith(prefix) ? tool.name.slice(prefix.length) : tool.name;
+}
+
+function stubFields(tool: ToolDefinition, indent: string): string {
   const params = tool.inputSchema.properties ?? {};
   const required = new Set(tool.inputSchema.required ?? []);
-  const fields = Object.entries(params)
+  return Object.entries(params)
     .map(([key, schema]) => {
       const optional = required.has(key) ? "" : "?";
       const tsType =
         schema.enum?.map((v) => JSON.stringify(v)).join(" | ") ??
         (schema.type === "number" ? "number" : schema.type === "boolean" ? "boolean" : "string");
-      return `  ${key}${optional}: ${tsType};`;
+      return `${indent}${key}${optional}: ${tsType};`;
     })
     .join("\n");
-  const ident = tool.name.replace(".", "_");
-  return `/** ${tool.description} */\ndeclare function ${ident}(args: {\n${fields}\n}): Promise<unknown>;`;
+}
+
+function stubMethod(tool: ToolDefinition, indent: string): string {
+  const method = sdkMethodName(tool);
+  const fields = stubFields(tool, `${indent}  `);
+  const args = fields ? `{\n${fields}\n${indent}}` : "{}";
+  return `${indent}/** ${tool.description} */\n${indent}${method}(args: ${args}): Promise<unknown>;`;
+}
+
+/** Per-tool stub that matches the sandbox binding: await github.list_pull_requests({...}). */
+export function toSdkStub(tool: ToolDefinition): string {
+  return [
+    `/** Call as: await ${tool.name}(args) */`,
+    `declare const ${tool.namespace}: {`,
+    stubMethod(tool, "  "),
+    `};`,
+  ].join("\n");
+}
+
+/** Group discovered tools by sandbox namespace so the live prompt matches runtime bindings. */
+export function formatSdkBindings(tools: ToolDefinition[]): string {
+  const grouped = new Map<string, ToolDefinition[]>();
+  for (const tool of tools) {
+    const list = grouped.get(tool.namespace) ?? [];
+    list.push(tool);
+    grouped.set(tool.namespace, list);
+  }
+  return [...grouped.entries()]
+    .map(([namespace, members]) => {
+      const methods = members.map((tool) => stubMethod(tool, "  ")).join("\n");
+      const examples = members.map((tool) => `await ${tool.name}(args)`).join(", ");
+      return [`/** Call as: ${examples} */`, `declare const ${namespace}: {`, methods, `};`].join("\n");
+    })
+    .join("\n\n");
 }
 
 export const NAMESPACES = ["github", "linear", "stripe", "slack", "telemetry"] as const;

@@ -30,6 +30,24 @@ describe("sandbox isolation and timeout guards", () => {
     expect(result.stdout.join(" ")).toContain("count");
   });
 
+  it("exposes namespace.method bindings that match discovery stubs", async () => {
+    const namespaced = await runInSandbox(`
+      const deployments = await github.list_deployments({ environment: "production" });
+      const pulls = await github.list_pull_requests({ state: "open", limit: 5 });
+      return { deployments: deployments.length, pulls: pulls.length };
+    `);
+    expect(namespaced.ok).toBe(true);
+    expect((namespaced.result as { deployments: number }).deployments).toBeGreaterThan(0);
+    expect((namespaced.result as { pulls: number }).pulls).toBeGreaterThan(0);
+
+    const underscored = await runInSandbox(`
+      const deployments = await github_list_deployments({ environment: "production" });
+      return { deployments: deployments.length };
+    `);
+    expect(underscored.ok).toBe(false);
+    expect(underscored.error ?? "").toMatch(/github_list_deployments is not defined/);
+  });
+
   it("rejects blocked host APIs before execution", () => {
     expect(validateSandboxScript("return process.env")).toMatch(/blocked/);
     expect(validateSandboxScript("return require('fs')")).toMatch(/blocked/);

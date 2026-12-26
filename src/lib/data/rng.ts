@@ -12,6 +12,9 @@ export function pick<T>(rng: () => number, items: T[]): T {
   return items[Math.floor(rng() * items.length)] as T;
 }
 
+/** Frozen "today" for the sample dataset. Live prompts must use this clock, not Date.now(). */
+export const DATASET_NOW = "2026-12-25T23:59:59.999Z";
+
 export function isoDaysAgo(days: number, hour = 12): string {
   const d = new Date(Date.UTC(2026, 11, 25, hour, 0, 0));
   d.setUTCDate(d.getUTCDate() - days);
