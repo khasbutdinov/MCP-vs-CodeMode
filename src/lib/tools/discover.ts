@@ -61,7 +61,7 @@ export function formatDiscoveredSdk(discovered: Array<{ name: string }>): string
 
 export const DISCOVER_TOOLS_SCHEMA = {
   name: "discover_tools",
-  description: "Search the MCP catalog and return 3-5 typed SDK stubs relevant to the query. Does not load the full 32-tool schema dump.",
+  description: "Search the MCP catalog and return 3-5 typed SDK stubs relevant to the query, including argument types and exact return-type interfaces. Does not load the full 32-tool schema dump.",
   inputSchema: {
     type: "object",
     properties: {

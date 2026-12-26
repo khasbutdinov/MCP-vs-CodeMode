@@ -10,13 +10,13 @@ import type { ScenarioId } from "../types";
 
 const OUTPUT_REQUIREMENTS: Record<ScenarioId, string> = {
   "q4-churn-refund-audit":
-    "Return one concise JSON object with: refundedAccountCount, atRiskAccountCount, revenueAtRiskUsd, accounts (name, arrUsd, atRisk, openHighBugCount), and summary. Do not dump raw tool payloads.",
+    "Return one concise JSON object with exactly these top-level keys: refundedAccountCount, atRiskAccountCount, revenueAtRiskUsd, accounts, summary. Each accounts item must include name, arrUsd, atRisk, and openHighBugCount. Do not dump raw tool payloads.",
   "pr-velocity-stale-triage":
-    "Return one concise JSON object with: flagged (array of { number, title, linkedIssue }), flaggedCount, and summary. Do not dump raw tool payloads.",
+    "Return one concise JSON object with exactly these top-level keys: flagged, flaggedCount, summary. flagged is an array of { number, title, linkedIssue }. Do not dump raw tool payloads.",
   "incident-root-cause":
-    "Return one concise JSON object with: spikeFingerprint, culpritDeployId, culpritSha, slackCorroborated (boolean), and summary. Do not dump raw tool payloads.",
+    "Return one concise JSON object with exactly these top-level keys: spikeFingerprint, culpritDeployId, culpritSha, slackCorroborated, summary. slackCorroborated is a boolean. Do not dump raw tool payloads.",
   "enterprise-health-scoring":
-    "Return one concise JSON object with: accountCount, ranked (top accounts as { name, score }), and summary. Do not dump raw tool payloads.",
+    "Return one concise JSON object with exactly these top-level keys: accountCount, ranked, summary. ranked is the top accounts as { name, score }. Do not dump raw tool payloads.",
 };
 
 const DATE_RULES: Record<ScenarioId, string> = {
@@ -47,6 +47,7 @@ export function codeModeWriteSystemPrompt(scenarioId: ScenarioId, stubText: stri
     "You write one JavaScript script for a sandbox.",
     "The script already runs inside an async function body, so you can use await directly.",
     "Call APIs as namespace.method, for example await github.list_deployments({...}). Do not call underscore globals such as github_list_deployments, and do not use globalThis.",
+    "Each method resolves to the Promise return type declared in the stubs. Use those exact JSON field names. List methods return bare arrays, not wrapped objects.",
     "Do not wrap the script in an async IIFE such as (async () => { ... })().",
     "End with return <finalAnswer>; directly.",
     "Return only JavaScript, no markdown.",

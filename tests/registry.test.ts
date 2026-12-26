@@ -62,6 +62,9 @@ describe("32-tool registry", () => {
       expect(stub).toContain(`await ${tool.namespace}.${method}(args)`);
       expect(stub).toContain(`declare const ${tool.namespace}:`);
       expect(stub).toContain(`${method}(args:`);
+      expect(stub).toMatch(/Promise<(?:string|[A-Z][A-Za-z0-9]*)\[?\]?>/);
+      expect(stub).not.toContain("Promise<unknown>");
+      expect(stub).not.toContain("Promise<any>");
       expect(stub).not.toMatch(/declare function\s+[a-z]+_[a-z0-9_]+\s*\(/);
       expect(stub).not.toContain(`${tool.namespace}_${method}`);
     }

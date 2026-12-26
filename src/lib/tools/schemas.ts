@@ -25,7 +25,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   {
     name: "github.get_pull_request",
     namespace: "github",
-    description: "Fetch a single pull request by number, including body, head SHA, linked Linear issue, and review state summary.",
+    description: "Fetch a single pull request by number, including body, head SHA, draft flag, author login, linked Linear issue, and timestamps.",
     inputSchema: obj({ pull_number: num("Pull request number.") }, ["pull_number"]),
   },
   {
