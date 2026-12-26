@@ -2,6 +2,7 @@ import { countTokens } from "../tokens";
 import type { ToolDefinition } from "../types";
 import { executeTool, executeToolOrThrow } from "./handlers";
 import { TOOL_DEFINITIONS } from "./schemas";
+import { formatReturnInterfaces, toolReturnTypeExpr } from "./sdk-returns";
 
 export { executeTool, executeToolOrThrow };
 
@@ -56,17 +57,26 @@ function stubMethod(tool: ToolDefinition, indent: string): string {
   const method = sdkMethodName(tool);
   const fields = stubFields(tool, `${indent}  `);
   const args = fields ? `{\n${fields}\n${indent}}` : "{}";
-  return `${indent}/** ${tool.description} */\n${indent}${method}(args: ${args}): Promise<unknown>;`;
+  const returnType = toolReturnTypeExpr(tool.name);
+  return `${indent}/** ${tool.description} */\n${indent}${method}(args: ${args}): Promise<${returnType}>;`;
+}
+
+function withReturnInterfaces(tools: ToolDefinition[], body: string): string {
+  const interfaces = formatReturnInterfaces(tools.map((tool) => tool.name));
+  return interfaces ? `${interfaces}\n\n${body}` : body;
 }
 
 /** Per-tool stub that matches the sandbox binding: await github.list_pull_requests({...}). */
 export function toSdkStub(tool: ToolDefinition): string {
-  return [
-    `/** Call as: await ${tool.name}(args) */`,
-    `declare const ${tool.namespace}: {`,
-    stubMethod(tool, "  "),
-    `};`,
-  ].join("\n");
+  return withReturnInterfaces(
+    [tool],
+    [
+      `/** Call as: await ${tool.name}(args) */`,
+      `declare const ${tool.namespace}: {`,
+      stubMethod(tool, "  "),
+      `};`,
+    ].join("\n"),
+  );
 }
 
 /** Group discovered tools by sandbox namespace so the live prompt matches runtime bindings. */
@@ -77,13 +87,14 @@ export function formatSdkBindings(tools: ToolDefinition[]): string {
     list.push(tool);
     grouped.set(tool.namespace, list);
   }
-  return [...grouped.entries()]
+  const body = [...grouped.entries()]
     .map(([namespace, members]) => {
       const methods = members.map((tool) => stubMethod(tool, "  ")).join("\n");
       const examples = members.map((tool) => `await ${tool.name}(args)`).join(", ");
       return [`/** Call as: ${examples} */`, `declare const ${namespace}: {`, methods, `};`].join("\n");
     })
     .join("\n\n");
+  return withReturnInterfaces(tools, body);
 }
 
 export const NAMESPACES = ["github", "linear", "stripe", "slack", "telemetry"] as const;

@@ -123,6 +123,11 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
     expect(code).toContain("return <finalAnswer>;");
     expect(code).toContain("Do not wrap the script in an async IIFE");
     expect(code).toContain("await github.list_pull_requests(args)");
+    expect(code).toContain("Promise<GithubPullRequest[]>");
+    expect(code).toContain("updatedAt");
+    expect(code).toContain("linked_issue");
+    expect(code).toContain("exactly these top-level keys");
+    expect(code).not.toContain("Promise<unknown>");
     expect(code).not.toMatch(/declare function\s+github_/);
   });
 
@@ -153,8 +158,12 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
     const system = writeCall.messages[0]?.content ?? "";
     expect(system).toContain(DATASET_NOW);
     expect(system).toContain("await github.list_deployments(args)");
+    expect(system).toContain("Promise<GithubDeployment[]>");
+    expect(system).toContain("created_at");
+    expect(system).not.toContain("Promise<unknown>");
     expect(system).not.toMatch(/declare function\s+github_list_deployments/);
     expect(system).toContain("already runs inside an async function body");
+    expect(system).toContain("exact JSON field names");
   });
 
   it("repairs an unreturned async IIFE that evaluates to null", async () => {
