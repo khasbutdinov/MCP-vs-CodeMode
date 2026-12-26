@@ -28,6 +28,36 @@ function requestSignal(signal?: AbortSignal): AbortSignal {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
+const PROVIDER_ERROR_LIMIT = 240;
+
+function boundProviderError(text: string): string {
+  const collapsed = text.replace(/\s+/g, " ").trim();
+  if (!collapsed) return "empty error response";
+  return collapsed.length > PROVIDER_ERROR_LIMIT ? `${collapsed.slice(0, PROVIDER_ERROR_LIMIT)}…` : collapsed;
+}
+
+function extractProviderErrorMessage(text: string): string | null {
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    if (!parsed || typeof parsed !== "object") return null;
+    const record = parsed as { error?: unknown; message?: unknown };
+    if (record.error && typeof record.error === "object") {
+      const message = (record.error as { message?: unknown }).message;
+      if (typeof message === "string" && message.trim()) return message;
+    }
+    if (typeof record.error === "string" && record.error.trim()) return record.error;
+    if (typeof record.message === "string" && record.message.trim()) return record.message;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function formatProviderFailure(provider: "OpenAI" | "Anthropic", status: number, text: string, apiKey: string): string {
+  const extracted = extractProviderErrorMessage(text) ?? text;
+  return `${provider} request failed (${status}): ${boundProviderError(redactSecrets(extracted, apiKey))}`;
+}
+
 export async function completeOpenAI(options: {
   apiKey: string;
   messages: unknown[];
@@ -43,15 +73,16 @@ export async function completeOpenAI(options: {
     body: JSON.stringify({
       model: OPENAI_LIVE_MODEL,
       temperature: 0,
-      parallel_tool_calls: options.tools.length > 0,
       messages: options.messages,
-      ...(options.tools.length ? { tools: options.tools, tool_choice: "auto" } : {}),
+      ...(options.tools.length
+        ? { tools: options.tools, tool_choice: "auto", parallel_tool_calls: true }
+        : {}),
     }),
     signal: requestSignal(options.signal),
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`OpenAI request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
+    throw new Error(formatProviderFailure("OpenAI", res.status, text, options.apiKey));
   }
   const json = (await res.json()) as {
     usage?: {
@@ -113,7 +144,7 @@ export async function completeAnthropic(options: {
   });
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Anthropic request failed (${res.status}): ${redactSecrets(text, options.apiKey).slice(0, 240)}`);
+    throw new Error(formatProviderFailure("Anthropic", res.status, text, options.apiKey));
   }
   const json = (await res.json()) as {
     usage?: {
