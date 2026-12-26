@@ -68,12 +68,33 @@ export function canonicalAnswer(value: unknown): string {
 }
 
 /**
+ * Drop a top-level free-text `summary` before structural comparison.
+ * Nested `summary` keys, if any, stay in the comparison. Structured fields
+ * (arrays, objects, numbers, IDs, booleans, counts) are never stripped.
+ */
+export function withoutProseSummary(value: unknown): unknown {
+  if (!isPlainObject(value) || !("summary" in value)) return value;
+  const rest: Record<string, unknown> = {};
+  for (const [key, nested] of Object.entries(value)) {
+    if (key === "summary") continue;
+    rest[key] = nested;
+  }
+  return rest;
+}
+
+/**
  * Structural equality for Classic vs Code Mode answers.
  * Key order, incidental whitespace, equivalent numeric forms, small float
  * drift, and non-deterministic array order do not count as mismatches.
- * Missing or extra items, wrong totals, and real value differences still fail.
+ * Top-level prose `summary` strings are ignored: they are free-text
+ * narration, not scored data. Missing or extra items, wrong totals, and
+ * real value differences in structured fields still fail.
  */
 export function answersEqual(left: unknown, right: unknown): boolean {
+  return structuredAnswersEqual(withoutProseSummary(left), withoutProseSummary(right));
+}
+
+function structuredAnswersEqual(left: unknown, right: unknown): boolean {
   if (Object.is(left, right)) return true;
 
   const leftNum = asFiniteNumber(left);
@@ -92,7 +113,7 @@ export function answersEqual(left: unknown, right: unknown): boolean {
     if (left.length !== right.length) return false;
     const used = right.map(() => false);
     for (const item of left) {
-      const index = right.findIndex((candidate, i) => !used[i] && answersEqual(item, candidate));
+      const index = right.findIndex((candidate, i) => !used[i] && structuredAnswersEqual(item, candidate));
       if (index === -1) return false;
       used[index] = true;
     }
@@ -106,7 +127,7 @@ export function answersEqual(left: unknown, right: unknown): boolean {
     for (let i = 0; i < leftKeys.length; i++) {
       const key = leftKeys[i]!;
       if (key !== rightKeys[i]) return false;
-      if (!answersEqual(left[key], right[key])) return false;
+      if (!structuredAnswersEqual(left[key], right[key])) return false;
     }
     return true;
   }

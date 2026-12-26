@@ -520,7 +520,7 @@ export function BenchmarkApp() {
                 <h2 className="text-[22px] font-medium">Tool schemas</h2>
                 <p className="mt-1 max-w-3xl text-[13px] text-[var(--mute)]">
                   All 32 MCP schemas cost {schemaTokens.toLocaleString()} tokens.
-                  {lastDiscovered.length ? ` Last discovery used ${lastDiscovered.join(", ")}.` : " Code Mode typically loads 3 to 5 stubs."}
+                  {lastDiscovered.length ? ` Last discovery used ${lastDiscovered.join(", ")}.` : " Code Mode typically loads up to 12 namespace-diversified stubs."}
                 </p>
               </div>
               <button className="min-h-11 border border-[var(--ink)] px-4 text-[14px]" onClick={() => setInspectorOpen(false)}>

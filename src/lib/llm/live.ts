@@ -14,7 +14,7 @@ import {
   previewJson,
 } from "../tokens";
 import { classicLiveSystemPrompt, codeModeWriteSystemPrompt } from "../scenarios/guidance";
-import { discoverTools, formatDiscoveredSdk } from "../tools/discover";
+import { DISCOVER_DEFAULT_LIMIT, discoverTools, formatDiscoveredSdk } from "../tools/discover";
 import { executeTool } from "../tools/handlers";
 import { allMcpSchemas, allSchemaTokenCost } from "../tools/registry";
 import type { EngineMetrics, LiveLlmConfig, ScenarioId, StreamEvent } from "../types";
@@ -263,7 +263,7 @@ export async function runCodeModeLive(
   const rounds: BilledRound[] = [];
 
   const discoverSystem =
-    "Call discover_tools with a focused query for this task. Do not answer the question yet.";
+    "Call discover_tools with a focused query for this task. Name every data source the question needs (billing, issues, chat, source control, deploys, telemetry). Request up to 12 tools. Do not answer the question yet, and do not return JSON or JavaScript on this turn.";
   const discoverTurn = await completeTurn(
     live,
     discoverSystem,
@@ -285,12 +285,15 @@ export async function runCodeModeLive(
     contextFillPct: contextFillPct(discoverTurn.inputTokens),
   });
 
-  const queryArg =
+  const discoverArgs =
     discoverTurn.toolCalls[0] && typeof discoverTurn.toolCalls[0].arguments === "object"
-      ? String((discoverTurn.toolCalls[0].arguments as { query?: string }).query ?? scenario.discoverQuery)
-      : scenario.discoverQuery;
+      ? (discoverTurn.toolCalls[0].arguments as { query?: string; limit?: number })
+      : undefined;
+  const queryArg = discoverArgs?.query ? String(discoverArgs.query) : scenario.discoverQuery;
   const tDiscover = Date.now();
-  const discovered = discoverTools(queryArg, 5);
+  // Always load the default diversified window so a model-supplied limit of 5
+  // cannot drop a namespace the query named.
+  const discovered = discoverTools(queryArg, DISCOVER_DEFAULT_LIMIT);
   measuredExecMs += Date.now() - tDiscover;
   const stubTokens = discovered.reduce((sum, tool) => sum + tool.tokens, 0);
   emit({
@@ -340,7 +343,7 @@ export async function runCodeModeLive(
     const repairUser = [
       question,
       "",
-      "The previous script failed in the sandbox. Fix it and return only JavaScript.",
+      "The previous script failed in the sandbox. Fix it and return only executable JavaScript. Never return raw JSON.",
       "The script already runs inside an async function body. Call namespace.method APIs, do not wrap the script in an unreturned async IIFE, and end with return <finalAnswer>;.",
       "Previous script:",
       script || "(empty)",

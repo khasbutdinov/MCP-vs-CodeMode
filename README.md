@@ -9,7 +9,7 @@ Built by Nayil Khasbutdinov. AI agents and MCP architecture demo.
 A side-by-side runtime demo for SaaS and DevOps agent workloads. Both engines call the same 32 tool handlers and the same deterministic in-memory dataset covering GitHub, Linear, Stripe, Slack, and telemetry.
 
 - **Classic MCP** loads all 32 JSON schemas into context and runs a tool-calling loop that can batch independent calls in one round. Intermediate payloads stay in the model context.
-- **Code Mode** calls `discover_tools`, receives a few typed stubs with exact TypeScript return interfaces, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
+- **Code Mode** calls `discover_tools`, receives up to 12 namespace-diversified typed stubs with exact TypeScript return interfaces, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
 
 The sample data is local. The tool handlers and sandbox execution are real.
 

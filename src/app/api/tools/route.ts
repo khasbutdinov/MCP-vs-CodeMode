@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     schemaTokens: allSchemaTokenCost(),
     discoverSchema: DISCOVER_TOOLS_SCHEMA,
     tools,
-    discovered: query ? discoverTools(query, 5) : null,
+    discovered: query ? discoverTools(query) : null,
     scenarios: SCENARIOS.map((s) => ({ id: s.id, discoverQuery: s.discoverQuery })),
     sampleData: true,
   });

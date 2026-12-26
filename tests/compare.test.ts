@@ -104,8 +104,45 @@ describe("structural answer comparison", () => {
   it("fails on real semantic mismatches", () => {
     expect(answersEqual({ atRisk: true }, { atRisk: false })).toBe(false);
     expect(answersEqual({ name: "Northwind" }, { name: "Helios" })).toBe(false);
-    expect(answersEqual({ summary: "4 accounts at risk" }, { summary: "5 accounts at risk" })).toBe(false);
     expect(answersEqual({ extra: 1, name: "Northwind" }, { name: "Northwind" })).toBe(false);
+  });
+
+  it("ignores top-level prose summary differences while still comparing structured fields", () => {
+    expect(
+      answersEqual(
+        {
+          flagged: [{ number: 12, title: "Fix webhook retries", linkedIssue: "LIN-441" }],
+          flaggedCount: 3,
+          summary: "3 open PRs are failing CI and still linked to stale Linear issues.",
+        },
+        {
+          flagged: [{ number: 12, title: "Fix webhook retries", linkedIssue: "LIN-441" }],
+          flaggedCount: 3,
+          summary: "Found three pull requests that fail CI and remain attached to stale issues.",
+        },
+      ),
+    ).toBe(true);
+
+    expect(
+      answersEqual(
+        { flaggedCount: 3, summary: "same structured data, different prose A" },
+        { flaggedCount: 2, summary: "same structured data, different prose A" },
+      ),
+    ).toBe(false);
+
+    expect(
+      answersEqual(
+        { accounts: [{ name: "Northwind", arrUsd: 12000 }], summary: "alpha" },
+        { accounts: [{ name: "Northwind", arrUsd: 9000 }], summary: "alpha" },
+      ),
+    ).toBe(false);
+
+    expect(
+      answersEqual(
+        { nested: { summary: "keep nested prose" }, summary: "ignore me" },
+        { nested: { summary: "different nested prose" }, summary: "or me" },
+      ),
+    ).toBe(false);
   });
 
   it("marks compareEngines answersMatch from the structural comparison", () => {

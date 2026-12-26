@@ -19,6 +19,7 @@ describe("32-tool registry", () => {
     for (const tool of listTools()) {
       expect(tool.inputSchema.type).toBe("object");
       expect(tool.description.length).toBeGreaterThan(20);
+      expect(tool.tags.length).toBeGreaterThan(2);
     }
     expect(allSchemaTokenCost()).toBeGreaterThan(1500);
   });
@@ -47,11 +48,12 @@ describe("32-tool registry", () => {
     expect(DATASET.slack.length).toBeGreaterThan(5);
   });
 
-  it("discovers 3-5 relevant tools for every scenario", () => {
+  it("discovers a lean relevant stub set for every scenario", () => {
     for (const scenario of SCENARIOS) {
-      const found = discoverTools(scenario.discoverQuery, 5);
+      const found = discoverTools(scenario.discoverQuery);
       expect(found.length).toBeGreaterThanOrEqual(3);
-      expect(found.length).toBeLessThanOrEqual(5);
+      expect(found.length).toBeLessThanOrEqual(12);
+      expect(found.length).toBeLessThan(listTools().length);
     }
   });
 
@@ -70,7 +72,7 @@ describe("32-tool registry", () => {
     }
 
     for (const scenario of SCENARIOS) {
-      const found = discoverTools(scenario.discoverQuery, 5);
+      const found = discoverTools(scenario.discoverQuery);
       for (const item of found) {
         expect(item.stub).toContain(`await ${item.name}(args)`);
         expect(item.stub).not.toMatch(/declare function\s+/);
