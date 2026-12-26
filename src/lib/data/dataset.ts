@@ -447,6 +447,7 @@ function buildDataset(): Dataset {
 
 export const DATASET: Dataset = buildDataset();
 
+export { DATASET_NOW } from "./rng";
 export const STALE_BEFORE = "2026-12-11T00:00:00.000Z";
 export const Q4_START = "2026-10-01T00:00:00.000Z";
 export const Q4_END = "2026-12-31T23:59:59.999Z";

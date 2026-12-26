@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { benchmarkRejectsClientScript, buildBenchmarkRequestBody } from "../src/lib/benchmark-request";
+import { DATASET_NOW, STALE_BEFORE } from "../src/lib/data/dataset";
+import { classicLiveSystemPrompt, codeModeWriteSystemPrompt } from "../src/lib/scenarios/guidance";
 import { getDefaultScript } from "../src/lib/scenarios/scripts";
+import { discoverTools, formatDiscoveredSdk } from "../src/lib/tools/discover";
 import type { StreamEvent } from "../src/lib/types";
 
 const completeOpenAI = vi.fn();
@@ -101,5 +104,80 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
     expect(complete && complete.type === "run_complete" ? complete.script : "").not.toBe(
       getDefaultScript("q4-churn-refund-audit"),
     );
+  });
+
+  it("gives Classic MCP and Code Mode the same frozen dataset clock and concise output rules", () => {
+    const classic = classicLiveSystemPrompt("pr-velocity-stale-triage");
+    const stubs = formatDiscoveredSdk(discoverTools("github open pull requests check runs failing CI linear stale issues", 5));
+    const code = codeModeWriteSystemPrompt("pr-velocity-stale-triage", stubs);
+
+    for (const prompt of [classic, code]) {
+      expect(prompt).toContain(DATASET_NOW);
+      expect(prompt).toContain(STALE_BEFORE);
+      expect(prompt).toContain("Do not use Date.now()");
+      expect(prompt).toContain("flagged");
+      expect(prompt).not.toContain("1842");
+      expect(prompt).not.toContain("LIN-120");
+    }
+    expect(code).toContain("already runs inside an async function body");
+    expect(code).toContain("return <finalAnswer>;");
+    expect(code).toContain("Do not wrap the script in an async IIFE");
+    expect(code).toContain("await github.list_pull_requests(args)");
+    expect(code).not.toMatch(/declare function\s+github_/);
+  });
+
+  it("sends namespace stubs and the shared live guidance on the Code Mode write turn", async () => {
+    const { runCodeModeLive } = await import("../src/lib/llm/live");
+    completeOpenAI
+      .mockResolvedValueOnce(
+        turn({
+          toolCalls: [
+            {
+              id: "d1",
+              name: "discover_tools",
+              arguments: { query: "telemetry error spike github deployments commits slack incident thread" },
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(turn({ text: 'return { source: "guided-live-model" };' }));
+
+    await runCodeModeLive(
+      "incident-root-cause",
+      "Match the December 18 error spike to the production deployment and identify the culprit commit, with Slack corroboration.",
+      { provider: "openai", apiKey: "sk-test-abcdefghijklmnopqrstuvwxyz" },
+      () => undefined,
+    );
+
+    const writeCall = completeOpenAI.mock.calls[1]?.[0] as { messages: Array<{ content: string }> };
+    const system = writeCall.messages[0]?.content ?? "";
+    expect(system).toContain(DATASET_NOW);
+    expect(system).toContain("await github.list_deployments(args)");
+    expect(system).not.toMatch(/declare function\s+github_list_deployments/);
+    expect(system).toContain("already runs inside an async function body");
+  });
+
+  it("repairs an unreturned async IIFE that evaluates to null", async () => {
+    const { runCodeModeLive } = await import("../src/lib/llm/live");
+    completeOpenAI
+      .mockResolvedValueOnce(
+        turn({
+          toolCalls: [{ id: "d1", name: "discover_tools", arguments: { query: "stripe refunds" } }],
+        }),
+      )
+      .mockResolvedValueOnce(turn({ text: "(async () => { return { source: 'iife' }; })()" }))
+      .mockResolvedValueOnce(turn({ text: 'return { source: "returned-directly" };' }));
+
+    const events: StreamEvent[] = [];
+    const result = await runCodeModeLive(
+      "q4-churn-refund-audit",
+      "Which Q4 refunded accounts still have open high-priority Linear bugs?",
+      { provider: "openai", apiKey: "sk-test-abcdefghijklmnopqrstuvwxyz" },
+      (event) => events.push(event),
+    );
+
+    expect(result.result).toEqual({ source: "returned-directly" });
+    expect(events.some((event) => event.type === "sandbox_error")).toBe(true);
+    expect(completeOpenAI).toHaveBeenCalledTimes(3);
   });
 });

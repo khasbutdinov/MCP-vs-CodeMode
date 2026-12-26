@@ -1,6 +1,6 @@
 import { countTokens } from "../tokens";
 import type { ToolDefinition } from "../types";
-import { listTools, toSdkStub } from "./registry";
+import { formatSdkBindings, getTool, listTools, toSdkStub } from "./registry";
 
 export type DiscoveredTool = {
   name: string;
@@ -50,6 +50,13 @@ function toDiscovered(tool: ToolDefinition, score: number): DiscoveredTool {
     tokens: countTokens(stub),
     score,
   };
+}
+
+export function formatDiscoveredSdk(discovered: Array<{ name: string }>): string {
+  const tools = discovered
+    .map((item) => getTool(item.name))
+    .filter((tool): tool is ToolDefinition => Boolean(tool));
+  return formatSdkBindings(tools);
 }
 
 export const DISCOVER_TOOLS_SCHEMA = {
