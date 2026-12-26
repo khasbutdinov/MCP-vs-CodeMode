@@ -374,8 +374,8 @@ export function BenchmarkApp() {
             <p className="text-[13px] text-[var(--mute)]">
               {comparison
                 ? comparison.answersMatch
-                  ? "Both engines returned the same verified answer."
-                  : "Live answers can differ. Inspect both outputs below."
+                  ? "Both engines returned the same verified answer. Ground-truth checks are listed with the metrics."
+                  : "Live answers can differ. Inspect both outputs and the ground-truth checks below."
                 : "Run the benchmark to fill the scale."}
             </p>
           </div>
@@ -419,6 +419,30 @@ export function BenchmarkApp() {
               <Metric
                 label="Round trips"
                 value={comparison ? `${comparison.classicRoundTrips} / ${comparison.codeModeRoundTrips}` : "—"}
+              />
+              <Metric
+                label="Classic vs Code Mode"
+                value={comparison ? (comparison.answersMatch ? "Match" : "Differ") : "—"}
+              />
+              <Metric
+                label="Classic vs ground truth"
+                value={
+                  comparison && typeof comparison.classicMatchesGroundTruth === "boolean"
+                    ? comparison.classicMatchesGroundTruth
+                      ? "Match"
+                      : "Miss"
+                    : "—"
+                }
+              />
+              <Metric
+                label="Code Mode vs ground truth"
+                value={
+                  comparison && typeof comparison.codeModeMatchesGroundTruth === "boolean"
+                    ? comparison.codeModeMatchesGroundTruth
+                      ? "Match"
+                      : "Miss"
+                    : "—"
+                }
               />
             </dl>
           </div>
@@ -520,7 +544,7 @@ export function BenchmarkApp() {
                 <h2 className="text-[22px] font-medium">Tool schemas</h2>
                 <p className="mt-1 max-w-3xl text-[13px] text-[var(--mute)]">
                   All 32 MCP schemas cost {schemaTokens.toLocaleString()} tokens.
-                  {lastDiscovered.length ? ` Last discovery used ${lastDiscovered.join(", ")}.` : " Code Mode typically loads 3 to 5 stubs."}
+                  {lastDiscovered.length ? ` Last discovery used ${lastDiscovered.join(", ")}.` : " Code Mode typically loads up to 12 namespace-diversified stubs."}
                 </p>
               </div>
               <button className="min-h-11 border border-[var(--ink)] px-4 text-[14px]" onClick={() => setInspectorOpen(false)}>

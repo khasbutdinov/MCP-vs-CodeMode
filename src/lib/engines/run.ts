@@ -66,7 +66,7 @@ export async function runBenchmark(options: {
     return;
   }
 
-  const comparison = compareEngines(classic.metrics, codeMode.metrics, classic.result, codeMode.result);
+  const comparison = compareEngines(classic.metrics, codeMode.metrics, classic.result, codeMode.result, scenario.id);
   options.emit({
     type: "run_complete",
     comparison,

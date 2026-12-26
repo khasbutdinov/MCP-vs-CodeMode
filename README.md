@@ -9,7 +9,7 @@ Built by Nayil Khasbutdinov. AI agents and MCP architecture demo.
 A side-by-side runtime demo for SaaS and DevOps agent workloads. Both engines call the same 32 tool handlers and the same deterministic in-memory dataset covering GitHub, Linear, Stripe, Slack, and telemetry.
 
 - **Classic MCP** loads all 32 JSON schemas into context and runs a tool-calling loop that can batch independent calls in one round. Intermediate payloads stay in the model context.
-- **Code Mode** calls `discover_tools`, receives a few typed stubs with exact TypeScript return interfaces, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
+- **Code Mode** calls `discover_tools`, receives up to 12 namespace-diversified typed stubs with exact TypeScript return interfaces, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
 
 The sample data is local. The tool handlers and sandbox execution are real.
 
@@ -29,6 +29,7 @@ Live OpenAI calls use `gpt-5.4-mini`. Live Anthropic calls use `claude-haiku-4-5
   - Incident root-cause correlation
   - Enterprise account health scoring
 - Side-by-side execution, token accounting, cached vs uncached cost, and round-trip comparison
+- Independent ground-truth checks: Classic vs dataset, Code Mode vs dataset, and Classic vs Code Mode agreement
 - Sandbox editor: inspect, edit, and re-run a Code Mode script with **Re-run edited script**
 - Schema inspector for all 32 tools and the discovered stubs
 
@@ -68,7 +69,7 @@ Or with Anthropic:
 ANTHROPIC_API_KEY=... LLM_PROVIDER=anthropic npm run capture-results
 ```
 
-The helper writes `results.json` from actual `/api/benchmark` streams after each completed run, so earlier captures survive a later failure. If a run fails, the error names the engine and its message. Do not hand-edit that file with invented numbers.
+The helper writes `results.json` from actual `/api/benchmark` streams after each completed run, so earlier captures survive a later failure. Each run records `answersMatch` plus `classicMatchesGroundTruth` and `codeModeMatchesGroundTruth`. The file summary includes those accuracy counts when the fields are present, and older captures without them still load. If a run fails, the error names the engine and its message. Do not hand-edit that file with invented numbers.
 
 ## What is real vs modeled, and limitations
 

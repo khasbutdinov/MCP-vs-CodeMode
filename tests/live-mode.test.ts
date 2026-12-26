@@ -108,7 +108,7 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
 
   it("gives Classic MCP and Code Mode the same frozen dataset clock and concise output rules", () => {
     const classic = classicLiveSystemPrompt("pr-velocity-stale-triage");
-    const stubs = formatDiscoveredSdk(discoverTools("github open pull requests check runs failing CI linear stale issues", 5));
+    const stubs = formatDiscoveredSdk(discoverTools("github open pull requests check runs failing CI linear stale issues"));
     const code = codeModeWriteSystemPrompt("pr-velocity-stale-triage", stubs);
 
     for (const prompt of [classic, code]) {
@@ -116,10 +116,13 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
       expect(prompt).toContain(STALE_BEFORE);
       expect(prompt).toContain("Do not use Date.now()");
       expect(prompt).toContain("flagged");
+      expect(prompt).toContain("flaggedCount is flagged.length");
       expect(prompt).not.toContain("1842");
       expect(prompt).not.toContain("LIN-120");
     }
     expect(code).toContain("already runs inside an async function body");
+    expect(code).toContain("ALWAYS return executable JavaScript");
+    expect(code).toContain("Never return raw JSON");
     expect(code).toContain("return <finalAnswer>;");
     expect(code).toContain("Do not wrap the script in an async IIFE");
     expect(code).toContain("await github.list_pull_requests(args)");
@@ -164,6 +167,34 @@ return { refundedAccountCount: refunds.length, source: "live-model" };`;
     expect(system).not.toMatch(/declare function\s+github_list_deployments/);
     expect(system).toContain("already runs inside an async function body");
     expect(system).toContain("exact JSON field names");
+    expect(system).toContain("ALWAYS return executable JavaScript");
+    expect(system).toContain("await telemetry.query_errors(args)");
+  });
+
+  it("gives Classic MCP and Code Mode the same unambiguous scoring and revenue rules", () => {
+    const healthClassic = classicLiveSystemPrompt("enterprise-health-scoring");
+    const healthCode = codeModeWriteSystemPrompt(
+      "enterprise-health-scoring",
+      formatDiscoveredSdk(discoverTools("stripe billing customers invoices subscriptions linear issues telemetry usage metrics account health")),
+    );
+    const q4Classic = classicLiveSystemPrompt("q4-churn-refund-audit");
+    const q4Code = codeModeWriteSystemPrompt(
+      "q4-churn-refund-audit",
+      formatDiscoveredSdk(discoverTools("stripe billing refunds customers linear issues slack threads")),
+    );
+
+    for (const prompt of [healthClassic, healthCode]) {
+      expect(prompt).toContain("top 10 accounts only");
+      expect(prompt).toContain("usageDropPct");
+      expect(prompt).toContain("Add 35 if usageDropPct >= 30");
+      expect(prompt).toContain("accountCount is the number of accounts scored");
+    }
+    for (const prompt of [q4Classic, q4Code]) {
+      expect(prompt).toContain("revenueAtRiskUsd is the sum of arrUsd over at-risk refunded accounts only");
+      expect(prompt).toContain("do not use refund totals as revenue at risk");
+    }
+    expect(healthCode).toContain("ALWAYS return executable JavaScript");
+    expect(q4Code).toContain("Never return raw JSON");
   });
 
   it("repairs an unreturned async IIFE that evaluates to null", async () => {

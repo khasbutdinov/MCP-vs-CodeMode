@@ -12,13 +12,14 @@ import {
   countTokens,
   modeledLlmLatencyMs,
 } from "../tokens";
-import { DISCOVER_TOOLS_SCHEMA, discoverTools } from "../tools/discover";
+import { getScenario } from "../scenarios/catalog";
+import { DISCOVER_DEFAULT_LIMIT, DISCOVER_TOOLS_SCHEMA, discoverTools } from "../tools/discover";
 import type { EngineMetrics, ScenarioId, StreamEvent } from "../types";
 
 type Emit = (event: StreamEvent) => void;
 
 const SYSTEM_PROMPT =
-  "You are a Code Mode agent. First discover a handful of typed SDK stubs, then write one orchestration script. Intermediate tool JSON stays inside the sandbox.";
+  "You are a Code Mode agent. First discover a handful of typed SDK stubs, then write one orchestration script. ALWAYS return executable JavaScript in the code-execution step, never raw JSON. Intermediate tool JSON stays inside the sandbox.";
 
 export async function runCodeModeBuiltin(
   scenarioId: ScenarioId,
@@ -40,7 +41,7 @@ export async function runCodeModeBuiltin(
   const discoverPrefix = contextTokens;
 
   billedInput += contextTokens;
-  const discoverCall = { name: "discover_tools", arguments: { query: scenarioId, limit: 5 } };
+  const discoverCall = { name: "discover_tools", arguments: { query: scenarioId, limit: DISCOVER_DEFAULT_LIMIT } };
   const discoverOutput = countTokens(discoverCall);
   billedOutput += discoverOutput;
   rounds.push({
@@ -59,16 +60,8 @@ export async function runCodeModeBuiltin(
   });
 
   const tDiscover = Date.now();
-  const discovered = discoverTools(
-    scenarioId === "q4-churn-refund-audit"
-      ? "stripe refunds customers invoices linear high priority issues slack churn refund threads"
-      : scenarioId === "pr-velocity-stale-triage"
-        ? "github open pull requests check runs failing CI linear stale issues"
-        : scenarioId === "incident-root-cause"
-          ? "telemetry error spike github deployments commits slack incident thread"
-          : "stripe customers invoices subscriptions linear issues telemetry usage metrics account health",
-    5,
-  );
+  const scenario = getScenario(scenarioId)!;
+  const discovered = discoverTools(scenario.discoverQuery, DISCOVER_DEFAULT_LIMIT);
   measuredExecMs += Date.now() - tDiscover;
 
   const stubTokens = discovered.reduce((sum, tool) => sum + tool.tokens, 0);

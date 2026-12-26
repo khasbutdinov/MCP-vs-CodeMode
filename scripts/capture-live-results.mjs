@@ -50,11 +50,35 @@ function formatEngineError(event) {
   return `${engine}: ${message}`;
 }
 
+function boolField(value) {
+  return typeof value === "boolean" ? value : undefined;
+}
+
+function summarizeRuns(runs) {
+  const scored = runs.filter(
+    (run) => typeof run.classicMatchesGroundTruth === "boolean" && typeof run.codeModeMatchesGroundTruth === "boolean",
+  );
+  const answersMatchCount = runs.filter((run) => run.answersMatch === true).length;
+  const classicMatchesGroundTruthCount = scored.filter((run) => run.classicMatchesGroundTruth).length;
+  const codeModeMatchesGroundTruthCount = scored.filter((run) => run.codeModeMatchesGroundTruth).length;
+  const scoredCount = scored.length;
+  return {
+    runCount: runs.length,
+    answersMatchCount,
+    scoredGroundTruthCount: scoredCount,
+    classicMatchesGroundTruthCount,
+    codeModeMatchesGroundTruthCount,
+    classicGroundTruthAccuracy: scoredCount === 0 ? null : Math.round((classicMatchesGroundTruthCount / scoredCount) * 1000) / 10,
+    codeModeGroundTruthAccuracy: scoredCount === 0 ? null : Math.round((codeModeMatchesGroundTruthCount / scoredCount) * 1000) / 10,
+  };
+}
+
 function writeResults(runs) {
   const payload = {
     generatedAt: new Date().toISOString(),
     note: RESULTS_NOTE,
     provider,
+    summary: summarizeRuns(runs),
     runs,
   };
   writeFileSync(RESULTS_PATH, `${JSON.stringify(payload, null, 2)}\n`);
@@ -115,6 +139,8 @@ for (let i = 0; i < RUNS; i++) {
   process.stderr.write(`Capture ${i + 1}/${RUNS}: ${scenario.id}\n`);
   try {
     const complete = await runOnce(scenario.id);
+    const classicMatchesGroundTruth = boolField(complete.comparison?.classicMatchesGroundTruth);
+    const codeModeMatchesGroundTruth = boolField(complete.comparison?.codeModeMatchesGroundTruth);
     runs.push({
       capturedAt: new Date().toISOString(),
       provider,
@@ -123,6 +149,8 @@ for (let i = 0; i < RUNS; i++) {
       classic: complete.classic,
       codeMode: complete.codeMode,
       answersMatch: complete.comparison?.answersMatch ?? false,
+      ...(classicMatchesGroundTruth === undefined ? {} : { classicMatchesGroundTruth }),
+      ...(codeModeMatchesGroundTruth === undefined ? {} : { codeModeMatchesGroundTruth }),
     });
     writeResults(runs);
     process.stderr.write(`Wrote ${runs.length} live run(s) to ${RESULTS_PATH}\n`);

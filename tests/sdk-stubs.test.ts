@@ -74,7 +74,7 @@ describe("typed Code Mode discovery stubs", () => {
 
   it("includes exact return interfaces in grouped live discovery stubs", () => {
     for (const scenario of SCENARIOS) {
-      const found = discoverTools(scenario.discoverQuery, 5);
+      const found = discoverTools(scenario.discoverQuery);
       const grouped = formatDiscoveredSdk(found);
       expect(grouped).not.toMatch(UNTYPED_RETURN);
       for (const item of found) {

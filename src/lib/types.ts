@@ -15,6 +15,8 @@ export type ToolDefinition = {
   name: string;
   namespace: Namespace;
   description: string;
+  /** Domain keywords used only by discover_tools ranking. Not part of Classic MCP schemas. */
+  tags: string[];
   inputSchema: JsonSchema;
 };
 
@@ -81,6 +83,8 @@ export type ComparisonMetrics = {
   codeModeCostPerThousandUsdCached: number;
   pricingModel: string;
   answersMatch: boolean;
+  classicMatchesGroundTruth: boolean;
+  codeModeMatchesGroundTruth: boolean;
 };
 
 export type StreamEvent =
