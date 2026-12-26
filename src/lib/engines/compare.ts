@@ -1,4 +1,5 @@
-import type { ComparisonMetrics, EngineMetrics } from "../types";
+import { getGroundTruth, projectStructuredAnswer } from "../scenarios/ground-truth";
+import type { ComparisonMetrics, EngineMetrics, ScenarioId } from "../types";
 
 /** Absolute tolerance for currency amounts, rates, and other non-integer numbers. */
 export const FLOAT_TOLERANCE = 1e-2;
@@ -135,11 +136,17 @@ function structuredAnswersEqual(left: unknown, right: unknown): boolean {
   return left === right;
 }
 
+/** True when `result` matches the scenario ground truth on structured fields. */
+export function matchesGroundTruth(scenarioId: ScenarioId, result: unknown): boolean {
+  return answersEqual(projectStructuredAnswer(scenarioId, result), getGroundTruth(scenarioId));
+}
+
 export function compareEngines(
   classic: EngineMetrics,
   codeMode: EngineMetrics,
   classicResult: unknown,
   codeModeResult: unknown,
+  scenarioId?: ScenarioId,
 ): ComparisonMetrics {
   const classicTokens = classic.billedInputTokens + classic.billedOutputTokens;
   const codeTokens = codeMode.billedInputTokens + codeMode.billedOutputTokens;
@@ -156,5 +163,7 @@ export function compareEngines(
     codeModeCostPerThousandUsdCached: perThousand(codeMode.estimatedCostUsdCached),
     pricingModel: classic.pricingModel,
     answersMatch: answersEqual(classicResult, codeModeResult),
+    classicMatchesGroundTruth: scenarioId ? matchesGroundTruth(scenarioId, classicResult) : false,
+    codeModeMatchesGroundTruth: scenarioId ? matchesGroundTruth(scenarioId, codeModeResult) : false,
   };
 }

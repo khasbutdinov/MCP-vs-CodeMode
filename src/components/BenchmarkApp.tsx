@@ -374,8 +374,8 @@ export function BenchmarkApp() {
             <p className="text-[13px] text-[var(--mute)]">
               {comparison
                 ? comparison.answersMatch
-                  ? "Both engines returned the same verified answer."
-                  : "Live answers can differ. Inspect both outputs below."
+                  ? "Both engines returned the same verified answer. Ground-truth checks are listed with the metrics."
+                  : "Live answers can differ. Inspect both outputs and the ground-truth checks below."
                 : "Run the benchmark to fill the scale."}
             </p>
           </div>
@@ -419,6 +419,30 @@ export function BenchmarkApp() {
               <Metric
                 label="Round trips"
                 value={comparison ? `${comparison.classicRoundTrips} / ${comparison.codeModeRoundTrips}` : "—"}
+              />
+              <Metric
+                label="Classic vs Code Mode"
+                value={comparison ? (comparison.answersMatch ? "Match" : "Differ") : "—"}
+              />
+              <Metric
+                label="Classic vs ground truth"
+                value={
+                  comparison && typeof comparison.classicMatchesGroundTruth === "boolean"
+                    ? comparison.classicMatchesGroundTruth
+                      ? "Match"
+                      : "Miss"
+                    : "—"
+                }
+              />
+              <Metric
+                label="Code Mode vs ground truth"
+                value={
+                  comparison && typeof comparison.codeModeMatchesGroundTruth === "boolean"
+                    ? comparison.codeModeMatchesGroundTruth
+                      ? "Match"
+                      : "Miss"
+                    : "—"
+                }
               />
             </dl>
           </div>

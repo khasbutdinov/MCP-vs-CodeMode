@@ -155,6 +155,8 @@ describe("structural answer comparison", () => {
       { accounts: [{ name: "Northwind" }, { name: "Helios" }], revenueAtRiskUsd: 12000 },
     );
     expect(matched.answersMatch).toBe(true);
+    expect(matched.classicMatchesGroundTruth).toBe(false);
+    expect(matched.codeModeMatchesGroundTruth).toBe(false);
 
     const mismatched = compareEngines(
       classic,

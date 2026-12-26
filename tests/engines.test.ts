@@ -19,8 +19,10 @@ describe("execution pipelines", () => {
       expect(code.metrics.roundTrips).toBe(2);
       expect(answersEqual(classic.result, code.result)).toBe(true);
 
-      const comparison = compareEngines(classic.metrics, code.metrics, classic.result, code.result);
+      const comparison = compareEngines(classic.metrics, code.metrics, classic.result, code.result, scenario.id);
       expect(comparison.answersMatch).toBe(true);
+      expect(comparison.classicMatchesGroundTruth).toBe(true);
+      expect(comparison.codeModeMatchesGroundTruth).toBe(true);
       expect(comparison.tokensSavedPct).toBeGreaterThan(20);
       expect(comparison.classicCostPerThousandUsdCached).toBeLessThan(comparison.classicCostPerThousandUsd);
       expect(comparison.codeModeCostPerThousandUsd).toBeGreaterThan(0);

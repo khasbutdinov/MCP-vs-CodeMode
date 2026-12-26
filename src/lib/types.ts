@@ -83,6 +83,8 @@ export type ComparisonMetrics = {
   codeModeCostPerThousandUsdCached: number;
   pricingModel: string;
   answersMatch: boolean;
+  classicMatchesGroundTruth: boolean;
+  codeModeMatchesGroundTruth: boolean;
 };
 
 export type StreamEvent =
