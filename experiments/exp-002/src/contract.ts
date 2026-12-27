@@ -4,10 +4,12 @@ import { liveScenarioGuidance } from "../../exp-001/src/lib/scenarios/guidance";
 import { allMcpSchemas, NAMESPACES } from "../../exp-001/src/lib/tools/registry";
 import type { Namespace, ScenarioId as OriginalId } from "../../exp-001/src/lib/types";
 import { HARD, type HardId, hardInput, isHard } from "./hard";
+import { MEDIUM, type MediumId, mediumInput, isMedium } from "./medium";
 import plan from "../plan.json";
 
 export type { Namespace };
-export type ScenarioId = OriginalId | HardId;
+export type ScenarioId = OriginalId | HardId | MediumId;
+export const allQuestions = [...SCENARIOS, ...HARD, ...MEDIUM];
 export type Method = "directMcp" | "a2aMcp";
 export const methods: Method[] = ["directMcp", "a2aMcp"];
 export type Role = Namespace | "direct" | "coordinator";
@@ -46,7 +48,7 @@ export const price = (input: number, output: number) => (input * 0.75 + output *
 export const maxRunUsd = price(limits.input, limits.output);
 
 export function verifyPlan() {
-  assert.equal(new Set([...SCENARIOS, ...HARD].map((s) => s.id)).size, 8);
+  assert.equal(new Set(allQuestions.map((s) => s.id)).size, 12);
   assert.deepEqual(
     SCENARIOS.map(({ id, title, question, systems }) => ({ scenarioId: id, title, question, systems })),
     plan.cases,
@@ -68,6 +70,7 @@ export function verifyPlan() {
 
 // Keep routing hints and reference answers out of all model inputs.
 export function inputFor(id: ScenarioId): Input {
+  if (isMedium(id)) return mediumInput(id);
   if (isHard(id)) return hardInput(id);
   const scenario = SCENARIOS.find((s) => s.id === id);
   if (!scenario) throw new Failure("unknown_question");

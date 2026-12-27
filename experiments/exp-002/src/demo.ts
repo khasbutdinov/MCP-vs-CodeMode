@@ -21,6 +21,8 @@ import {
 import { facts, type Context, type Obj, type Provider, type Turn } from "./contract";
 import { HARD } from "./hard";
 import { hardQueries, solveHard } from "./hard-demo";
+import { MEDIUM } from "./medium";
+import { mediumQueries, solveMedium } from "./medium-demo";
 
 const fields = {
   "stripe.list_refunds": ["id", "customer", "status", "amount_usd"],
@@ -96,8 +98,9 @@ function queries(question: string): Query[] {
 function scripted({ role, input, history }: Context): Turn {
   const coordinator = role === "coordinator";
   const hard = HARD.find((t) => t.question === input.question);
+  const medium = MEDIUM.find((t) => t.question === input.question);
   if (!history.length) {
-    const jobs = hard ? hardQueries(hard.id) : queries(input.question);
+    const jobs = medium ? mediumQueries(medium.id) : hard ? hardQueries(hard.id) : queries(input.question);
     const names = [...new Set(jobs.map(([name]) => name.split(".")[0]))];
     const calls: [string, Obj][] = coordinator
       ? names.map((name) => [name, { task: `Gather relevant ${name} facts with source IDs.` }])
@@ -121,6 +124,7 @@ function scripted({ role, input, history }: Context): Turn {
     return records.filter((row) => row.source === name) as unknown as Row<K>[];
   }
   if (hard) return { answer: solveHard(hard.id, rows) };
+  if (medium) return { answer: solveMedium(medium.id, rows) };
   const issues = rows("linear.list_issues");
   const messages = rows("slack.search_messages");
   const customers = rows("stripe.list_customers");

@@ -11,6 +11,10 @@ const json = (data: unknown) => `${JSON.stringify(data, null, 2)}\n`;
 const root = "captures/";
 export function profile(phase: Phase, args: string[] = []) {
   const turns = args.filter((arg) => arg.startsWith("--turns"));
+  if (phase === "medium") {
+    if (turns.length) throw Error("The medium pilot fixes the limit at 40 model calls");
+    return { dir: "captures/medium", budget: { ...limits, turns: 40 } };
+  }
   if (!turns.length) return { dir: root + phase, budget: limits };
   if (phase !== "hard" || turns.length !== 1 || turns[0] !== "--turns=40")
     throw Error("Only the hard pilot supports --turns=40");
@@ -28,7 +32,8 @@ function read(phase: Phase, { dir, budget } = profile(phase)) {
   return log.pairs as Pair[];
 }
 export function phaseOf(value: string): Phase {
-  if (value !== "pilot" && value !== "main" && value !== "hard") throw Error("Specify pilot, hard or main");
+  if (value !== "pilot" && value !== "main" && value !== "hard" && value !== "medium")
+    throw Error("Specify pilot, medium, hard or main");
   return value;
 }
 export function summarize(phase: Phase, args: string[] = []) {
@@ -43,7 +48,7 @@ export function summarize(phase: Phase, args: string[] = []) {
   writeFileSync(`${dir}report.html`, liveReport(phase, pairs, settings.budget.turns));
   return {
     phase,
-    ...report(pairs, phase === "hard"),
+    ...report(pairs, phase),
     attempts: attempts.length,
     unfinished: pending.map((row) => ({ error: row.error, match: row.match, modelCalls: row.modelCalls })),
     exportBlocked: phase !== "main" || pending.length > 0 || pairs.length !== schedule(phase).length,
@@ -63,6 +68,7 @@ export function authorize(phase: Phase, args: string[], readKey: () => string | 
       "Paid capture disabled. A positive --budget-usd, --confirm-paid and OPENAI_API_KEY are required.",
     );
   if (cap < maxRunUsd * 2) throw Error("Budget too small to start one full pair");
+  if (phase === "medium" && cap > 2) throw Error("The approved medium batch cap is USD 2");
   if (phase === "main") checkSchedule(read("pilot"), "pilot");
   if (existsSync(profile(phase, args).dir))
     throw Error("A capture already exists. Review it before starting another batch.");

@@ -8,6 +8,7 @@ import { startNetwork, type Network } from "../src/network";
 import { run, runPair } from "../src/run";
 import { liveScenarioGuidance } from "../../exp-001/src/lib/scenarios/guidance";
 import { HARD, hardInput, isHard } from "../src/hard";
+import { MEDIUM, mediumInput, isMedium } from "../src/medium";
 
 let net: Network;
 before(async () => {
@@ -67,7 +68,7 @@ test("the 40-call hard pilot changes only the team-wide model limit for both arm
 });
 
 test("prompt parity, role boundaries, fresh histories and team-wide usage across all agents", async () => {
-  for (const scenario of [...SCENARIOS, ...HARD]) {
+  for (const scenario of [...SCENARIOS, ...HARD, ...MEDIUM]) {
     const seen: Context[] = [];
     const provider: Provider = {
       mode: "live",
@@ -97,8 +98,11 @@ test("prompt parity, role boundaries, fresh histories and team-wide usage across
       const body = payload(ctx);
       assert.equal(body.model, model);
       assert.equal(ctx.input.question, scenario.question);
-      if (isHard(scenario.id)) {
-        assert.equal(ctx.input.rules, hardInput(scenario.id).rules);
+      if (isHard(scenario.id) || isMedium(scenario.id)) {
+        assert.equal(
+          ctx.input.rules,
+          isMedium(scenario.id) ? mediumInput(scenario.id).rules : hardInput(scenario.id).rules,
+        );
         assert.ok(!JSON.stringify(body).includes(scenario.id));
         if (!ctx.history.length)
           assert.doesNotMatch(JSON.stringify(body), /cus_0004|LIN-701|115920|170640|dep_1042/);

@@ -3,13 +3,28 @@ import { methods, model, price, SCENARIOS, type Method } from "./contract";
 import type { Measurement, Pair } from "./run";
 import plan from "../plan.json";
 import { HARD, isHard } from "./hard";
+import { MEDIUM, isMedium } from "./medium";
 
-export type Phase = "pilot" | "main" | "hard";
+export type Phase = "pilot" | "main" | "hard" | "medium";
+export const tasksFor = (phase: Phase) => (phase === "medium" ? MEDIUM : phase === "hard" ? HARD : SCENARIOS);
+function suiteOf(id?: string) {
+  return id && isMedium(id) ? "medium" : id && isHard(id) ? "hard" : "pilot";
+}
 export type Slot = Pick<Pair, "scenarioId" | "order">;
 export function schedule(phase: Phase): Slot[] {
+  // Each medium task occupies every position once and starts twice with each method.
+  if (phase === "medium")
+    return [
+      [0, 1, 2, 3],
+      [1, 0, 3, 2],
+      [2, 3, 0, 1],
+      [3, 2, 1, 0],
+    ].flatMap((round) =>
+      round.map((i, j): Slot => ({ scenarioId: MEDIUM[i].id, order: j === 0 || j === 3 ? "AB" : "BA" })),
+    );
   const count =
     phase === "main" ? plan.proposedRuns.mainPairsPerScenario : plan.proposedRuns.pilotPairsPerScenario;
-  const tasks = phase === "hard" ? HARD : SCENARIOS;
+  const tasks = tasksFor(phase);
   return tasks.flatMap(({ id }, i) => {
     const slots: Slot[] = Array.from({ length: count }, (_, j) => ({
       scenarioId: id,
@@ -87,9 +102,10 @@ function compare(pairs: Pair[]) {
     a2aMcp: stats(pairs, "a2aMcp"),
   };
 }
-export function report(pairs: Pair[], hard = pairs.some((p) => isHard(p.scenarioId))) {
-  if (pairs.some((p) => isHard(p.scenarioId) !== hard)) throw Error("Cannot combine original and hard tasks");
-  const tasks = hard ? HARD : SCENARIOS;
+export function report(pairs: Pair[], phase: Phase = suiteOf(pairs[0]?.scenarioId)) {
+  const suite = phase === "main" ? "pilot" : phase;
+  if (pairs.some((p) => suiteOf(p.scenarioId) !== suite)) throw Error("Cannot combine different task suites");
+  const tasks = tasksFor(phase);
   return {
     ...compare(pairs),
     attempts: pairs.length * 2,
@@ -103,6 +119,8 @@ export function report(pairs: Pair[], hard = pairs.some((p) => isHard(p.scenario
 
 export function checkSchedule(pairs: Pair[], phase: Phase) {
   const key = ({ scenarioId, order }: Slot) => `${scenarioId}/${order}`;
+  if (phase === "medium" && pairs.map(key).join() !== schedule(phase).map(key).join())
+    throw Error("Incomplete or unbalanced medium schedule");
   if (pairs.map(key).sort().join() !== schedule(phase).map(key).sort().join())
     throw Error(`Incomplete or unbalanced ${phase}`);
   const seen = new Set<string>();

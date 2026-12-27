@@ -1,7 +1,6 @@
-import { methods, model, SCENARIOS } from "./contract";
-import { report, type Phase } from "./report";
+import { methods, model } from "./contract";
+import { report, tasksFor, type Phase } from "./report";
 import type { Measurement, Pair } from "./run";
-import { HARD } from "./hard";
 
 const name = { directMcp: "A · Direct MCP", a2aMcp: "B · A2A + MCP" };
 const safe = (s: unknown) =>
@@ -39,8 +38,8 @@ function trace(row: Measurement, scale: number) {
 export function liveReport(phase: Phase, pairs: Pair[], turns?: number) {
   if (pairs.some((p) => methods.some((m) => p.measurements[m].mode !== "live")))
     throw Error("Expected live rows");
-  const tasks = phase === "hard" ? HARD : SCENARIOS;
-  const stats = report(pairs, phase === "hard");
+  const tasks = tasksFor(phase);
+  const stats = report(pairs, phase);
   const sections = stats.scenarios.map((group, i) => {
     const sample = pairs.filter((pair) => pair.scenarioId === group.scenarioId);
     if (!sample.length) return "";

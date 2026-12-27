@@ -4,11 +4,13 @@ import { DATASET } from "../../exp-001/src/lib/data/dataset";
 import { object, type Obj, type ScenarioId } from "./contract";
 import { isHard } from "./hard";
 import references from "../hard/references.json";
+import mediumReferences from "../medium/references.json";
+import { isMedium } from "./medium";
 
 // Log only the public field names that differed. Never persist a model answer.
 export function mismatchedFields(id: ScenarioId, answer: Obj) {
-  if (isHard(id)) {
-    const expected: Obj = references[id];
+  if (isHard(id) || isMedium(id)) {
+    const expected: Obj = isMedium(id) ? mediumReferences[id] : references[id];
     const fields = Object.keys(expected).filter((key) => !answersEqual(expected[key], answer[key]));
     if (Object.keys(answer).some((k) => k !== "summary" && !Object.hasOwn(expected, k)))
       fields.push("unexpected_fields");
@@ -20,8 +22,12 @@ export function mismatchedFields(id: ScenarioId, answer: Obj) {
 }
 
 export function score(id: ScenarioId, answer: Obj) {
-  if (isHard(id))
-    return { match: answersEqual(references[id], answer), rankOrder: null, slackEvidence: null };
+  if (isHard(id) || isMedium(id))
+    return {
+      match: answersEqual(isMedium(id) ? mediumReferences[id] : references[id], answer),
+      rankOrder: null,
+      slackEvidence: null,
+    };
   const match = matchesGroundTruth(id, answer);
   let rankOrder: boolean | null = null;
   let slackEvidence: boolean | null = null;

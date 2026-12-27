@@ -13,7 +13,7 @@ import references from "../hard/references.json";
 test("eight scripted HTTP runs solve four new references and leave billing empty", async (t) => {
   const net = await startNetwork();
   t.after(net.close);
-  const { pairs } = await sample(net, true);
+  const { pairs } = await sample(net, "hard");
   assert.deepEqual(
     pairs.map(({ scenarioId, order }) => ({ scenarioId, order })),
     schedule("hard"),

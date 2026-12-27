@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { capture, exportMain, phaseOf, profile, summarize } from "./capture";
 import { verifyPlan } from "./contract";
+import { schedule } from "./report";
 import { startNetwork } from "./network";
 import { page, pilotPage, sample, serve } from "./site";
 
@@ -9,12 +10,15 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
     case "demo": {
-      if (args.length && (args.length !== 1 || args[0] !== "hard")) throw Error("Use demo or demo hard");
-      const hard = args[0] === "hard";
+      const phase = phaseOf(args[0] ?? "pilot");
+      if (args.length > 1 || phase === "main") throw Error("Use demo, demo medium or demo hard");
       const net = await startNetwork();
       try {
-        const data = await sample(net, hard);
-        writeFileSync(hard ? "hard/demo.json" : "demo.json", `${JSON.stringify(data, null, 2)}\n`);
+        const data = await sample(net, phase);
+        writeFileSync(
+          phase === "pilot" ? "demo.json" : `${phase}/demo.json`,
+          `${JSON.stringify(data, null, 2)}\n`,
+        );
         console.log("Scripted local HTTP fixture · no model usage");
         console.table(
           data.pairs.flatMap((p) =>
@@ -61,7 +65,11 @@ async function main() {
     case "report": {
       const summary = summarize(phaseOf(args[0]), args.slice(1));
       console.log(JSON.stringify(summary, null, 2));
-      if (summary.phase !== "main" && summary.pairs === 4 && !summary.unfinished.length) {
+      if (
+        summary.phase !== "main" &&
+        summary.pairs === schedule(summary.phase).length &&
+        !summary.unfinished.length
+      ) {
         const { dir } = profile(summary.phase, args.slice(1));
         writeFileSync(`${dir}/replay.html`, await pilotPage(`${dir}/pairs.json`, summary.phase));
       }

@@ -4,14 +4,16 @@ import express from "express";
 import { isScenarioId } from "../../exp-001/src/lib/scenarios/catalog";
 import { type limits, methods, model, SCENARIOS } from "./contract";
 import { HARD, isHard } from "./hard";
+import { MEDIUM, isMedium } from "./medium";
 import { demo } from "./demo";
 import type { Network } from "./network";
 import { runPair, type Pair } from "./run";
 import { checkSchedule, report } from "./report";
 
-function questions(hard: boolean) {
-  return hard
-    ? HARD.map(({ id, title, question, label, rules, format }) => ({
+export type Pilot = "pilot" | "medium" | "hard";
+function questions(phase: Pilot) {
+  return phase !== "pilot"
+    ? (phase === "medium" ? MEDIUM : HARD).map(({ id, title, question, label, rules, format }) => ({
         id,
         title,
         question,
@@ -22,9 +24,9 @@ function questions(hard: boolean) {
     : SCENARIOS.map(({ id, title, question }) => ({ id, title, question }));
 }
 
-export async function sample(net: Network, hard = false) {
+export async function sample(net: Network, phase: Pilot = "pilot") {
   const pairs: Pair[] = [];
-  const scenarios = questions(hard);
+  const scenarios = questions(phase);
   for (const [i, { id }] of scenarios.entries()) {
     const pair = await runPair(net, demo, id, i % 2 ? "BA" : "AB");
     for (const key of methods) {
@@ -49,13 +51,13 @@ export type Snapshot = Awaited<ReturnType<typeof sample>> & {
   baseline20?: ReturnType<typeof report>;
 };
 
-export async function pilotPage(path: string, phase: "pilot" | "hard" = "pilot") {
+export async function pilotPage(path: string, phase: Pilot = "pilot") {
   const capture = JSON.parse(readFileSync(path, "utf8"));
   if (capture.phase !== phase || capture.provider !== "openai" || capture.model !== model)
     throw Error("Expected a pilot capture from the configured model");
   const pairs: Pair[] = capture.pairs;
   checkSchedule(pairs, phase);
-  const scenarios = questions(phase === "hard");
+  const scenarios = questions(phase);
   return page({
     mode: "live",
     model,
@@ -67,7 +69,8 @@ export async function pilotPage(path: string, phase: "pilot" | "hard" = "pilot")
     seed: 20261225,
     discovery: capture.discovery,
     scenarios,
-    pairs: scenarios.flatMap((s) => pairs.filter((pair) => pair.scenarioId === s.id)),
+    pairs:
+      phase === "medium" ? pairs : scenarios.flatMap((s) => pairs.filter((pair) => pair.scenarioId === s.id)),
     report: report(pairs),
   });
 }
@@ -102,7 +105,7 @@ export async function serve(net: Network) {
   const app = express();
   const recorded = await pilotPage("pilot/pairs.json");
   const html = await page(await sample(net));
-  const hardDemo = await page(await sample(net, true));
+  const hardDemo = await page(await sample(net, "hard"));
   const firstHard = await pilotPage("hard/pilot/pairs.json", "hard");
   const hard20 = await pilotPage("hard/rerun/pairs.json", "hard");
   const hard40 = await pilotPage("hard/turns-40/pairs.json", "hard");
@@ -136,7 +139,7 @@ export async function serve(net: Network) {
   });
   app.post("/api/run/:id", async (req, res) => {
     const id = req.params.id;
-    if (!isScenarioId(id) && !isHard(id)) return void res.sendStatus(404);
+    if (!isScenarioId(id) && !isHard(id) && !isMedium(id)) return void res.sendStatus(404);
     res.json(await runPair(net, demo, id, "AB"));
   });
   const server = app.listen(port, "127.0.0.1", () =>
