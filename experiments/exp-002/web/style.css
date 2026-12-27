@@ -299,6 +299,13 @@ h1 em {
 .question p {
   max-width: 920px;
 }
+.coverage-note {
+  display: block;
+  margin-top: 6px;
+  color: #94511b;
+  font-weight: 700;
+  font-size: 13px;
+}
 .question > span {
   padding-top: 3px;
   color: #798397;

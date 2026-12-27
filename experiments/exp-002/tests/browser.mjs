@@ -4,9 +4,10 @@ import { chromium } from "playwright-core";
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const pilot = process.argv[2] === "pilot";
-  const hard = process.argv[2] === "hard";
-  const mode = pilot ? "pilot" : hard ? "hard" : "demo";
+  const hardPilot = process.argv[2] === "hard-pilot";
+  const pilot = hardPilot || process.argv[2] === "pilot";
+  const hard = hardPilot || process.argv[2] === "hard";
+  const mode = hardPilot ? "hard-pilot" : pilot ? "pilot" : hard ? "hard" : "demo";
   const target =
     pilot || hard
       ? process.argv[3] || new URL(`../build/${mode}.html`, import.meta.url).href
@@ -49,7 +50,8 @@ try {
     if (pilot) {
       assert.equal(await page.locator("#rerun").isVisible(), false);
       await click(".b .state");
-      assert.match(await page.innerText("#details"), /tool_limit/);
+      assert.match(await page.innerText("#details"), hardPilot ? /turn_limit/ : /tool_limit/);
+      if (hardPilot) assert.match(await page.innerText("#question"), /without a successful call to Slack/);
       await click("[data-tab='calls']");
     }
     await click("#method");

@@ -180,6 +180,16 @@ function render() {
     el.setAttribute("aria-pressed", String(i === index));
   });
   get("question").textContent = data.scenarios[index].question;
+  if (live && hard) {
+    for (const method of methods) {
+      const row = selected().measurements[method];
+      if (!row.match || !row.missingSystems.length) continue;
+      const note = document.createElement("span");
+      note.className = "coverage-note";
+      note.textContent = `${label[method]} matched the reference without a successful call to ${row.missingSystems.map(roleName).join(", ")}.`;
+      get("question").append(note);
+    }
+  }
   get("pair").innerHTML = methods.map(card).join("");
   get("play").innerHTML =
     icon(playing ? "pause" : "play", 16) +
@@ -228,7 +238,20 @@ function answer(method: Method) {
       ["Runtime error", row.error ?? "None"],
       ["Fields that differed", row.mismatchedFields?.join(", ") || "—"],
       ...(hard
-        ? []
+        ? [
+            ["Final answer", row.error ? "None" : "Received"],
+            [
+              "Failed MCP tools",
+              row.trace
+                .filter((s) => s.kind === "mcp" && s.error)
+                .map((s) => s.name)
+                .join(", ") || "None",
+            ],
+            [
+              "Expected systems without a successful call",
+              row.missingSystems.map(roleName).join(", ") || "None",
+            ],
+          ]
         : [
             ["Slack evidence", row.slackEvidence === null ? "—" : row.slackEvidence ? "Pass" : "Fail"],
             ["Top 10 order", row.rankOrder === null ? "—" : row.rankOrder ? "Pass" : "Fail"],
@@ -236,7 +259,7 @@ function answer(method: Method) {
       ["Input tokens", fmt(row.billedInputTokens ?? 0)],
       ["Output tokens", fmt(row.billedOutputTokens ?? 0)],
       ["Model requests", row.modelCalls],
-      ["Systems queried", row.coverage.map((ns) => names[ns]).join(", ")],
+      ["Systems with successful calls", row.coverage.map((ns) => names[ns]).join(", ") || "None"],
     ];
     return `<div class="block answer">${heading(method, selected().order)}<table><tbody>${fields.map(([k, v]) => `<tr><th>${k}</th><td>${html(v)}</td></tr>`).join("")}</tbody></table></div>`;
   }
