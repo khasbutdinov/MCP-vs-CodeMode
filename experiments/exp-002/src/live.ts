@@ -71,17 +71,27 @@ export function payload(ctx: Context) {
       messages.push({ role: "tool", tool_call_id: c.id, content: JSON.stringify(results[i]) });
     });
   }
+  if (!tools.length)
+    messages.push({
+      role: "user",
+      content:
+        "This is the last available turn. Return the requested JSON now using the evidence collected. Do not invent missing facts.",
+    });
   return {
     model,
     messages,
     store: false,
     reasoning_effort: "none",
     temperature: 0,
-    parallel_tool_calls: true,
-    tools: tools.map((t) => ({
-      type: "function",
-      function: { name: encodeName(t.name), description: t.description, parameters: t.inputSchema },
-    })),
+    ...(tools.length
+      ? {
+          parallel_tool_calls: true,
+          tools: tools.map((t) => ({
+            type: "function",
+            function: { name: encodeName(t.name), description: t.description, parameters: t.inputSchema },
+          })),
+        }
+      : {}),
     response_format: specialist ? factFormat : { type: "json_object" },
   };
 }

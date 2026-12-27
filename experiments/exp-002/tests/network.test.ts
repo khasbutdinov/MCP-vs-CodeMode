@@ -75,5 +75,6 @@ test("MCP discovery and all 32 calls match the original registry. A2A routes fiv
     assert.deepEqual(result, { facts: [{ recordId: "001", name: ns }] });
     assert.deepEqual(wire, { method: "SendMessage", status: 200, version: protocol.a2a });
   }
-  await assert.rejects(net.call("github.get_commit", {}, { method: "" }), /tool_error/);
+  await assert.rejects(net.call("github.get_commit", {}, { method: "" }), /invalid_tool_arguments/);
+  await assert.rejects(net.call("github.get_commit", { sha: "missing" }, { method: "" }), /tool_error/);
 });

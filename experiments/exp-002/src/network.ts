@@ -209,7 +209,11 @@ export async function startNetwork() {
             signal,
           });
           const content = result.content as { type: string; text: string }[];
-          if (result.isError || content?.[0]?.type !== "text") throw new Failure("tool_error");
+          if (result.isError) {
+            // Classify locally. Never put argument values or raw server errors in a trace.
+            throw new Failure(validators.get(name)?.(args) ? "tool_error" : "invalid_tool_arguments");
+          }
+          if (content?.[0]?.type !== "text") throw new Failure("invalid_tool_response");
           return JSON.parse(content[0].text) as unknown;
         } finally {
           wires.delete(trace);

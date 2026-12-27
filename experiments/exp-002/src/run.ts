@@ -34,6 +34,8 @@ export type Span = {
   ids?: string[];
   error?: string;
   usage?: Usage;
+  maxOutput?: number;
+  finalOnly?: boolean;
   demoFacts?: Obj[];
 };
 export type Measurement = Awaited<ReturnType<typeof run>>;
@@ -90,6 +92,7 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
   const trace: Span[] = [];
   const spent = { input: 0, output: 0 };
   const reserved = { input: 0, output: 0 };
+  const inFlight = new Set<Promise<void>>();
   const live = provider.mode === "live";
   let turns = 0,
     calls = 0;
@@ -131,7 +134,8 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
 
   async function execute(role: Role, input: Input, { name, args }: Call, parent?: number) {
     if (!toolsFor(role).some((tool) => tool.name === name)) throw new Failure("forbidden_tool");
-    if (++calls > budget.toolCalls) throw new Failure("tool_limit");
+    if (calls >= budget.toolCalls) throw new Failure("tool_limit");
+    calls++;
     if (role === "coordinator") {
       if (typeof args.task !== "string" || !args.task.trim()) throw new Failure("invalid_task");
       const ns = name as Namespace;
@@ -177,19 +181,35 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
   async function agent(role: Role, input: Input, parent?: number): Promise<Obj> {
     const history: Exchange[] = [];
     const tools = toolsFor(role);
+    const worker = role !== "direct" && role !== "coordinator";
     while (true) {
       const turn = await leaf(async () => {
         check();
-        if (++turns > budget.turns) throw new Failure("turn_limit");
-        const request = provider.prepare({ role, input, tools, history });
+        // An in-flight reservation may be released almost entirely. Queue the
+        // next request instead of silently shortening it because it arrived last.
+        while (inFlight.size && budget.output - spent.output - reserved.output < budget.perResponse) {
+          await Promise.race(inFlight);
+          check();
+        }
+        // Keep the final model request available for the top-level answer.
+        const maxTurns = budget.turns - Number(live && worker);
+        if (turns >= maxTurns) throw new Failure("turn_limit");
+        const finalOnly = live && (turns === maxTurns - 1 || calls >= budget.toolCalls);
+        const request = provider.prepare({ role, input, tools: finalOnly ? [] : tools, history });
         const estimate = request.estimatedInput;
         const maxOutput = Math.min(budget.perResponse, budget.output - spent.output - reserved.output);
         if (spent.input + reserved.input + estimate > budget.input || maxOutput < 1)
           throw new Failure("token_limit");
+        turns++;
         // Reserve before yielding to other specialists. Only provider-reported
         // usage enters the measurement, even if the answer later fails to parse.
         reserved.input += estimate;
         reserved.output += maxOutput;
+        let release!: () => void;
+        const pending = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        inFlight.add(pending);
         try {
           return await span(
             live ? "model" : "script",
@@ -197,6 +217,8 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
             history.length ? "continue" : "start",
             parent,
             async (event) => {
+              if (live) event.maxOutput = maxOutput;
+              if (finalOnly) event.finalOnly = true;
               const result = await request.execute(signal, maxOutput, (usage) => {
                 if (
                   event.usage ||
@@ -211,6 +233,7 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
                   throw new Failure("token_limit");
               });
               if (live && !event.usage) throw new Failure("missing_usage");
+              if (finalOnly && "calls" in result) throw new Failure("forbidden_tool");
               event.name =
                 "calls" in result
                   ? "request"
@@ -223,6 +246,8 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
         } finally {
           reserved.input -= estimate;
           reserved.output -= maxOutput;
+          inFlight.delete(pending);
+          release();
         }
       });
       check();
@@ -230,8 +255,25 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
       if (!turn.calls.length) throw new Failure("empty_turn");
       const batch = await Promise.allSettled(turn.calls.map((call) => execute(role, input, call, parent)));
       const results = batch.map((r) => {
-        if (r.status === "rejected") throw r.reason;
-        return r.value;
+        if (r.status === "fulfilled") return r.value;
+        if (!live || signal.aborted || !(r.reason instanceof Failure)) throw r.reason;
+        // Keep successful siblings and let the caller correct a rejected action
+        // on a normal, metered turn. Never replay a request automatically.
+        switch (r.reason.message) {
+          case "invalid_tool_arguments":
+            return {
+              error: "invalid_tool_arguments",
+              guidance:
+                "Use only declared parameters with their specified types. Omit unused optional parameters.",
+            };
+          case "tool_error":
+            return { error: "tool_error", guidance: "Check the resource identifier and the tool schema." };
+          case "tool_limit":
+            return { error: "tool_limit" };
+          case "turn_limit":
+            if (role === "coordinator" && turns === budget.turns - 1) return { error: "turn_limit" };
+        }
+        throw r.reason;
       });
       history.push({ calls: turn.calls, results });
     }

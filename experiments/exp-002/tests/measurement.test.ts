@@ -115,6 +115,133 @@ function response(message: Obj, usage: unknown = { prompt_tokens: 101, completio
   return Response.json({ model, usage, choices: [{ message }] });
 }
 
+test("direct and delegated agents can repair invalid arguments while keeping sibling results", async () => {
+  const call = (id: string, name: string, args: Obj) => ({
+    id,
+    function: { name, arguments: JSON.stringify(args) },
+  });
+  for (const team of [false, true]) {
+    const name = team ? "linear__list_labels" : "slack__list_users";
+    const filter = team ? "bug" : "mira";
+    let step = 0;
+    const fake = openAI("dummy", async (_url, init) => {
+      const req = JSON.parse(String(init?.body));
+      if (team && req.response_format.type === "json_object") {
+        if (req.messages.length === 2)
+          return response({ tool_calls: [call("delegate", "linear", { task: "Look up labels" })] });
+        assert.equal(JSON.parse(req.messages.at(-1).content).facts.length, 1);
+        return response({ content: "{}" });
+      }
+      if (++step === 1)
+        return response({
+          tool_calls: [
+            call("bad", name, { query: null, untrusted: "hidden" }),
+            call("good", name, { query: filter }),
+          ],
+        });
+      if (step === 2) {
+        const [bad, good] = req.messages.slice(-2).map((m: Obj) => JSON.parse(String(m.content)));
+        assert.equal(bad.error, "invalid_tool_arguments");
+        assert.doesNotMatch(JSON.stringify(bad), /untrusted|hidden/);
+        assert.equal(good.length, 1);
+        return response({ tool_calls: [call("fixed", name, {})] });
+      }
+      assert.ok(JSON.parse(req.messages.at(-1).content).length > 1);
+      return response({
+        content: team ? JSON.stringify({ facts: [{ recordId: "test", fields: ["evidence=ok"] }] }) : "{}",
+      });
+    });
+    const m = await run(net, fake, HARD[2].id, team ? "a2aMcp" : "directMcp");
+    assert.equal(m.error, null);
+    assert.equal(m.mcpCalls, 3);
+    assert.equal(m.modelCalls, team ? 5 : 3);
+    assert.equal(m.billedInputTokens, 101 * m.modelCalls);
+    assert.equal(m.trace.filter((s) => s.error === "invalid_tool_arguments").length, 1);
+    assert.doesNotMatch(JSON.stringify(m), /untrusted|hidden/);
+    assert.equal(m.match, false);
+  }
+});
+
+test("four concurrent specialists receive their full output allowance when the actual spend is low", async () => {
+  let peak = 0,
+    active = 0;
+  const provider: Provider = {
+    mode: "live",
+    prepare(ctx) {
+      return {
+        estimatedInput: 100,
+        async execute(signal, maxOutput, account) {
+          peak = Math.max(peak, ++active);
+          await new Promise((r) => setTimeout(r, 8));
+          active--;
+          account({ input: 100, output: 120 });
+          return demo.prepare(ctx).execute(signal, maxOutput, account);
+        },
+      };
+    },
+  };
+  const m = await run(net, provider, HARD[2].id, "a2aMcp");
+  assert.equal(m.match, true);
+  assert.equal(m.a2aCalls, 4);
+  assert.equal(peak, 3);
+  assert.ok(m.trace.filter((s) => s.kind === "model").every((s) => s.maxOutput === limits.perResponse));
+  assert.equal(m.billedOutputTokens, m.modelCalls * 120);
+});
+
+test("the last turn is reserved for synthesis and cannot initiate more calls", async () => {
+  for (const team of [false, true]) {
+    const fake = openAI("dummy", async (_url, init) => {
+      const req = JSON.parse(String(init?.body));
+      if (!req.tools) {
+        assert.equal(req.parallel_tool_calls, undefined);
+        assert.match(req.messages.at(-1).content, /last available turn/);
+        if (req.response_format.type === "json_schema") return response({ content: '{"facts":[]}' });
+        if (team)
+          assert.ok(
+            req.messages.some((m: Obj) => m.role === "tool" && String(m.content).includes("turn_limit")),
+          );
+        return response({ content: "{}" });
+      }
+      const names = team ? ["linear", "github"] : ["slack__list_users"];
+      return response({
+        tool_calls: names.map((name, i) => ({
+          id: String(i),
+          function: { name, arguments: team ? '{"task":"test"}' : "{}" },
+        })),
+      });
+    });
+    const m = await run(net, fake, HARD[0].id, team ? "a2aMcp" : "directMcp", {
+      ...limits,
+      turns: team ? 3 : 2,
+    });
+    assert.equal(m.error, null);
+    assert.equal(m.modelCalls, team ? 3 : 2);
+    assert.equal(m.trace.at(-1)?.name, "answer");
+    assert.equal(m.trace.at(-1)?.finalOnly, true);
+    assert.equal(m.match, false);
+  }
+});
+
+test("a full action budget still allows a final answer with no extra tool execution", async () => {
+  const fake = openAI("dummy", async (_url, init) => {
+    const req = JSON.parse(String(init?.body));
+    if (req.tools)
+      return response({
+        tool_calls: [1, 2].map((i) => ({
+          id: String(i),
+          function: { name: "slack__list_users", arguments: "{}" },
+        })),
+      });
+    assert.equal(JSON.parse(req.messages.at(-2).content).error, "tool_limit");
+    return response({ content: "{}" });
+  });
+  const m = await run(net, fake, HARD[0].id, "directMcp", { ...limits, toolCalls: 1 });
+  assert.equal(m.error, null);
+  assert.equal(m.modelCalls, 2);
+  assert.equal(m.mcpCalls, 1);
+  assert.equal(m.trace.at(-1)?.finalOnly, true);
+});
+
 test("specialist evidence with unequal field counts reaches the coordinator over HTTP", async () => {
   const evidence = {
     facts: [
