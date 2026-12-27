@@ -4,6 +4,8 @@
 
 [Interactive replay](replay.html) · [Protocol frozen before capture](PLAN.md) · [Trace timelines](report.html) · [All measurements](pairs.json) · [Summary](report.json) · [Cost and paired outcomes](comparison.json)
 
+[Run history](../../../EXPERIMENTS.md) · [LinkedIn draft](linkedin.md) · [Results graphic](linkedin.png)
+
 ## What changed
 
 The original four questions gave both methods the same two matches. The first hard pilot exposed execution failures. Once those were repaired, raising the model call limit to 40 still yielded zero matches for either method in that batch. We kept the repaired runner and 40-call limit and designed four new questions.

@@ -1,0 +1,41 @@
+# Agent experiments · Run history
+
+[All 64 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [Latest interactive replay](experiments/exp-002/medium/replay.html)
+
+Ten recorded OpenAI batches across two studies as of December 27, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted HTTP controls are separate from paid observations.
+
+## EXP-001 · Where should intermediate data be processed?
+
+Classic gave the model direct tool access. Code Mode let it discover tools and run a program that processed intermediate records. The archived captures each contain eight pairs on the original four questions.
+
+| Stage | Commit | Change | Observed result |
+| --- | --- | --- | --- |
+| Untyped stubs | `06ab081` | Initial Code Mode discovery compared with Classic | The two answers agreed in 0/8 pairs under the early comparator. No independent correctness score. |
+| Typed stubs | `972f1dd` | Return types added to the tool interfaces | Agreement remained 0/8 under the early comparator. The run still could not identify which answer was correct. |
+| Independent scoring | `742ecd2` | Revised discovery and shared scenario specifications. Checked structured fields against the dataset. | Classic matched 4/8 and Code Mode 6/8. Both missed the refund audit twice. Code Mode alone passed the ranking task twice. |
+
+[Final EXP-001 measurements](experiments/exp-001/results.json) moved into this directory at `1355bd2`. For earlier snapshots use `git show 06ab081:results.json` and `git show 972f1dd:results.json` in a checkout with history. The CSV preserves their per-pair metrics for offline readers. Agreement between two answers cannot establish correctness.
+
+## EXP-002 · When does delegation justify its cost?
+
+Direct MCP gives one agent 32 tools. A2A + MCP adds a coordinator and five specialists. Both use the same local MCP server, synthetic source records and OpenAI model snapshot. We score a complete structured match. A terminal error counts as a miss. Details of the original question set are in [the plan](experiments/exp-002/plan.json).
+
+| Paid batch | Result commit | Direct | Team | Change and interpretation |
+| --- | --- | ---: | ---: | --- |
+| [Original V1](experiments/exp-002/pilot/v1.json) | `2aa8542` | 2/4 | 0/4 | Two invalid evidence payloads and a truncated specialist response exposed conflicting format requirements. |
+| [Original V2](experiments/exp-002/pilot/v2.json) | `2aa8542` | 2/4 | 0/4 | Separate instructions and strict evidence schema. Three team runs failed when column and value counts differed. |
+| [Original V3](experiments/exp-002/pilot/README.md) | `2aa8542` | 2/4 | 2/4 | Named fields per source ID. Both matched PR triage and incident tracing. Direct was faster and used fewer tokens in all four pairs. The team's refund run reached the action limit. |
+| [Hard first run](experiments/exp-002/hard/pilot/README.md) | `eda13c4` | 1/4 | 0/4 | Four new tasks frozen at `2312ace`. Five terminal errors. The team never returned a final answer. |
+| [Hard repaired](experiments/exp-002/hard/rerun/README.md) | `1f591b4` | 1/4 | 0/4 | Recovery, output reservations and a final answer turn changed at `1c8b0cd`. All eight attempts returned answers. Scores were unchanged. |
+| [Hard 40](experiments/exp-002/hard/turns-40/README.md) | `a4fcee7` | 0/4 | 0/4 | `4557b70` doubled only the per-method model call allowance. No attempt reached 40. Two reached the separate 64-action cap. |
+| [Medium](experiments/exp-002/medium/README.md) | `60715bc` | 3/16 | 6/16 | [Plan](experiments/exp-002/medium/PLAN.md) fixed at `faf5b52`. Four repeats per task, balanced order. The team gained four matches on independent lists and lost one on joined decisions. |
+
+The original and hard batches each ran one pair per question per configuration. Medium repeated four distinct questions four times. The proposed 40-pair main study on the original questions is still outstanding. None of these pilots enters its results.
+
+## Reading the archive
+
+Open [Original](experiments/exp-002/pilot/replay.html), [Hard first](experiments/exp-002/hard/pilot/replay.html), [Hard repaired](experiments/exp-002/hard/rerun/replay.html), [Hard 40](experiments/exp-002/hard/turns-40/replay.html) or [Medium](experiments/exp-002/medium/replay.html) as a local HTML file. Replays do not make paid requests. The [original pilot notes](experiments/exp-002/pilot/README.md) explain why V1 and V2 are diagnostics.
+
+Each CSV row identifies a batch, source commit and pair. `start_utc` is the saved capture timestamp. `AB` means A went first. A blank means unrecorded or inapplicable. In the first two EXP-001 batches, only `agreement` is available for scoring. For EXP-002, `a_match` and `b_match` compare with the reference. Model request counts include every specialist. An empty differing-fields cell can accompany a failed attempt. Check the match and terminal error columns together. The CSV omits messages, credentials, tool arguments and raw model answers.
+
+For each future batch, freeze the question, reference, comparison rule, run order and cap before spending money. Record all attempted runs and changes to the runner. Add the measurement commit, limits, observed outcome, interpretation and limitations to this history. Preserve earlier results when fixing a bug.

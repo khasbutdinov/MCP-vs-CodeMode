@@ -1,10 +1,14 @@
 # EXP-002 · Direct MCP vs. A2A delegation
 
+[Run history](../../EXPERIMENTS.md) · [Medium pilot results](medium/README.md) · [Replay all 16 pairs](medium/replay.html) · [Protocol](medium/PLAN.md)
+
+**The team matched 6 of 16 answers and Direct matched 3 of 16 on the medium tasks.** The difference came from collecting independent lists. On decisions that combined records, Direct matched three answers and the team matched two. Each task ran four times. Open the [local replay](http://127.0.0.1:3202/medium) or the [scripted control](http://127.0.0.1:3202/medium/demo).
+
 [20 vs 40 model calls on the same hard tasks](hard/turns-40/README.md) · [Replay the 40-call pilot](hard/turns-40/replay.html) · [20-call baseline and comparison with EXP-001](hard/rerun/README.md) · [First hard run](hard/pilot/README.md)
 
 [All experiments](../../README.md) · [EXP-001](../exp-001/README.md) · [Original plan](plan.json) · [OpenAI pilot](pilot/README.md) · [Interactive replay](pilot/replay.html) · [Measured calls](pilot/pairs.json)
 
-**Both methods matched 2 of 4 references in the final OpenAI pilot.** Direct MCP finished first and used fewer tokens in every pair. We ran each question once per method on the final configuration. The 40-pair study has yet to run.
+Both methods matched 2 of 4 references in the final pilot on the original questions. Direct MCP finished first and used fewer tokens in every pair. We ran each question once per method on that configuration. The proposed 40-pair study on the original questions has yet to run.
 
 The [hard tasks](hard/README.md) use four new questions on the same records. Open [Hard tasks](http://127.0.0.1:3202/hard) on the local server or use `build/hard.html` for an offline scripted control. The original pilot remains in `pilot/` and in commit `2aa8542df50d35ad364262e3e8034cffcac9d3f2`.
 
@@ -70,7 +74,7 @@ A fresh context starts for each method. Both use the same pinned OpenAI model, i
 | --- | ---: |
 | Input / output tokens | 100,000 / 16,000 |
 | Output tokens per model request | 4,800 |
-| Model turns / total tool and delegation calls | 20 / 64 by default, 40 / 64 in the separate hard pilot with `--turns=40` |
+| Model turns / total tool and delegation calls | 20 / 64 by default, 40 / 64 in the medium pilot and hard pilot with `--turns=40` |
 | Concurrent model or MCP operations | 4 across the team |
 | Concurrent outstanding delegation messages | 4 across the team |
 | Wall time / attempts | 180 seconds / 1 |

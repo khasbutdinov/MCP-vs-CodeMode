@@ -1,0 +1,65 @@
+experiment,series,commit,pair,start_utc,task,order,model_call_limit,a_method,b_method,agreement,a_match,a_latency_ms,a_input_tokens,a_cached_input_tokens,a_output_tokens,a_model_requests,a_mcp_calls,a_delegations,a_terminal_error,a_differing_fields,b_match,b_latency_ms,b_input_tokens,b_cached_input_tokens,b_output_tokens,b_model_requests,b_mcp_calls,b_delegations,b_terminal_error,b_differing_fields
+EXP-001,untyped,06ab081,1,2026-12-26T18:42:31.286Z,q4-churn-refund-audit,,,Classic,Code Mode,False,,9545,21803,15872,710,,,,,,,14748,841,0,1176,,,,,
+EXP-001,untyped,06ab081,2,2026-12-26T18:42:35.953Z,pr-velocity-stale-triage,,,Classic,Code Mode,False,,4568,10631,9600,384,,,,,,,3913,840,0,531,,,,,
+EXP-001,untyped,06ab081,3,2026-12-26T18:42:41.328Z,incident-root-cause,,,Classic,Code Mode,False,,3575,9772,7808,342,,,,,,,5266,823,0,789,,,,,
+EXP-001,untyped,06ab081,4,2026-12-26T18:42:46.036Z,enterprise-health-scoring,,,Classic,Code Mode,False,,4612,35365,33920,431,,,,,,,4458,877,0,762,,,,,
+EXP-001,untyped,06ab081,5,2026-12-26T18:42:52.384Z,q4-churn-refund-audit,,,Classic,Code Mode,False,,4010,15718,13312,472,,,,,,,6239,850,0,1179,,,,,
+EXP-001,untyped,06ab081,6,2026-12-26T18:42:56.766Z,pr-velocity-stale-triage,,,Classic,Code Mode,False,,4284,10631,10368,384,,,,,,,3543,853,0,524,,,,,
+EXP-001,untyped,06ab081,7,2026-12-26T18:43:02.353Z,incident-root-cause,,,Classic,Code Mode,False,,4488,12054,10624,333,,,,,,,5489,823,0,895,,,,,
+EXP-001,untyped,06ab081,8,2026-12-26T18:43:07.458Z,enterprise-health-scoring,,,Classic,Code Mode,False,,4489,35365,30080,418,,,,,,,5027,877,0,820,,,,,
+EXP-001,typed,972f1dd,1,2026-12-26T18:57:57.501Z,q4-churn-refund-audit,,,Classic,Code Mode,False,,8016,22742,14848,960,,,,,,,6400,2105,0,954,,,,,
+EXP-001,typed,972f1dd,2,2026-12-26T18:58:01.714Z,pr-velocity-stale-triage,,,Classic,Code Mode,False,,3894,10596,5120,315,,,,,,,2776,1238,0,314,,,,,
+EXP-001,typed,972f1dd,3,2026-12-26T18:58:07.812Z,incident-root-cause,,,Classic,Code Mode,False,,5776,17265,13056,353,,,,,,,4052,1050,0,566,,,,,
+EXP-001,typed,972f1dd,4,2026-12-26T18:58:14.600Z,enterprise-health-scoring,,,Classic,Code Mode,False,,6463,66744,45440,564,,,,,,,5149,1244,0,938,,,,,
+EXP-001,typed,972f1dd,5,2026-12-26T18:58:21.386Z,q4-churn-refund-audit,,,Classic,Code Mode,False,,5535,19827,13312,815,,,,,,,6452,2101,0,1095,,,,,
+EXP-001,typed,972f1dd,6,2026-12-26T18:58:25.376Z,pr-velocity-stale-triage,,,Classic,Code Mode,False,,3672,10596,7296,315,,,,,,,2778,1182,0,348,,,,,
+EXP-001,typed,972f1dd,7,2026-12-26T18:58:30.007Z,incident-root-cause,,,Classic,Code Mode,False,,4312,13215,12928,317,,,,,,,3318,1050,0,465,,,,,
+EXP-001,typed,972f1dd,8,2026-12-26T18:58:35.147Z,enterprise-health-scoring,,,Classic,Code Mode,False,,4428,31586,28928,438,,,,,,,4811,1125,0,882,,,,,
+EXP-001,ground-truth,742ecd2,1,2026-12-26T19:21:36.140Z,q4-churn-refund-audit,,,Classic,Code Mode,False,False,6006,25380,14464,690,,,,,,False,6703,2235,0,972,,,,,
+EXP-001,ground-truth,742ecd2,2,2026-12-26T19:21:41.319Z,pr-velocity-stale-triage,,,Classic,Code Mode,True,True,4859,9816,7552,330,,,,,,True,3470,2118,0,282,,,,,
+EXP-001,ground-truth,742ecd2,3,2026-12-26T19:21:48.481Z,incident-root-cause,,,Classic,Code Mode,True,True,6842,8867,7424,324,,,,,,True,6527,2079,0,723,,,,,
+EXP-001,ground-truth,742ecd2,4,2026-12-26T19:21:55.279Z,enterprise-health-scoring,,,Classic,Code Mode,False,False,5678,29989,20992,357,,,,,,True,6469,2473,0,823,,,,,
+EXP-001,ground-truth,742ecd2,5,2026-12-26T19:22:01.947Z,q4-churn-refund-audit,,,Classic,Code Mode,False,False,6348,23409,18560,761,,,,,,False,4999,2351,0,720,,,,,
+EXP-001,ground-truth,742ecd2,6,2026-12-26T19:22:06.151Z,pr-velocity-stale-triage,,,Classic,Code Mode,True,True,3818,10796,8192,388,,,,,,True,2906,1972,0,296,,,,,
+EXP-001,ground-truth,742ecd2,7,2026-12-26T19:22:11.270Z,incident-root-cause,,,Classic,Code Mode,True,True,3952,8867,5760,324,,,,,,True,4776,1888,0,735,,,,,
+EXP-001,ground-truth,742ecd2,8,2026-12-26T19:22:16.295Z,enterprise-health-scoring,,,Classic,Code Mode,False,False,3989,36053,4864,385,,,,,,True,4698,2144,0,872,,,,,
+EXP-002,original-v1,2aa8542,1,2026-12-27T13:15:21.786Z,q4-churn-refund-audit,AB,20,Direct MCP,A2A + MCP,,False,10374,30877,,996,5,21,0,,,False,9683,34988,,2294,12,23,3,,
+EXP-002,original-v1,2aa8542,2,2026-12-27T13:15:41.911Z,pr-velocity-stale-triage,BA,20,Direct MCP,A2A + MCP,,True,3905,9984,,415,3,13,0,,,False,6941,9779,,673,7,13,2,invalid_facts,
+EXP-002,original-v1,2aa8542,3,2026-12-27T13:15:52.765Z,incident-root-cause,AB,20,Direct MCP,A2A + MCP,,True,3541,8959,,337,3,4,0,,,False,6927,12078,,890,9,11,2,invalid_facts,
+EXP-002,original-v1,2aa8542,4,2026-12-27T13:16:03.245Z,enterprise-health-scoring,BA,20,Direct MCP,A2A + MCP,,False,8594,33677,,1723,3,52,0,,,False,15200,29890,,6787,9,7,3,truncated,
+EXP-002,original-v2,2aa8542,1,2026-12-27T13:18:25.967Z,q4-churn-refund-audit,AB,20,Direct MCP,A2A + MCP,,False,11542,44931,29696,1114,4,24,0,,revenueAtRiskUsd,False,9973,31125,10624,2408,11,33,3,,revenueAtRiskUsd | accounts
+EXP-002,original-v2,2aa8542,2,2026-12-27T13:18:47.529Z,pr-velocity-stale-triage,BA,20,Direct MCP,A2A + MCP,,True,4340,9984,9088,415,3,13,0,,,False,6499,15266,6016,970,8,18,2,invalid_fact_columns,
+EXP-002,original-v2,2aa8542,3,2026-12-27T13:18:58.382Z,incident-root-cause,AB,20,Direct MCP,A2A + MCP,,True,2988,5916,4352,296,2,3,0,,,False,8997,17358,6272,1663,13,21,3,invalid_fact_columns,
+EXP-002,original-v2,2aa8542,4,2026-12-27T13:19:10.382Z,enterprise-health-scoring,BA,20,Direct MCP,A2A + MCP,,False,3859,35109,2176,366,3,8,0,,ranked,False,9618,29755,7808,4438,8,7,3,invalid_fact_columns,
+EXP-002,original-v3,2aa8542,1,2026-12-27T13:23:21.491Z,q4-churn-refund-audit,AB,20,Direct MCP,A2A + MCP,,False,7733,35991,25600,1040,4,21,0,,revenueAtRiskUsd | accounts,False,19774,50656,21376,4595,18,59,5,tool_limit,
+EXP-002,original-v3,2aa8542,2,2026-12-27T13:23:49.044Z,pr-velocity-stale-triage,BA,20,Direct MCP,A2A + MCP,,True,3850,9984,9088,415,3,13,0,,,True,6627,12784,3328,1095,8,15,2,,
+EXP-002,original-v3,2aa8542,3,2026-12-27T13:23:59.537Z,incident-root-cause,AB,20,Direct MCP,A2A + MCP,,True,2747,5916,4352,299,2,3,0,,,True,15771,20810,6144,1987,15,24,3,,
+EXP-002,original-v3,2aa8542,4,2026-12-27T13:24:18.067Z,enterprise-health-scoring,BA,20,Direct MCP,A2A + MCP,,False,4072,34704,31104,363,3,8,0,,ranked,False,19553,35840,7936,10650,10,52,3,,ranked
+EXP-002,hard-first,eda13c4,1,2026-12-27T13:52:24.773Z,hard-incident-exposure,AB,20,Direct MCP,A2A + MCP,,True,7931,33537,21888,656,4,15,0,,,False,13634,40721,17536,2516,20,31,7,turn_limit,
+EXP-002,hard-first,eda13c4,2,2026-12-27T13:52:46.355Z,hard-release-queues,BA,20,Direct MCP,A2A + MCP,,False,8813,55796,40960,1006,5,37,0,,waiting | waitingArrUsd,False,9913,28726,8704,4668,12,26,4,truncated,
+EXP-002,hard-first,eda13c4,3,2026-12-27T13:53:05.093Z,hard-renewal-coverage,AB,20,Direct MCP,A2A + MCP,,False,1272,2557,0,157,1,5,0,tool_error,,False,8150,26763,6912,2010,11,16,4,tool_error,
+EXP-002,hard-first,eda13c4,4,2026-12-27T13:53:14.523Z,hard-rescue-budget,BA,20,Direct MCP,A2A + MCP,,False,18652,35909,20352,2197,6,62,0,,eligibleCount | fourDays | fiveDays | addedIds | removedIds | gainUsd,False,22529,25252,10624,6002,11,23,4,tool_error,
+EXP-002,hard-repaired,1f591b4,1,2026-12-27T17:46:34.681Z,hard-incident-exposure,AB,20,Direct MCP,A2A + MCP,,True,14464,29050,21120,842,6,21,0,,,False,13903,36989,13184,2174,20,24,5,,customerId | arrUsd | refundUsd | pastDueUsd
+EXP-002,hard-repaired,1f591b4,2,2026-12-27T17:47:03.066Z,hard-release-queues,BA,20,Direct MCP,A2A + MCP,,False,12258,72856,55424,1068,6,35,0,,unacknowledged | waiting | waitingArrUsd,False,19849,67446,27520,5047,20,38,5,,unacknowledged | waiting | waitingArrUsd
+EXP-002,hard-repaired,1f591b4,3,2026-12-27T17:47:35.199Z,hard-renewal-coverage,AB,20,Direct MCP,A2A + MCP,,False,12438,72291,42368,1836,4,48,0,,zones | uncoveredArrUsd,False,15553,44248,11776,4094,16,60,4,,zones | uncoveredArrUsd
+EXP-002,hard-repaired,1f591b4,4,2026-12-27T17:48:03.204Z,hard-rescue-budget,BA,20,Direct MCP,A2A + MCP,,False,11555,46841,21888,1824,5,64,0,,eligibleCount | fourDays | fiveDays | addedIds | removedIds | gainUsd,False,19169,51687,17920,3999,20,56,6,,eligibleCount | fourDays | fiveDays | addedIds | removedIds | gainUsd
+EXP-002,hard-40,a4fcee7,1,2026-12-27T17:59:20.950Z,hard-incident-exposure,AB,40,Direct MCP,A2A + MCP,,False,19052,67760,57472,688,13,17,0,,rollbackDeployId | incidentIssue,False,29882,68903,34816,2852,32,32,7,,customerId | arrUsd | refundUsd | pastDueUsd
+EXP-002,hard-40,a4fcee7,2,2026-12-27T18:00:09.908Z,hard-release-queues,BA,40,Direct MCP,A2A + MCP,,False,10312,55961,38400,1173,5,38,0,,unacknowledged | waiting | waitingArrUsd,False,34506,64266,13824,6437,27,52,9,,waiting | waitingArrUsd
+EXP-002,hard-40,a4fcee7,3,2026-12-27T18:00:54.748Z,hard-renewal-coverage,AB,40,Direct MCP,A2A + MCP,,False,11583,83674,50816,991,6,29,0,,zones | uncoveredArrUsd,False,30352,92290,19968,5459,33,56,8,,zones | uncoveredArrUsd
+EXP-002,hard-40,a4fcee7,4,2026-12-27T18:01:36.701Z,hard-rescue-budget,BA,40,Direct MCP,A2A + MCP,,False,16204,43171,21120,2256,7,64,0,,eligibleCount | fourDays | fiveDays | addedIds | removedIds | gainUsd,False,22086,60403,16768,4548,20,40,6,,eligibleCount | fourDays | fiveDays | removedIds | gainUsd
+EXP-002,medium,60715bc,1,2026-12-27T18:14:33.821Z,medium-release-lists,AB,40,Direct MCP,A2A + MCP,,False,7085,10418,5888,342,3,9,0,,staleIssues | mentionedPrs,False,7342,15406,1664,1044,9,15,3,,mentionedPrs
+EXP-002,medium,60715bc,2,2026-12-27T18:14:48.262Z,medium-release-gaps,BA,40,Direct MCP,A2A + MCP,,True,4375,10855,5888,387,3,10,0,,,True,12007,23833,9472,1654,17,25,3,,
+EXP-002,medium,60715bc,3,2026-12-27T18:15:04.657Z,medium-renewal-lists,BA,40,Direct MCP,A2A + MCP,,False,9755,31901,21376,1126,4,24,0,,issueSlugs | seatSlugs,True,9662,16166,3328,2455,9,23,3,,
+EXP-002,medium,60715bc,4,2026-12-27T18:15:24.089Z,medium-renewal-review,AB,40,Direct MCP,A2A + MCP,,False,6099,26005,13568,627,3,11,0,,reviewSlugs | totalMrrUsd,False,14072,28533,10240,3899,11,36,3,,reviewSlugs | totalMrrUsd
+EXP-002,medium,60715bc,5,2026-12-27T18:15:44.276Z,medium-release-gaps,AB,40,Direct MCP,A2A + MCP,,False,6550,11438,8576,459,3,13,0,,unacknowledged,True,12553,40146,19968,2153,13,37,3,,
+EXP-002,medium,60715bc,6,2026-12-27T18:16:03.395Z,medium-release-lists,BA,40,Direct MCP,A2A + MCP,,False,4686,10179,8064,502,3,15,0,,staleIssues,True,6316,15348,1664,1096,9,14,3,,
+EXP-002,medium,60715bc,7,2026-12-27T18:16:14.417Z,medium-renewal-review,BA,40,Direct MCP,A2A + MCP,,False,6958,38875,24960,985,4,21,0,,reviewSlugs | totalMrrUsd,False,8658,13411,1152,1773,8,10,3,,reviewSlugs | totalMrrUsd
+EXP-002,medium,60715bc,8,2026-12-27T18:16:30.044Z,medium-renewal-lists,AB,40,Direct MCP,A2A + MCP,,False,6854,22649,11008,1223,3,26,0,,seatSlugs,True,8669,13542,1152,2458,9,26,3,,
+EXP-002,medium,60715bc,9,2026-12-27T18:16:45.591Z,medium-renewal-lists,AB,40,Direct MCP,A2A + MCP,,False,5495,21392,11008,837,3,14,0,,seatSlugs,False,7171,14232,2304,1601,9,16,3,,seatSlugs
+EXP-002,medium,60715bc,10,2026-12-27T18:16:58.266Z,medium-renewal-review,BA,40,Direct MCP,A2A + MCP,,False,5102,27876,4352,659,3,20,0,,reviewSlugs | totalMrrUsd,False,13498,27872,11904,3899,12,48,3,,reviewSlugs | totalMrrUsd
+EXP-002,medium,60715bc,11,2026-12-27T18:17:16.882Z,medium-release-lists,BA,40,Direct MCP,A2A + MCP,,False,4208,10551,8064,390,3,11,0,,staleIssues | mentionedPrs,True,7217,15286,1664,1107,9,15,3,,
+EXP-002,medium,60715bc,12,2026-12-27T18:17:28.330Z,medium-release-gaps,AB,40,Direct MCP,A2A + MCP,,True,5550,15506,10624,571,4,16,0,,,False,12529,35765,8064,2308,13,31,3,,unacknowledged | acknowledgedCount
+EXP-002,medium,60715bc,13,2026-12-27T18:17:46.426Z,medium-renewal-review,AB,40,Direct MCP,A2A + MCP,,False,6795,41978,27520,836,4,25,0,,reviewSlugs | totalMrrUsd,False,9691,17138,2176,2919,9,30,3,,reviewSlugs | totalMrrUsd
+EXP-002,medium,60715bc,14,2026-12-27T18:18:02.930Z,medium-renewal-lists,BA,40,Direct MCP,A2A + MCP,,False,5845,21326,18176,770,3,13,0,,issueSlugs | seatSlugs,False,11485,19561,6528,2676,10,30,3,,issueSlugs
+EXP-002,medium,60715bc,15,2026-12-27T18:18:20.279Z,medium-release-gaps,BA,40,Direct MCP,A2A + MCP,,True,5830,15506,10112,571,4,16,0,,,False,16409,30906,13184,2700,17,39,4,,unacknowledged | acknowledgedCount
+EXP-002,medium,60715bc,16,2026-12-27T18:18:42.543Z,medium-release-lists,AB,40,Direct MCP,A2A + MCP,,False,3797,10122,5888,320,3,9,0,,staleIssues,False,7429,10652,1664,1062,9,11,3,,staleIssues
