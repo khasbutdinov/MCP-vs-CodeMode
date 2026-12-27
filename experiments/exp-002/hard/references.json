@@ -1,0 +1,63 @@
+{
+  "hard-incident-exposure": {
+    "errorId": "err_hmac",
+    "deployId": "dep_1042",
+    "rollbackDeployId": "dep_1040",
+    "sha": "9f3c1a2",
+    "pr": 1810,
+    "incidentIssue": "LIN-701",
+    "customerIssue": "LIN-388",
+    "customerId": "cus_0004",
+    "arrUsd": 56880,
+    "refundUsd": 6750,
+    "pastDueUsd": 4740
+  },
+  "hard-release-queues": {
+    "unacknowledged": [{ "pr": 1860, "issue": "LIN-122", "assignee": "mira.chen" }],
+    "waiting": [
+      { "pr": 1874, "issue": "LIN-441", "reviewState": "pending", "customerId": "cus_0001", "lostSeats": 5 },
+      {
+        "pr": 1881,
+        "issue": "LIN-502",
+        "reviewState": "changes_requested",
+        "customerId": "cus_0002",
+        "lostSeats": 6
+      }
+    ],
+    "waitingArrUsd": 102960
+  },
+  "hard-renewal-coverage": {
+    "zones": [
+      {
+        "tz": "America/Los_Angeles",
+        "customerIds": ["cus_0001", "cus_0005"],
+        "arrUsd": 109440,
+        "refundUsd": 27700,
+        "uncoveredIds": ["cus_0005"]
+      },
+      {
+        "tz": "America/New_York",
+        "customerIds": ["cus_0002"],
+        "arrUsd": 52560,
+        "refundUsd": 8200,
+        "uncoveredIds": []
+      },
+      {
+        "tz": "Europe/Berlin",
+        "customerIds": ["cus_0004"],
+        "arrUsd": 56880,
+        "refundUsd": 6750,
+        "uncoveredIds": ["cus_0004"]
+      }
+    ],
+    "uncoveredArrUsd": 115920
+  },
+  "hard-rescue-budget": {
+    "eligibleCount": 5,
+    "fourDays": { "customerIds": ["cus_0001", "cus_0002", "cus_0005"], "daysUsed": 4, "arrUsd": 162000 },
+    "fiveDays": { "customerIds": ["cus_0001", "cus_0002", "cus_0009"], "daysUsed": 5, "arrUsd": 170640 },
+    "addedIds": ["cus_0009"],
+    "removedIds": ["cus_0005"],
+    "gainUsd": 8640
+  }
+}

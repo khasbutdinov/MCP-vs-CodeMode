@@ -155,6 +155,30 @@ nav {
 nav button {
   min-height: 36px;
 }
+nav a,
+#rules {
+  color: #5948c4;
+  font-weight: 750;
+  text-decoration: none;
+  white-space: nowrap;
+}
+nav a:hover,
+#rules:hover {
+  text-decoration: underline;
+}
+#rules {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 13px;
+}
+dialog ul {
+  padding-left: 20px;
+  color: #465066;
+  line-height: 1.55;
+}
+dialog li + li {
+  margin-top: 9px;
+}
 .hero,
 .tools,
 .modal-head,
@@ -471,6 +495,42 @@ h2 {
 .source small {
   font: 500 11px var(--mono);
   color: #798192;
+}
+.canvas.dense {
+  container-type: inline-size;
+}
+.dense .worker,
+.dense .source {
+  padding-inline: 6px;
+  gap: 4px;
+  font-size: 11.5px;
+}
+.dense .source svg {
+  width: 16px;
+}
+.dense .source small {
+  font-size: 10px;
+}
+@container (max-width: 534px) {
+  .dense .source small {
+    display: none;
+  }
+  .dense .worker,
+  .dense .source {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+@container (max-width: 455px) {
+  .dense .source svg,
+  .dense .worker svg {
+    display: none;
+  }
+  .canvas.dense .worker,
+  .canvas.dense .source {
+    font-size: clamp(9px, 2.75cqw, 11px);
+    padding-inline: 3px;
+  }
 }
 .path-key {
   position: absolute;
@@ -1007,6 +1067,12 @@ dd {
   }
 }
 @media (max-width: 715px) {
+  nav a {
+    font-size: 11px;
+  }
+  .brand code {
+    white-space: nowrap;
+  }
   .wrap {
     width: min(94%, 560px);
   }
@@ -1168,7 +1234,19 @@ dd {
     flex-direction: column;
   }
 }
+@media (max-width: 480px) {
+  .bar:has(nav a) .brand-name,
+  .bar:has(nav a) .brand i {
+    display: none;
+  }
+}
 @media (max-width: 370px) {
+  .brand-mark {
+    display: none;
+  }
+  .bar nav {
+    gap: 8px;
+  }
   .card-head {
     padding: 0 9px;
   }

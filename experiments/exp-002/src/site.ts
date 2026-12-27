@@ -1,16 +1,31 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { build } from "esbuild";
 import express from "express";
 import { isScenarioId } from "../../exp-001/src/lib/scenarios/catalog";
 import { methods, model, SCENARIOS } from "./contract";
+import { HARD, isHard } from "./hard";
 import { demo } from "./demo";
 import type { Network } from "./network";
 import { runPair, type Pair } from "./run";
 import { checkSchedule, report } from "./report";
 
-export async function sample(net: Network) {
+function questions(hard: boolean) {
+  return hard
+    ? HARD.map(({ id, title, question, label, rules, format }) => ({
+        id,
+        title,
+        question,
+        label,
+        rules,
+        format,
+      }))
+    : SCENARIOS.map(({ id, title, question }) => ({ id, title, question }));
+}
+
+export async function sample(net: Network, hard = false) {
   const pairs: Pair[] = [];
-  for (const [i, { id }] of SCENARIOS.entries()) {
+  const scenarios = questions(hard);
+  for (const [i, { id }] of scenarios.entries()) {
     const pair = await runPair(net, demo, id, i % 2 ? "BA" : "AB");
     for (const key of methods) {
       const m = pair.measurements[key];
@@ -23,26 +38,27 @@ export async function sample(net: Network) {
     mode: "demo",
     seed: 20261225,
     discovery: net.discovery,
-    scenarios: SCENARIOS.map(({ id, title, question }) => ({ id, title, question })),
+    scenarios,
     pairs,
     report: report(pairs),
   };
 }
 export type Snapshot = Awaited<ReturnType<typeof sample>> & { model?: string };
 
-export async function pilotPage(path: string) {
+export async function pilotPage(path: string, phase: "pilot" | "hard" = "pilot") {
   const capture = JSON.parse(readFileSync(path, "utf8"));
-  if (capture.phase !== "pilot" || capture.provider !== "openai" || capture.model !== model)
+  if (capture.phase !== phase || capture.provider !== "openai" || capture.model !== model)
     throw Error("Expected a pilot capture from the configured model");
   const pairs: Pair[] = capture.pairs;
-  checkSchedule(pairs, "pilot");
+  checkSchedule(pairs, phase);
+  const scenarios = questions(phase === "hard");
   return page({
     mode: "live",
     model,
     seed: 20261225,
     discovery: capture.discovery,
-    scenarios: SCENARIOS.map(({ id, title, question }) => ({ id, title, question })),
-    pairs: SCENARIOS.flatMap((s) => pairs.filter((pair) => pair.scenarioId === s.id)),
+    scenarios,
+    pairs: scenarios.flatMap((s) => pairs.filter((pair) => pair.scenarioId === s.id)),
     report: report(pairs),
   });
 }
@@ -77,6 +93,10 @@ export async function serve(net: Network) {
   const app = express();
   const recorded = await pilotPage("pilot/pairs.json");
   const html = await page(await sample(net));
+  const hardDemo = await page(await sample(net, true));
+  const hard = existsSync("hard/pilot/pairs.json")
+    ? await pilotPage("hard/pilot/pairs.json", "hard")
+    : hardDemo;
   const port = Number(process.env.PORT || 3202);
   app.use((req, res, next) => {
     if (
@@ -93,9 +113,15 @@ export async function serve(net: Network) {
   app.get("/demo", (_req, res) => {
     res.type("html").send(html);
   });
+  app.get("/hard", (_req, res) => {
+    res.type("html").send(hard);
+  });
+  app.get("/hard/demo", (_req, res) => {
+    res.type("html").send(hardDemo);
+  });
   app.post("/api/run/:id", async (req, res) => {
     const id = req.params.id;
-    if (!isScenarioId(id)) return void res.sendStatus(404);
+    if (!isScenarioId(id) && !isHard(id)) return void res.sendStatus(404);
     res.json(await runPair(net, demo, id, "AB"));
   });
   const server = app.listen(port, "127.0.0.1", () =>

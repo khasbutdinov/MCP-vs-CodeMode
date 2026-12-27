@@ -4,6 +4,8 @@
 
 **Both methods matched 2 of 4 references in the final OpenAI pilot.** Direct MCP finished first and used fewer tokens in every pair. We ran each question once per method on the final configuration. The 40-pair study has yet to run.
 
+The [hard tasks](hard/README.md) use four new questions on the same records. Open [Hard tasks](http://127.0.0.1:3202/hard) on the local server or use `build/hard.html` for an offline scripted control. The original pilot remains in `pilot/` and in commit `2aa8542df50d35ad364262e3e8034cffcac9d3f2`.
+
 ## Follow one question
 
 Both methods identified the deployment and commit behind the December 18 incident and confirmed the Slack evidence.

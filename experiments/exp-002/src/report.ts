@@ -2,13 +2,15 @@ import { randomInt } from "node:crypto";
 import { methods, model, price, SCENARIOS, type Method } from "./contract";
 import type { Measurement, Pair } from "./run";
 import plan from "../plan.json";
+import { HARD, isHard } from "./hard";
 
-export type Phase = "pilot" | "main";
+export type Phase = "pilot" | "main" | "hard";
 export type Slot = Pick<Pair, "scenarioId" | "order">;
 export function schedule(phase: Phase): Slot[] {
   const count =
     phase === "main" ? plan.proposedRuns.mainPairsPerScenario : plan.proposedRuns.pilotPairsPerScenario;
-  return SCENARIOS.flatMap(({ id }, i) => {
+  const tasks = phase === "hard" ? HARD : SCENARIOS;
+  return tasks.flatMap(({ id }, i) => {
     const slots: Slot[] = Array.from({ length: count }, (_, j) => ({
       scenarioId: id,
       order: (i + j) % 2 ? "BA" : "AB",
@@ -85,12 +87,14 @@ function compare(pairs: Pair[]) {
     a2aMcp: stats(pairs, "a2aMcp"),
   };
 }
-export function report(pairs: Pair[]) {
+export function report(pairs: Pair[], hard = pairs.some((p) => isHard(p.scenarioId))) {
+  if (pairs.some((p) => isHard(p.scenarioId) !== hard)) throw Error("Cannot combine original and hard tasks");
+  const tasks = hard ? HARD : SCENARIOS;
   return {
     ...compare(pairs),
     attempts: pairs.length * 2,
     exclusions: [],
-    scenarios: SCENARIOS.map(({ id }) => ({
+    scenarios: tasks.map(({ id }) => ({
       scenarioId: id,
       ...compare(pairs.filter((p) => p.scenarioId === id)),
     })),

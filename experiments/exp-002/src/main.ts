@@ -9,10 +9,12 @@ async function main() {
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
     case "demo": {
+      if (args.length && (args.length !== 1 || args[0] !== "hard")) throw Error("Use demo or demo hard");
+      const hard = args[0] === "hard";
       const net = await startNetwork();
       try {
-        const data = await sample(net);
-        writeFileSync("demo.json", `${JSON.stringify(data, null, 2)}\n`);
+        const data = await sample(net, hard);
+        writeFileSync(hard ? "hard/demo.json" : "demo.json", `${JSON.stringify(data, null, 2)}\n`);
         console.log("Scripted local HTTP fixture · no model usage");
         console.table(
           data.pairs.flatMap((p) =>
@@ -45,7 +47,10 @@ async function main() {
     case "build":
       writeFileSync("build/index.html", await page(JSON.parse(readFileSync("demo.json", "utf8"))));
       writeFileSync("build/pilot.html", await pilotPage("pilot/pairs.json"));
-      console.log("Recorded pilot in build/pilot.html and scripted replay in build/index.html");
+      writeFileSync("build/hard.html", await page(JSON.parse(readFileSync("hard/demo.json", "utf8"))));
+      console.log(
+        "Recorded pilot in build/pilot.html. Scripted replays in build/index.html and build/hard.html.",
+      );
       break;
     case "capture":
       await capture(phaseOf(args[0]), args.slice(1));
@@ -53,8 +58,10 @@ async function main() {
     case "report": {
       const summary = summarize(phaseOf(args[0]));
       console.log(JSON.stringify(summary, null, 2));
-      if (summary.phase === "pilot" && summary.pairs === 4 && !summary.unfinished.length)
-        writeFileSync("captures/pilot/replay.html", await pilotPage("captures/pilot/pairs.json"));
+      if (summary.phase !== "main" && summary.pairs === 4 && !summary.unfinished.length) {
+        const dir = `captures/${summary.phase}`;
+        writeFileSync(`${dir}/replay.html`, await pilotPage(`${dir}/pairs.json`, summary.phase));
+      }
       break;
     }
     case "export":

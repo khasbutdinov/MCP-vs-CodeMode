@@ -7,6 +7,7 @@ import { openAI, payload } from "../src/live";
 import { startNetwork, type Network } from "../src/network";
 import { run, runPair } from "../src/run";
 import { liveScenarioGuidance } from "../../exp-001/src/lib/scenarios/guidance";
+import { HARD, hardInput, isHard } from "../src/hard";
 
 let net: Network;
 before(async () => {
@@ -31,7 +32,7 @@ test("paid capture fails closed before looking up a credential", () => {
 });
 
 test("prompt parity, role boundaries, fresh histories and team-wide usage across all agents", async () => {
-  for (const scenario of SCENARIOS) {
+  for (const scenario of [...SCENARIOS, ...HARD]) {
     const seen: Context[] = [];
     const provider: Provider = {
       mode: "live",
@@ -61,7 +62,12 @@ test("prompt parity, role boundaries, fresh histories and team-wide usage across
       const body = payload(ctx);
       assert.equal(body.model, model);
       assert.equal(ctx.input.question, scenario.question);
-      assert.ok(ctx.input.rules.startsWith(liveScenarioGuidance(scenario.id)));
+      if (isHard(scenario.id)) {
+        assert.equal(ctx.input.rules, hardInput(scenario.id).rules);
+        assert.ok(!JSON.stringify(body).includes(scenario.id));
+        if (!ctx.history.length)
+          assert.doesNotMatch(JSON.stringify(body), /cus_0004|LIN-701|115920|170640|dep_1042/);
+      } else assert.ok(ctx.input.rules.startsWith(liveScenarioGuidance(scenario.id)));
       assert.doesNotMatch(
         JSON.stringify(body),
         /scenarioId|"systems"|discoverQuery|groundTruth|codeMode|classicSummary/,

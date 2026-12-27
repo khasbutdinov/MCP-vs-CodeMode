@@ -16,7 +16,7 @@ function read(phase: Phase) {
   return log.pairs as Pair[];
 }
 export function phaseOf(value: string): Phase {
-  if (value !== "pilot" && value !== "main") throw Error("Specify pilot or main");
+  if (value !== "pilot" && value !== "main" && value !== "hard") throw Error("Specify pilot, hard or main");
   return value;
 }
 export function summarize(phase: Phase) {
@@ -30,7 +30,7 @@ export function summarize(phase: Phase) {
   writeFileSync(`${dir}report.html`, liveReport(phase, pairs));
   return {
     phase,
-    ...report(pairs),
+    ...report(pairs, phase === "hard"),
     attempts: attempts.length,
     unfinished: pending.map((row) => ({ error: row.error, match: row.match, modelCalls: row.modelCalls })),
     exportBlocked: phase !== "main" || pending.length > 0 || pairs.length !== schedule(phase).length,

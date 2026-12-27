@@ -5,9 +5,12 @@ import { chromium } from "playwright-core";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const pilot = process.argv[2] === "pilot";
-  const target = pilot
-    ? process.argv[3] || new URL("../build/pilot.html", import.meta.url).href
-    : process.argv[2] || new URL("../build/index.html", import.meta.url).href;
+  const hard = process.argv[2] === "hard";
+  const mode = pilot ? "pilot" : hard ? "hard" : "demo";
+  const target =
+    pilot || hard
+      ? process.argv[3] || new URL(`../build/${mode}.html`, import.meta.url).href
+      : process.argv[2] || new URL("../build/index.html", import.meta.url).href;
   const offline = target.startsWith("file:");
   for (const width of [1360, 1024, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: width >= 768 ? 1000 : 850 }, offline });
@@ -33,8 +36,16 @@ try {
     await check();
     assert.equal(await page.locator("html").getAttribute("lang"), "en");
     assert.doesNotMatch(await page.innerText("body"), /\p{Script=Cyrillic}/u);
-    await page.screenshot({ path: `build/${pilot ? "pilot" : "demo"}-${width}.png`, fullPage: !pilot });
-    assert.match(await page.innerText("#question"), /Which Q4 refunded accounts/);
+    await page.screenshot({ path: `build/${mode}-${width}.png`, fullPage: !pilot && !hard });
+    assert.match(
+      await page.innerText("#question"),
+      hard ? /Trace the largest/ : /Which Q4 refunded accounts/,
+    );
+    if (hard) {
+      await click("#rules");
+      assert.match(await page.innerText("dialog"), /Required fields/);
+      await click("#close");
+    }
     if (pilot) {
       assert.equal(await page.locator("#rerun").isVisible(), false);
       await click(".b .state");
@@ -62,6 +73,25 @@ try {
     }
     for (let i = 0; i < 4; i++) {
       await click(`[data-case='${i}']`);
+      if (hard) {
+        const overlap = await page.evaluate(() =>
+          [...document.querySelectorAll(".canvas")].some((canvas) => {
+            const bounds = canvas.getBoundingClientRect();
+            const rects = [...canvas.querySelectorAll(".source, .worker")].map((n) =>
+              n.getBoundingClientRect(),
+            );
+            return rects.some(
+              (r, k) =>
+                r.left < bounds.left - 1 ||
+                r.right > bounds.right + 1 ||
+                rects
+                  .slice(k + 1)
+                  .some((s) => r.left < s.right && s.left < r.right && r.top < s.bottom && s.top < r.bottom),
+            );
+          }),
+        );
+        assert.equal(overlap, false, `overlapping nodes at ${width} for case ${i}`);
+      }
       await click("[data-tab='answers']");
       assert.equal(await page.locator(".answer table").count(), 2);
       const answers = await page.locator(".answer pre").allTextContents();
@@ -100,7 +130,7 @@ try {
       assert.notEqual(pair.capturedAt, log.pairs[0].capturedAt);
     }
     assert.deepEqual(errors, []);
-    console.log(width, pilot ? "pilot" : "demo", offline ? "offline" : "server", "OK");
+    console.log(width, mode, offline ? "offline" : "server", "OK");
     await page.close();
   }
 } finally {

@@ -2,15 +2,26 @@ import { answersEqual, matchesGroundTruth } from "../../exp-001/src/lib/engines/
 import { getGroundTruth, projectStructuredAnswer } from "../../exp-001/src/lib/scenarios/ground-truth";
 import { DATASET } from "../../exp-001/src/lib/data/dataset";
 import { object, type Obj, type ScenarioId } from "./contract";
+import { isHard } from "./hard";
+import references from "../hard/references.json";
 
 // Log only the public field names that differed. Never persist a model answer.
 export function mismatchedFields(id: ScenarioId, answer: Obj) {
+  if (isHard(id)) {
+    const expected: Obj = references[id];
+    const fields = Object.keys(expected).filter((key) => !answersEqual(expected[key], answer[key]));
+    if (Object.keys(answer).some((k) => k !== "summary" && !Object.hasOwn(expected, k)))
+      fields.push("unexpected_fields");
+    return fields;
+  }
   const reference = getGroundTruth(id) as Obj;
   const projected = projectStructuredAnswer(id, answer) as Obj;
   return Object.keys(reference).filter((key) => !answersEqual(reference[key], projected[key]));
 }
 
 export function score(id: ScenarioId, answer: Obj) {
+  if (isHard(id))
+    return { match: answersEqual(references[id], answer), rankOrder: null, slackEvidence: null };
   const match = matchesGroundTruth(id, answer);
   let rankOrder: boolean | null = null;
   let slackEvidence: boolean | null = null;

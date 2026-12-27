@@ -6,6 +6,7 @@ import {
   Q4_START,
   STALE_BEFORE,
   type GithubCheck,
+  type GithubCommit,
   type GithubDeployment,
   type GithubPull,
   type LinearIssue,
@@ -18,36 +19,46 @@ import {
   type TelemetryMetricPoint,
 } from "../../exp-001/src/lib/data/dataset";
 import { facts, type Context, type Obj, type Provider, type Turn } from "./contract";
+import { HARD } from "./hard";
+import { hardQueries, solveHard } from "./hard-demo";
 
 const fields = {
-  "stripe.list_refunds": ["id", "customer"],
+  "stripe.list_refunds": ["id", "customer", "status", "amount_usd"],
   "stripe.list_customers": ["id", "name", "slug", "mrr_usd", "status"],
-  "stripe.list_invoices": ["id", "customer", "status"],
+  "stripe.list_invoices": ["id", "customer", "status", "amount_due_usd"],
   "stripe.list_subscriptions": ["id", "customer", "status"],
-  "linear.list_issues": ["identifier", "priority", "labels", "updatedAt"],
+  "linear.list_issues": ["identifier", "priority", "labels", "updatedAt", "assignee"],
+  "slack.list_users": ["name", "tz"],
+  "slack.get_channel_history": ["ts", "channel", "thread_ts", "text"],
   "slack.search_messages": ["ts", "channel", "thread_ts", "text"],
-  "github.list_pull_requests": ["number", "title", "linked_issue"],
-  "github.list_check_runs": ["id", "pull_number", "conclusion"],
-  "github.list_deployments": ["id", "service", "created_at", "sha"],
-  "telemetry.query_errors": ["id", "service", "fingerprint", "first_seen", "count"],
+  "github.list_pull_requests": ["number", "title", "linked_issue", "head_sha"],
+  "github.list_check_runs": ["id", "pull_number", "conclusion", "sha"],
+  "github.list_deployments": ["id", "service", "created_at", "sha", "status"],
+  "github.list_commits": ["sha", "pull_number"],
+  "github.list_reviews": ["pull_number", "state"],
+  "telemetry.query_errors": ["id", "service", "fingerprint", "first_seen", "count", "release_sha"],
   "telemetry.query_metrics": ["account_slug", "window", "value"],
 } as const;
-type Source = keyof typeof fields;
+export type Source = keyof typeof fields;
 type Rows = {
   "stripe.list_refunds": StripeRefund;
   "stripe.list_customers": StripeCustomer;
   "stripe.list_invoices": StripeInvoice;
   "stripe.list_subscriptions": StripeSubscription;
   "linear.list_issues": LinearIssue;
+  "slack.list_users": { name: string; tz: string };
+  "slack.get_channel_history": SlackMessage;
   "slack.search_messages": SlackMessage;
   "github.list_pull_requests": GithubPull;
   "github.list_check_runs": GithubCheck;
   "github.list_deployments": GithubDeployment;
+  "github.list_commits": GithubCommit;
+  "github.list_reviews": { pull_number: number; state: string };
   "telemetry.query_errors": TelemetryError;
   "telemetry.query_metrics": TelemetryMetricPoint;
 };
-type Row<K extends Source> = Pick<Rows[K], Extract<(typeof fields)[K][number], keyof Rows[K]>>;
-type Query = [Source, Obj];
+export type Row<K extends Source> = Pick<Rows[K], Extract<(typeof fields)[K][number], keyof Rows[K]>>;
+export type Query = [Source, Obj];
 
 function queries(question: string): Query[] {
   const customers: Query = ["stripe.list_customers", { limit: 100 }];
@@ -84,8 +95,9 @@ function queries(question: string): Query[] {
 
 function scripted({ role, input, history }: Context): Turn {
   const coordinator = role === "coordinator";
+  const hard = HARD.find((t) => t.question === input.question);
   if (!history.length) {
-    const jobs = queries(input.question);
+    const jobs = hard ? hardQueries(hard.id) : queries(input.question);
     const names = [...new Set(jobs.map(([name]) => name.split(".")[0]))];
     const calls: [string, Obj][] = coordinator
       ? names.map((name) => [name, { task: `Gather relevant ${name} facts with source IDs.` }])
@@ -108,6 +120,7 @@ function scripted({ role, input, history }: Context): Turn {
   function rows<K extends Source>(name: K) {
     return records.filter((row) => row.source === name) as unknown as Row<K>[];
   }
+  if (hard) return { answer: solveHard(hard.id, rows) };
   const issues = rows("linear.list_issues");
   const messages = rows("slack.search_messages");
   const customers = rows("stripe.list_customers");

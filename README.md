@@ -5,7 +5,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | Experiment | Question | Status |
 | --- | --- | --- |
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
-| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [OpenAI pilot](experiments/exp-002/pilot/README.md) · [Interactive replay](experiments/exp-002/pilot/replay.html) |
+| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [OpenAI pilot](experiments/exp-002/pilot/README.md) · [Interactive replay](experiments/exp-002/pilot/replay.html) · [Hard tasks](experiments/exp-002/hard/README.md) |
 | [EXP-003](experiments/exp-003/) | To be defined | Reserved |
 | [EXP-004](experiments/exp-004/) | To be defined | Reserved |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |

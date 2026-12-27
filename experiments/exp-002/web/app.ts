@@ -13,6 +13,7 @@ const html = (value: unknown) =>
     .replaceAll('"', "&quot;");
 const data: Snapshot = JSON.parse(get("snapshot").textContent || "");
 const live = data.mode === "live";
+const hard = data.scenarios[0].id.startsWith("hard-");
 const online = !live && location.protocol === "http:";
 const dialog = get("dialog") as HTMLDialogElement;
 const names: Record<Namespace, string> = {
@@ -24,7 +25,9 @@ const names: Record<Namespace, string> = {
 };
 const methods: Method[] = ["directMcp", "a2aMcp"];
 const label = { directMcp: "Direct MCP", a2aMcp: "A2A + MCP" };
-const tasks = ["Q4 refunds", "PR checks", "Incident", "Churn risk"];
+const tasks = hard
+  ? data.scenarios.map((s) => ("label" in s ? s.label : s.title))
+  : ["Q4 refunds", "PR checks", "Incident", "Churn risk"];
 const steps = ["Question", "Routing", "MCP calls", "Evidence", "Answer"];
 const stepDescriptions = [
   "Both methods start with the same question and scoring rules.",
@@ -131,7 +134,7 @@ function diagram(m: Measurement, b: boolean) {
       `${names[ns]} calls`,
     );
   }
-  return `<div class="canvas">
+  return `<div class="canvas ${sources.length > 3 ? "dense" : ""}">
     <svg viewBox="0 0 560 266" preserveAspectRatio="none" class="links" aria-hidden="true">${wires}</svg>
     ${nodes}<span class="path-key ${b ? "a2a" : ""}">${b ? "A2A" : "MCP"}</span>
     ${b ? '<span class="path-key mcp">MCP</span>' : ""}
@@ -224,8 +227,12 @@ function answer(method: Method) {
       ["Reference", row.match ? "Match" : "Miss"],
       ["Runtime error", row.error ?? "None"],
       ["Fields that differed", row.mismatchedFields?.join(", ") || "—"],
-      ["Slack evidence", row.slackEvidence === null ? "—" : row.slackEvidence ? "Pass" : "Fail"],
-      ["Top 10 order", row.rankOrder === null ? "—" : row.rankOrder ? "Pass" : "Fail"],
+      ...(hard
+        ? []
+        : [
+            ["Slack evidence", row.slackEvidence === null ? "—" : row.slackEvidence ? "Pass" : "Fail"],
+            ["Top 10 order", row.rankOrder === null ? "—" : row.rankOrder ? "Pass" : "Fail"],
+          ]),
       ["Input tokens", fmt(row.billedInputTokens ?? 0)],
       ["Output tokens", fmt(row.billedOutputTokens ?? 0)],
       ["Model requests", row.modelCalls],
@@ -235,6 +242,21 @@ function answer(method: Method) {
   }
   const a = row.demoAnswer;
   if (!a) return "No answer";
+  if (hard) {
+    const renderValue = (v: unknown): string => {
+      if (Array.isArray(v)) return v.length ? v.map(renderValue).join("<br>") : "None";
+      if (v && typeof v === "object")
+        return Object.entries(v)
+          .map(([k, val]) => `<strong>${html(k)}</strong> ${renderValue(val)}`)
+          .join(" · ");
+      return html(v);
+    };
+    const lines = Object.entries(a)
+      .map(([key, value]) => `<tr><th>${html(key)}</th><td>${renderValue(value)}</td></tr>`)
+      .join("");
+    return `<div class="block answer">${heading(method, "Scripted control")}<table><tbody>${lines}</tbody></table>
+      <details><summary>Final JSON</summary><pre>${html(JSON.stringify(a, null, 2))}</pre></details></div>`;
+  }
   const summary = [
     `${a.atRiskAccountCount} of ${a.refundedAccountCount} accounts · $${fmt(Number(a.revenueAtRiskUsd))} ARR at risk`,
     `${a.flaggedCount} PRs with failing CI and stale linked issues`,
@@ -424,13 +446,13 @@ function methodInfo() {
   modal(
     "How EXP-002 works",
     `<p>${live ? "This replay uses four recorded pairs of actual OpenAI requests. The diagram groups calls by stage. The timeline shows measured durations relative to the start of each run. Tokens include input and output from all participants." : "This demo replays scripted actions over real HTTP connections to a local server. The animation slows down the steps. Open Calls for measured intervals."}</p>
-    <h3>Shared conditions</h3><p>Both methods use the four original questions, the same answer rules and the synthetic data frozen on December 25, 2026. Each method runs in its own context, one after the other.</p>
+    <h3>Shared conditions</h3><p>Both methods use the four ${hard ? "hard" : "original"} questions, the same answer rules and the synthetic data frozen on December 25, 2026. Each method runs in its own context, one after the other.</p>
     <p>A can use all 32 tools. In B, the coordinator delegates to five specialists. GitHub, Linear and Stripe have seven tools each, Slack has five and Telemetry has six. The diagram shows the systems used in the selected run.</p>
-    <h3>Scoring</h3><p>The original matchesGroundTruth function compares structured fields and ignores array order and the prose summary. Separate checks cover the top ten ranking order and Slack thread references.</p>
+    <h3>Scoring</h3><p>${hard ? "The EXP-001 comparison checks every structured field against a separate reference for each new task. Array order and a top-level prose summary do not affect the score. Open Task rules for the question’s exact requirements." : "The original matchesGroundTruth function compares structured fields and ignores array order and the prose summary. Separate checks cover the top ten ranking order and Slack thread references."}</p>
     <h3>Service discovery</h3><p>Response time excludes these initial discovery requests.</p>
     <dl><dt>MCP ${d.protocol.mcp} · tools/list</dt><dd>${fmt(d.mcpMs)} ms</dd>
     <dt>A2A ${d.protocol.a2a} · 5 Agent Cards</dt><dd>${fmt(d.cardsMs)} ms</dd></dl>
-    <h3>Live pilot</h3><p>The pilot uses one GPT-5.4 mini snapshot for four pairs. The planned main study would use 40 separate pairs. This page cannot start a paid run.</p>`,
+    <h3>Model</h3><p>Live runs use GPT-5.4 mini (2026-03-17) for the direct agent, coordinator and all five specialists. This page cannot start a paid run.</p>`,
   );
 }
 
@@ -497,7 +519,7 @@ function download() {
       [
         JSON.stringify(
           live
-            ? { ...data, provider: "openai", phase: "pilot" }
+            ? { ...data, provider: "openai", phase: hard ? "hard" : "pilot" }
             : { mode, seed, scenarios, discovery, pairs },
           null,
           2,
@@ -508,7 +530,7 @@ function download() {
       },
     ),
   );
-  link.download = live ? "EXP-002-pilot-traces.json" : "EXP-002-local-traces.json";
+  link.download = `EXP-002-${hard ? "hard-" : ""}${live ? "pilot" : "local"}-traces.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -518,6 +540,28 @@ all("[data-icon]").forEach((el) => {
 get("scenarios").innerHTML = tasks
   .map((item, i) => `<button data-case="${i}"><code>0${i + 1}</code>${item}</button>`)
   .join("");
+if (location.protocol === "http:") {
+  const other = document.createElement("a");
+  other.href = hard ? "/" : "/hard";
+  other.textContent = hard ? "Original pilot" : "Hard tasks";
+  document.querySelector("nav")?.prepend(other);
+}
+if (hard) {
+  document.title = "EXP-002 · Hard tasks · Direct MCP vs A2A + MCP";
+  const title = document.querySelector(".brand code");
+  if (title) title.textContent = "EXP-002 / Hard";
+  const lead = document.querySelector(".hero p");
+  if (lead) lead.textContent = "Four harder tasks. Each combines records from four or five systems.";
+  get("rules").hidden = false;
+  get("rules").onclick = () => {
+    const s = data.scenarios[index];
+    if ("rules" in s)
+      modal(
+        s.title,
+        `<p>${html(s.question)}</p><h3>Decision rules</h3><ul>${s.rules.map((r) => `<li>${html(r)}</li>`).join("")}</ul><h3>Required fields</h3><p>${html(s.format)}</p>`,
+      );
+  };
+}
 if (live) {
   document.body.classList.add("pilot");
   const lead = document.querySelector(".hero p");

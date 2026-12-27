@@ -19,6 +19,7 @@ import {
 } from "./contract";
 import type { Network, Wire } from "./network";
 import { mismatchedFields, score } from "./score";
+import { HARD, isHard } from "./hard";
 
 export type Span = {
   id: number;
@@ -254,7 +255,8 @@ export async function run(net: Network, provider: Provider, id: ScenarioId, meth
   const mcp = trace.filter((s) => s.kind === "mcp");
   const a2a = trace.filter((s) => s.kind === "a2a");
   const used = new Set(mcp.filter((s) => !s.error).map((s) => s.name.split(".")[0]));
-  const expected = SCENARIOS.find((s) => s.id === id)?.systems.map((s) => s.toLowerCase()) ?? [];
+  const expected =
+    (isHard(id) ? HARD : SCENARIOS).find((s) => s.id === id)?.systems.map((s) => s.toLowerCase()) ?? [];
   const coverage = NAMESPACES.filter((ns) => used.has(ns));
   return {
     mode: provider.mode,
