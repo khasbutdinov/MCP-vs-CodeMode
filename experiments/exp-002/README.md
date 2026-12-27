@@ -1,5 +1,7 @@
 # EXP-002 · Direct MCP vs. A2A delegation
 
+[What protocol authors recommend](LITERATURE.md) · [How our measurements compare](COMPARISON.md)
+
 [Run history](../../EXPERIMENTS.md) · [Medium pilot results](medium/README.md) · [Replay all 16 pairs](medium/replay.html) · [Protocol](medium/PLAN.md)
 
 **The team matched 6 of 16 answers and Direct matched 3 of 16 on the medium tasks.** The difference came from collecting independent lists. On decisions that combined records, Direct matched three answers and the team matched two. Each task ran four times. Open the [local replay](http://127.0.0.1:3202/medium) or the [scripted control](http://127.0.0.1:3202/medium/demo).

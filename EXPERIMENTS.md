@@ -1,5 +1,7 @@
 # Agent experiments · Run history
 
+[Source review](experiments/exp-002/LITERATURE.md) · [EXP-002 findings in context](experiments/exp-002/COMPARISON.md)
+
 [All 64 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [Latest interactive replay](experiments/exp-002/medium/replay.html)
 
 Ten recorded OpenAI batches across two studies as of December 27, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted HTTP controls are separate from paid observations.
