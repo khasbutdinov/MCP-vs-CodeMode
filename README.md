@@ -5,7 +5,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | Experiment | Question | Status |
 | --- | --- | --- |
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
-| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | Design |
+| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [OpenAI pilot](experiments/exp-002/pilot/README.md) · [Interactive replay](experiments/exp-002/pilot/replay.html) |
 | [EXP-003](experiments/exp-003/) | To be defined | Reserved |
 | [EXP-004](experiments/exp-004/) | To be defined | Reserved |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |
@@ -22,6 +22,18 @@ npm run dev
 ```
 
 Open [localhost:3000](http://localhost:3000). See the [experiment guide](experiments/exp-001/README.md) for testing, live model calls and their costs.
+
+## Run EXP-002 locally
+
+Open the [recorded OpenAI pilot](experiments/exp-002/pilot/replay.html) directly after downloading the repository, or run the local server from the repository root. Neither option makes paid requests.
+
+```sh
+cd experiments/exp-002
+npm ci
+npm run dev
+```
+
+Open [the pilot](http://127.0.0.1:3202) or [the scripted demo](http://127.0.0.1:3202/demo). The [guide](experiments/exp-002/README.md) covers standalone replay, tests and the separate measurement procedure.
 
 ## Add an experiment
 

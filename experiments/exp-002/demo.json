@@ -1,0 +1,2188 @@
+{
+  "mode": "demo",
+  "seed": 20261225,
+  "discovery": {
+    "mcpMs": 39.431,
+    "cardsMs": 5.985,
+    "requests": [
+      {
+        "method": "initialize",
+        "status": 200
+      },
+      {
+        "method": "notifications/initialized",
+        "status": 202
+      },
+      {
+        "method": "/mcp",
+        "status": 404
+      },
+      {
+        "method": "tools/list",
+        "status": 200
+      },
+      {
+        "method": "/github/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/linear/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/stripe/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/slack/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/telemetry/.well-known/agent-card.json",
+        "status": 200
+      }
+    ],
+    "protocol": {
+      "mcp": "2025-11-25",
+      "a2a": "1.0"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "q4-churn-refund-audit",
+      "title": "Q4 Churn & Refund Audit",
+      "question": "Which Q4 refunded accounts still have open high-priority Linear bugs, what Slack threads corroborate churn risk, and what ARR is at risk? revenueAtRiskUsd is the sum of ARR for those at-risk refunded accounts."
+    },
+    {
+      "id": "pr-velocity-stale-triage",
+      "title": "PR Velocity & Stale Issue Triage",
+      "question": "Which open GitHub pull requests are failing CI and still linked to stale Linear issues?"
+    },
+    {
+      "id": "incident-root-cause",
+      "title": "Incident Root-Cause Correlation",
+      "question": "Match the December 18 error spike to the production deployment and identify the culprit commit, with Slack corroboration."
+    },
+    {
+      "id": "enterprise-health-scoring",
+      "title": "Enterprise Account Health Scoring",
+      "question": "Score every account by usage drop, billing problems, and open tickets, then return the top 10 accounts in a ranked risk list."
+    }
+  ],
+  "pairs": [
+    {
+      "scenarioId": "q4-churn-refund-audit",
+      "capturedAt": "2026-12-27T02:51:39.884Z",
+      "order": "AB",
+      "measurements": {
+        "directMcp": {
+          "mode": "demo",
+          "latencyMs": 8,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.257,
+              "durationMs": 0.259
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_refunds",
+              "id": 2,
+              "startMs": 0.59,
+              "durationMs": 6.208,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7,
+              "ids": [
+                "re_0001",
+                "re_0002",
+                "re_0003",
+                "re_0004"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_customers",
+              "id": 3,
+              "startMs": 0.717,
+              "durationMs": 6.361,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48,
+              "ids": [
+                "cus_0001",
+                "cus_0002",
+                "cus_0003",
+                "cus_0004"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 4,
+              "startMs": 0.744,
+              "durationMs": 6.61,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "iss_441",
+                "iss_502",
+                "iss_388",
+                "iss_519"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 5,
+              "startMs": 0.764,
+              "durationMs": 6.767,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "1734180000.000100",
+                "1734180100.000200",
+                "1734180200.000300",
+                "1734180300.000400"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "answer",
+              "id": 6,
+              "startMs": 7.557,
+              "durationMs": 0.27
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "slack"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 4,
+          "a2aCalls": 0,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": true,
+          "demoAnswer": {
+            "refundedAccountCount": 7,
+            "atRiskAccountCount": 4,
+            "revenueAtRiskUsd": 218880,
+            "accounts": [
+              {
+                "name": "Northwind Logistics",
+                "arrUsd": 50400,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180000.000100"
+                  }
+                ]
+              },
+              {
+                "name": "Helios Analytics",
+                "arrUsd": 52560,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180100.000200"
+                  }
+                ]
+              },
+              {
+                "name": "Brightline Health",
+                "arrUsd": 54720,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              },
+              {
+                "name": "Cobalt Freight",
+                "arrUsd": 56880,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180200.000300"
+                  }
+                ]
+              },
+              {
+                "name": "Meridian Payments",
+                "arrUsd": 59040,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180300.000400"
+                  }
+                ]
+              },
+              {
+                "name": "Atlas Retail Group",
+                "arrUsd": 61200,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              },
+              {
+                "name": "Pinnacle Robotics",
+                "arrUsd": 63360,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              }
+            ],
+            "summary": "4 accounts at risk"
+          }
+        },
+        "a2aMcp": {
+          "mode": "demo",
+          "latencyMs": 12,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.042,
+              "durationMs": 0.188
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "stripe",
+              "id": 2,
+              "startMs": 0.288,
+              "durationMs": 10.234,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 55,
+              "ids": [
+                "re_0001",
+                "re_0002",
+                "re_0003",
+                "re_0004"
+              ],
+              "demoFacts": [
+                {
+                  "source": "stripe.list_refunds",
+                  "recordId": "re_0001",
+                  "id": "re_0001",
+                  "customer": "cus_0001"
+                },
+                {
+                  "source": "stripe.list_customers",
+                  "recordId": "cus_0001",
+                  "id": "cus_0001",
+                  "name": "Northwind Logistics",
+                  "slug": "northwind-logistics",
+                  "mrr_usd": 4200,
+                  "status": "active"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 3,
+              "startMs": 0.658,
+              "durationMs": 11.291,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "LIN-441",
+                "LIN-502",
+                "LIN-388",
+                "LIN-519"
+              ],
+              "demoFacts": [
+                {
+                  "source": "linear.list_issues",
+                  "recordId": "LIN-441",
+                  "identifier": "LIN-441",
+                  "priority": 2,
+                  "labels": [
+                    "northwind-logistics",
+                    "billing",
+                    "bug"
+                  ],
+                  "updatedAt": "2026-12-23T14:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "slack",
+              "id": 4,
+              "startMs": 0.685,
+              "durationMs": 11.385,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "1734180000.000100",
+                "1734180100.000200",
+                "1734180200.000300",
+                "1734180300.000400"
+              ],
+              "demoFacts": [
+                {
+                  "source": "slack.search_messages",
+                  "recordId": "1734180000.000100",
+                  "ts": "1734180000.000100",
+                  "channel": "cs-escalations",
+                  "thread_ts": "1734180000.000100",
+                  "text": "Northwind Logistics asked for a refund after invoice PDFs kept timing out. Renewal is at risk."
+                }
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 5,
+              "startMs": 6.25,
+              "durationMs": 0.126
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_refunds",
+              "parent": 2,
+              "id": 6,
+              "startMs": 6.384,
+              "durationMs": 1.924,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7,
+              "ids": [
+                "re_0001",
+                "re_0002",
+                "re_0003",
+                "re_0004"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_customers",
+              "parent": 2,
+              "id": 7,
+              "startMs": 6.421,
+              "durationMs": 2.071,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48,
+              "ids": [
+                "cus_0001",
+                "cus_0002",
+                "cus_0003",
+                "cus_0004"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 8,
+              "startMs": 7.921,
+              "durationMs": 0.021
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 9,
+              "startMs": 7.953,
+              "durationMs": 3.222,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "iss_441",
+                "iss_502",
+                "iss_388",
+                "iss_519"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "stripe",
+              "name": "facts",
+              "parent": 2,
+              "id": 10,
+              "startMs": 8.501,
+              "durationMs": 0.053
+            },
+            {
+              "kind": "script",
+              "actor": "slack",
+              "name": "request",
+              "parent": 4,
+              "id": 11,
+              "startMs": 9.498,
+              "durationMs": 0.012
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 4,
+              "id": 12,
+              "startMs": 9.514,
+              "durationMs": 2.103,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "1734180000.000100",
+                "1734180100.000200",
+                "1734180200.000300",
+                "1734180300.000400"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 3,
+              "id": 13,
+              "startMs": 11.183,
+              "durationMs": 0.02
+            },
+            {
+              "kind": "script",
+              "actor": "slack",
+              "name": "facts",
+              "parent": 4,
+              "id": 14,
+              "startMs": 11.625,
+              "durationMs": 0.008
+            },
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "answer",
+              "id": 15,
+              "startMs": 12.079,
+              "durationMs": 0.054
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "slack"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 4,
+          "a2aCalls": 3,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": true,
+          "demoAnswer": {
+            "refundedAccountCount": 7,
+            "atRiskAccountCount": 4,
+            "revenueAtRiskUsd": 218880,
+            "accounts": [
+              {
+                "name": "Northwind Logistics",
+                "arrUsd": 50400,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180000.000100"
+                  }
+                ]
+              },
+              {
+                "name": "Helios Analytics",
+                "arrUsd": 52560,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180100.000200"
+                  }
+                ]
+              },
+              {
+                "name": "Brightline Health",
+                "arrUsd": 54720,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              },
+              {
+                "name": "Cobalt Freight",
+                "arrUsd": 56880,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180200.000300"
+                  }
+                ]
+              },
+              {
+                "name": "Meridian Payments",
+                "arrUsd": 59040,
+                "openHighBugCount": 1,
+                "atRisk": true,
+                "slackThreads": [
+                  {
+                    "channel": "cs-escalations",
+                    "thread_ts": "1734180300.000400"
+                  }
+                ]
+              },
+              {
+                "name": "Atlas Retail Group",
+                "arrUsd": 61200,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              },
+              {
+                "name": "Pinnacle Robotics",
+                "arrUsd": 63360,
+                "openHighBugCount": 0,
+                "atRisk": false,
+                "slackThreads": []
+              }
+            ],
+            "summary": "4 accounts at risk"
+          }
+        }
+      }
+    },
+    {
+      "scenarioId": "pr-velocity-stale-triage",
+      "capturedAt": "2026-12-27T02:51:39.940Z",
+      "order": "BA",
+      "measurements": {
+        "a2aMcp": {
+          "mode": "demo",
+          "latencyMs": 6,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.018,
+              "durationMs": 0.065
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "github",
+              "id": 2,
+              "startMs": 0.095,
+              "durationMs": 5.746,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 10,
+              "ids": [
+                "1842",
+                "1855",
+                "1860",
+                "1871"
+              ],
+              "demoFacts": [
+                {
+                  "source": "github.list_pull_requests",
+                  "recordId": "1842",
+                  "number": 1842,
+                  "title": "LIN-120: restore full CI annotation payloads",
+                  "linked_issue": "LIN-120"
+                },
+                {
+                  "source": "github.list_check_runs",
+                  "recordId": "2",
+                  "id": 2,
+                  "pull_number": 1842,
+                  "conclusion": "failure"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 3,
+              "startMs": 0.122,
+              "durationMs": 5.856,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "LIN-120",
+                "LIN-121",
+                "LIN-122",
+                "LIN-801"
+              ],
+              "demoFacts": [
+                {
+                  "source": "linear.list_issues",
+                  "recordId": "LIN-120",
+                  "identifier": "LIN-120",
+                  "priority": 2,
+                  "labels": [
+                    "platform",
+                    "ci"
+                  ],
+                  "updatedAt": "2026-11-28T09:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "github",
+              "name": "request",
+              "parent": 2,
+              "id": 4,
+              "startMs": 2.083,
+              "durationMs": 0.046
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_pull_requests",
+              "parent": 2,
+              "id": 5,
+              "startMs": 2.136,
+              "durationMs": 2.904,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7,
+              "ids": [
+                "1842",
+                "1855",
+                "1860",
+                "1871"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 6,
+              "startMs": 2.165,
+              "durationMs": 3.007,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "2",
+                "5",
+                "8"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 7,
+              "startMs": 2.72,
+              "durationMs": 0.016
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 8,
+              "startMs": 2.74,
+              "durationMs": 2.825,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "iss_120",
+                "iss_121",
+                "iss_122",
+                "iss_801"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "github",
+              "name": "facts",
+              "parent": 2,
+              "id": 9,
+              "startMs": 5.178,
+              "durationMs": 0.017
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 3,
+              "id": 10,
+              "startMs": 5.571,
+              "durationMs": 0.007
+            },
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "answer",
+              "id": 11,
+              "startMs": 5.984,
+              "durationMs": 0.062
+            }
+          ],
+          "coverage": [
+            "github",
+            "linear"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 2,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "flagged": [
+              {
+                "number": 1842,
+                "title": "LIN-120: restore full CI annotation payloads",
+                "linkedIssue": "LIN-120"
+              },
+              {
+                "number": 1855,
+                "title": "LIN-121: deflake checkout-api contract tests",
+                "linkedIssue": "LIN-121"
+              },
+              {
+                "number": 1860,
+                "title": "LIN-122: cap billing-worker retry concurrency",
+                "linkedIssue": "LIN-122"
+              }
+            ],
+            "flaggedCount": 3,
+            "summary": "3 stale PRs failing CI"
+          }
+        },
+        "directMcp": {
+          "mode": "demo",
+          "latencyMs": 3,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.024,
+              "durationMs": 0.071
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_pull_requests",
+              "id": 2,
+              "startMs": 0.118,
+              "durationMs": 2.948,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7,
+              "ids": [
+                "1842",
+                "1855",
+                "1860",
+                "1871"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 3,
+              "startMs": 0.139,
+              "durationMs": 3.024,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "2",
+                "5",
+                "8"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 4,
+              "startMs": 0.151,
+              "durationMs": 3.136,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "iss_120",
+                "iss_121",
+                "iss_122",
+                "iss_801"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "answer",
+              "id": 5,
+              "startMs": 3.292,
+              "durationMs": 0.037
+            }
+          ],
+          "coverage": [
+            "github",
+            "linear"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 0,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "flagged": [
+              {
+                "number": 1842,
+                "title": "LIN-120: restore full CI annotation payloads",
+                "linkedIssue": "LIN-120"
+              },
+              {
+                "number": 1855,
+                "title": "LIN-121: deflake checkout-api contract tests",
+                "linkedIssue": "LIN-121"
+              },
+              {
+                "number": 1860,
+                "title": "LIN-122: cap billing-worker retry concurrency",
+                "linkedIssue": "LIN-122"
+              }
+            ],
+            "flaggedCount": 3,
+            "summary": "3 stale PRs failing CI"
+          }
+        }
+      }
+    },
+    {
+      "scenarioId": "incident-root-cause",
+      "capturedAt": "2026-12-27T02:51:39.950Z",
+      "order": "AB",
+      "measurements": {
+        "directMcp": {
+          "mode": "demo",
+          "latencyMs": 3,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.015,
+              "durationMs": 0.059
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "telemetry.query_errors",
+              "id": 2,
+              "startMs": 0.084,
+              "durationMs": 2.79,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "err_hmac",
+                "err_hmac_base",
+                "err_pdf",
+                "err_sso"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_deployments",
+              "id": 3,
+              "startMs": 0.098,
+              "durationMs": 2.883,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "dep_1038",
+                "dep_1040",
+                "dep_1042"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 4,
+              "startMs": 0.105,
+              "durationMs": 2.973,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2,
+              "ids": [
+                "1734531720.000700",
+                "1734531900.000710"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "answer",
+              "id": 5,
+              "startMs": 3.086,
+              "durationMs": 0.093
+            }
+          ],
+          "coverage": [
+            "github",
+            "slack",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 0,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "spikeFingerprint": "hmac_verification_failed",
+            "culpritDeployId": "dep_1042",
+            "culpritSha": "9f3c1a2",
+            "slackCorroborated": true,
+            "summary": "webhook-ingest · 1864 errors"
+          }
+        },
+        "a2aMcp": {
+          "mode": "demo",
+          "latencyMs": 6,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.015,
+              "durationMs": 0.072
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "telemetry",
+              "id": 2,
+              "startMs": 0.109,
+              "durationMs": 3.696,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "err_hmac",
+                "err_hmac_base",
+                "err_pdf",
+                "err_sso"
+              ],
+              "demoFacts": [
+                {
+                  "source": "telemetry.query_errors",
+                  "recordId": "err_hmac",
+                  "id": "err_hmac",
+                  "service": "webhook-ingest",
+                  "fingerprint": "hmac_verification_failed",
+                  "first_seen": "2026-12-18T14:31:12.000Z",
+                  "count": 1864
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "github",
+              "id": 3,
+              "startMs": 0.155,
+              "durationMs": 4.097,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "dep_1038",
+                "dep_1040",
+                "dep_1042"
+              ],
+              "demoFacts": [
+                {
+                  "source": "github.list_deployments",
+                  "recordId": "dep_1038",
+                  "id": "dep_1038",
+                  "service": "billing-worker",
+                  "created_at": "2026-12-12T10:02:00.000Z",
+                  "sha": "44cd812"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "slack",
+              "id": 4,
+              "startMs": 0.179,
+              "durationMs": 5.94,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 2,
+              "ids": [
+                "1734531720.000700",
+                "1734531900.000710"
+              ],
+              "demoFacts": [
+                {
+                  "source": "slack.search_messages",
+                  "recordId": "1734531720.000700",
+                  "ts": "1734531720.000700",
+                  "channel": "incidents",
+                  "thread_ts": "1734531720.000700",
+                  "text": "SEV-2: webhook-ingest HMAC verification failed spike starting 14:31 UTC. Error budget burning."
+                }
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 2,
+              "id": 5,
+              "startMs": 1.571,
+              "durationMs": 0.013
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_errors",
+              "parent": 2,
+              "id": 6,
+              "startMs": 1.589,
+              "durationMs": 1.472,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6,
+              "ids": [
+                "err_hmac",
+                "err_hmac_base",
+                "err_pdf",
+                "err_sso"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "github",
+              "name": "request",
+              "parent": 3,
+              "id": 7,
+              "startMs": 1.852,
+              "durationMs": 0.011
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_deployments",
+              "parent": 3,
+              "id": 8,
+              "startMs": 1.87,
+              "durationMs": 1.72,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "dep_1038",
+                "dep_1040",
+                "dep_1042"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "telemetry",
+              "name": "facts",
+              "parent": 2,
+              "id": 9,
+              "startMs": 3.064,
+              "durationMs": 0.008
+            },
+            {
+              "kind": "script",
+              "actor": "slack",
+              "name": "request",
+              "parent": 4,
+              "id": 10,
+              "startMs": 3.338,
+              "durationMs": 0.012
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 4,
+              "id": 11,
+              "startMs": 3.353,
+              "durationMs": 1.008,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2,
+              "ids": [
+                "1734531720.000700",
+                "1734531900.000710"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "github",
+              "name": "facts",
+              "parent": 3,
+              "id": 12,
+              "startMs": 3.593,
+              "durationMs": 0.005
+            },
+            {
+              "kind": "script",
+              "actor": "slack",
+              "name": "facts",
+              "parent": 4,
+              "id": 13,
+              "startMs": 4.364,
+              "durationMs": 0.005
+            },
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "answer",
+              "id": 14,
+              "startMs": 6.126,
+              "durationMs": 0.02
+            }
+          ],
+          "coverage": [
+            "github",
+            "slack",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 3,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "spikeFingerprint": "hmac_verification_failed",
+            "culpritDeployId": "dep_1042",
+            "culpritSha": "9f3c1a2",
+            "slackCorroborated": true,
+            "summary": "webhook-ingest · 1864 errors"
+          }
+        }
+      }
+    },
+    {
+      "scenarioId": "enterprise-health-scoring",
+      "capturedAt": "2026-12-27T02:51:39.961Z",
+      "order": "BA",
+      "measurements": {
+        "a2aMcp": {
+          "mode": "demo",
+          "latencyMs": 8,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.019,
+              "durationMs": 0.095
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "stripe",
+              "id": 2,
+              "startMs": 0.123,
+              "durationMs": 6.53,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 54,
+              "ids": [
+                "cus_0001",
+                "cus_0002",
+                "cus_0003",
+                "cus_0004"
+              ],
+              "demoFacts": [
+                {
+                  "source": "stripe.list_customers",
+                  "recordId": "cus_0001",
+                  "id": "cus_0001",
+                  "name": "Northwind Logistics",
+                  "slug": "northwind-logistics",
+                  "mrr_usd": 4200,
+                  "status": "active"
+                },
+                {
+                  "source": "stripe.list_invoices",
+                  "recordId": "in_0010",
+                  "id": "in_0010",
+                  "customer": "cus_0004",
+                  "status": "past_due"
+                },
+                {
+                  "source": "stripe.list_subscriptions",
+                  "recordId": "sub_0004",
+                  "id": "sub_0004",
+                  "customer": "cus_0004",
+                  "status": "past_due"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 3,
+              "startMs": 0.154,
+              "durationMs": 6.631,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "LIN-441",
+                "LIN-502",
+                "LIN-388",
+                "LIN-519"
+              ],
+              "demoFacts": [
+                {
+                  "source": "linear.list_issues",
+                  "recordId": "LIN-441",
+                  "identifier": "LIN-441",
+                  "priority": 2,
+                  "labels": [
+                    "northwind-logistics",
+                    "billing",
+                    "bug"
+                  ],
+                  "updatedAt": "2026-12-23T14:00:00.000Z"
+                }
+              ]
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "telemetry",
+              "id": 4,
+              "startMs": 0.175,
+              "durationMs": 7.177,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 96,
+              "ids": [
+                "northwind-logistics:prior_30d",
+                "northwind-logistics:last_30d",
+                "helios-analytics:prior_30d",
+                "helios-analytics:last_30d"
+              ],
+              "demoFacts": [
+                {
+                  "source": "telemetry.query_metrics",
+                  "recordId": "northwind-logistics:prior_30d",
+                  "account_slug": "northwind-logistics",
+                  "window": "prior_30d",
+                  "value": 22600
+                }
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 5,
+              "startMs": 1.757,
+              "durationMs": 0.04
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_customers",
+              "parent": 2,
+              "id": 6,
+              "startMs": 1.8,
+              "durationMs": 3.104,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48,
+              "ids": [
+                "cus_0001",
+                "cus_0002",
+                "cus_0003",
+                "cus_0004"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_invoices",
+              "parent": 2,
+              "id": 7,
+              "startMs": 1.817,
+              "durationMs": 3.338,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "in_0010",
+                "in_0025",
+                "in_0064"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_subscriptions",
+              "parent": 2,
+              "id": 8,
+              "startMs": 1.824,
+              "durationMs": 3.467,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "sub_0004",
+                "sub_0009",
+                "sub_0022"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 9,
+              "startMs": 2.391,
+              "durationMs": 0.023
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 10,
+              "startMs": 2.419,
+              "durationMs": 3.283,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "iss_441",
+                "iss_502",
+                "iss_388",
+                "iss_519"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 4,
+              "id": 11,
+              "startMs": 4.909,
+              "durationMs": 0.01
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_metrics",
+              "parent": 4,
+              "id": 12,
+              "startMs": 4.923,
+              "durationMs": 2.008,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 96,
+              "ids": [
+                "northwind-logistics",
+                "northwind-logistics",
+                "helios-analytics",
+                "helios-analytics"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "stripe",
+              "name": "facts",
+              "parent": 2,
+              "id": 13,
+              "startMs": 5.295,
+              "durationMs": 0.034
+            },
+            {
+              "kind": "script",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 3,
+              "id": 14,
+              "startMs": 5.705,
+              "durationMs": 0.018
+            },
+            {
+              "kind": "script",
+              "actor": "telemetry",
+              "name": "facts",
+              "parent": 4,
+              "id": 15,
+              "startMs": 6.935,
+              "durationMs": 0.051
+            },
+            {
+              "kind": "script",
+              "actor": "coordinator",
+              "name": "answer",
+              "id": 16,
+              "startMs": 7.355,
+              "durationMs": 0.302
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 5,
+          "a2aCalls": 3,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": true,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "accountCount": 48,
+            "ranked": [
+              {
+                "name": "Cobalt Freight",
+                "score": 83
+              },
+              {
+                "name": "Ironleaf Security",
+                "score": 78
+              },
+              {
+                "name": "Helios Analytics",
+                "score": 50
+              },
+              {
+                "name": "Northwind Logistics",
+                "score": 50
+              },
+              {
+                "name": "Glassharbor",
+                "score": 43
+              },
+              {
+                "name": "Northstar Clinics",
+                "score": 43
+              },
+              {
+                "name": "Pinnacle Robotics",
+                "score": 38
+              },
+              {
+                "name": "Meridian Payments",
+                "score": 35
+              },
+              {
+                "name": "Paperkite",
+                "score": 35
+              },
+              {
+                "name": "Pebble Pine",
+                "score": 23
+              }
+            ],
+            "summary": "Highest risk: Cobalt Freight"
+          }
+        },
+        "directMcp": {
+          "mode": "demo",
+          "latencyMs": 5,
+          "error": null,
+          "trace": [
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.016,
+              "durationMs": 0.09
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_customers",
+              "id": 2,
+              "startMs": 0.141,
+              "durationMs": 3.569,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48,
+              "ids": [
+                "cus_0001",
+                "cus_0002",
+                "cus_0003",
+                "cus_0004"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 3,
+              "startMs": 0.156,
+              "durationMs": 3.87,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "in_0010",
+                "in_0025",
+                "in_0064"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_subscriptions",
+              "id": 4,
+              "startMs": 0.164,
+              "durationMs": 3.953,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3,
+              "ids": [
+                "sub_0004",
+                "sub_0009",
+                "sub_0022"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 5,
+              "startMs": 0.169,
+              "durationMs": 4.12,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33,
+              "ids": [
+                "iss_441",
+                "iss_502",
+                "iss_388",
+                "iss_519"
+              ]
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "telemetry.query_metrics",
+              "id": 6,
+              "startMs": 3.715,
+              "durationMs": 1.318,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 96,
+              "ids": [
+                "northwind-logistics",
+                "northwind-logistics",
+                "helios-analytics",
+                "helios-analytics"
+              ]
+            },
+            {
+              "kind": "script",
+              "actor": "direct",
+              "name": "answer",
+              "id": 7,
+              "startMs": 5.039,
+              "durationMs": 0.314
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 0,
+          "mcpCalls": 5,
+          "a2aCalls": 0,
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "match": true,
+          "rankOrder": true,
+          "slackEvidence": null,
+          "demoAnswer": {
+            "accountCount": 48,
+            "ranked": [
+              {
+                "name": "Cobalt Freight",
+                "score": 83
+              },
+              {
+                "name": "Ironleaf Security",
+                "score": 78
+              },
+              {
+                "name": "Helios Analytics",
+                "score": 50
+              },
+              {
+                "name": "Northwind Logistics",
+                "score": 50
+              },
+              {
+                "name": "Glassharbor",
+                "score": 43
+              },
+              {
+                "name": "Northstar Clinics",
+                "score": 43
+              },
+              {
+                "name": "Pinnacle Robotics",
+                "score": 38
+              },
+              {
+                "name": "Meridian Payments",
+                "score": 35
+              },
+              {
+                "name": "Paperkite",
+                "score": 35
+              },
+              {
+                "name": "Pebble Pine",
+                "score": 23
+              }
+            ],
+            "summary": "Highest risk: Cobalt Freight"
+          }
+        }
+      }
+    }
+  ],
+  "report": {
+    "pairs": 4,
+    "outcome": {
+      "both": 4,
+      "onlyA": 0,
+      "onlyB": 0,
+      "neither": 0
+    },
+    "directMcp": {
+      "attempts": 4,
+      "matches": 4,
+      "accuracy": 1,
+      "medianMs": 4,
+      "faster": 4,
+      "fewerTokens": 0,
+      "modelCalls": 0,
+      "mcpCalls": 15,
+      "a2aCalls": 0,
+      "errors": 0,
+      "failures": {},
+      "missingUsage": 0,
+      "rankOrder": {
+        "passed": 1,
+        "checked": 1
+      },
+      "slackEvidence": {
+        "passed": 1,
+        "checked": 1
+      },
+      "billedInputTokens": null,
+      "billedOutputTokens": null,
+      "medianTokens": null,
+      "tokensPerMatch": null,
+      "listUsd": null
+    },
+    "a2aMcp": {
+      "attempts": 4,
+      "matches": 4,
+      "accuracy": 1,
+      "medianMs": 7,
+      "faster": 0,
+      "fewerTokens": 0,
+      "modelCalls": 0,
+      "mcpCalls": 15,
+      "a2aCalls": 11,
+      "errors": 0,
+      "failures": {},
+      "missingUsage": 0,
+      "rankOrder": {
+        "passed": 1,
+        "checked": 1
+      },
+      "slackEvidence": {
+        "passed": 1,
+        "checked": 1
+      },
+      "billedInputTokens": null,
+      "billedOutputTokens": null,
+      "medianTokens": null,
+      "tokensPerMatch": null,
+      "listUsd": null
+    },
+    "attempts": 8,
+    "exclusions": [],
+    "scenarios": [
+      {
+        "scenarioId": "q4-churn-refund-audit",
+        "pairs": 1,
+        "outcome": {
+          "both": 1,
+          "onlyA": 0,
+          "onlyB": 0,
+          "neither": 0
+        },
+        "directMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 8,
+          "faster": 1,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 4,
+          "a2aCalls": 0,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 1,
+            "checked": 1
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        },
+        "a2aMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 12,
+          "faster": 0,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 4,
+          "a2aCalls": 3,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 1,
+            "checked": 1
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        }
+      },
+      {
+        "scenarioId": "pr-velocity-stale-triage",
+        "pairs": 1,
+        "outcome": {
+          "both": 1,
+          "onlyA": 0,
+          "onlyB": 0,
+          "neither": 0
+        },
+        "directMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 3,
+          "faster": 1,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 0,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        },
+        "a2aMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 6,
+          "faster": 0,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 2,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        }
+      },
+      {
+        "scenarioId": "incident-root-cause",
+        "pairs": 1,
+        "outcome": {
+          "both": 1,
+          "onlyA": 0,
+          "onlyB": 0,
+          "neither": 0
+        },
+        "directMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 3,
+          "faster": 1,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 0,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        },
+        "a2aMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 6,
+          "faster": 0,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 3,
+          "a2aCalls": 3,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 0,
+            "checked": 0
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        }
+      },
+      {
+        "scenarioId": "enterprise-health-scoring",
+        "pairs": 1,
+        "outcome": {
+          "both": 1,
+          "onlyA": 0,
+          "onlyB": 0,
+          "neither": 0
+        },
+        "directMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 5,
+          "faster": 1,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 5,
+          "a2aCalls": 0,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 1,
+            "checked": 1
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        },
+        "a2aMcp": {
+          "attempts": 1,
+          "matches": 1,
+          "accuracy": 1,
+          "medianMs": 8,
+          "faster": 0,
+          "fewerTokens": 0,
+          "modelCalls": 0,
+          "mcpCalls": 5,
+          "a2aCalls": 3,
+          "errors": 0,
+          "failures": {},
+          "missingUsage": 0,
+          "rankOrder": {
+            "passed": 1,
+            "checked": 1
+          },
+          "slackEvidence": {
+            "passed": 0,
+            "checked": 0
+          },
+          "billedInputTokens": null,
+          "billedOutputTokens": null,
+          "medianTokens": null,
+          "tokensPerMatch": null,
+          "listUsd": null
+        }
+      }
+    ]
+  }
+}

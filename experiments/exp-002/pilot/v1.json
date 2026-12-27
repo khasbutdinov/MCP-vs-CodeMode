@@ -1,0 +1,3132 @@
+{
+  "provider": "openai",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "phase": "pilot",
+  "cap": 1.2,
+  "limits": {
+    "input": 100000,
+    "output": 16000,
+    "perResponse": 3500,
+    "timeoutMs": 180000,
+    "turns": 20,
+    "toolCalls": 64,
+    "parallel": 4,
+    "attempts": 1
+  },
+  "slots": [
+    {
+      "scenarioId": "q4-churn-refund-audit",
+      "order": "AB"
+    },
+    {
+      "scenarioId": "pr-velocity-stale-triage",
+      "order": "BA"
+    },
+    {
+      "scenarioId": "incident-root-cause",
+      "order": "AB"
+    },
+    {
+      "scenarioId": "enterprise-health-scoring",
+      "order": "BA"
+    }
+  ],
+  "discovery": {
+    "mcpMs": 34.443,
+    "cardsMs": 5.177,
+    "requests": [
+      {
+        "method": "initialize",
+        "status": 200
+      },
+      {
+        "method": "notifications/initialized",
+        "status": 202
+      },
+      {
+        "method": "/mcp",
+        "status": 404
+      },
+      {
+        "method": "tools/list",
+        "status": 200
+      },
+      {
+        "method": "/github/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/linear/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/stripe/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/slack/.well-known/agent-card.json",
+        "status": 200
+      },
+      {
+        "method": "/telemetry/.well-known/agent-card.json",
+        "status": 200
+      }
+    ],
+    "protocol": {
+      "mcp": "2025-11-25",
+      "a2a": "1.0"
+    }
+  },
+  "pairs": [
+    {
+      "scenarioId": "q4-churn-refund-audit",
+      "capturedAt": "2026-12-27T13:15:21.786Z",
+      "order": "AB",
+      "measurements": {
+        "directMcp": {
+          "mode": "live",
+          "latencyMs": 10374,
+          "error": null,
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 4.343,
+              "durationMs": 2962.475,
+              "usage": {
+                "input": 2584,
+                "output": 127
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_refunds",
+              "id": 2,
+              "startMs": 2967.057,
+              "durationMs": 14.34,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 3,
+              "startMs": 2967.553,
+              "durationMs": 14.343,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 5
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 4,
+              "startMs": 2967.629,
+              "durationMs": 14.627,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 11
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 5,
+              "startMs": 2984.755,
+              "durationMs": 1609.007,
+              "usage": {
+                "input": 5472,
+                "output": 166
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 6,
+              "startMs": 4593.812,
+              "durationMs": 10.371,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 7,
+              "startMs": 4594.073,
+              "durationMs": 11.069,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 8,
+              "startMs": 4594.143,
+              "durationMs": 11.658,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 9,
+              "startMs": 4594.205,
+              "durationMs": 14.38,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 10,
+              "startMs": 4604.197,
+              "durationMs": 6.458,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 11,
+              "startMs": 4605.152,
+              "durationMs": 6.827,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.get_customer",
+              "id": 12,
+              "startMs": 4605.815,
+              "durationMs": 7.303,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 13,
+              "startMs": 4615.653,
+              "durationMs": 1880.424,
+              "usage": {
+                "input": 6274,
+                "output": 217
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 14,
+              "startMs": 6496.124,
+              "durationMs": 7.311,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 15,
+              "startMs": 6496.277,
+              "durationMs": 7.791,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 16,
+              "startMs": 6496.43,
+              "durationMs": 8.189,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 17,
+              "startMs": 6496.479,
+              "durationMs": 8.657,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 18,
+              "startMs": 6503.443,
+              "durationMs": 4.212,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 19,
+              "startMs": 6504.073,
+              "durationMs": 3.835,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 20,
+              "startMs": 6504.624,
+              "durationMs": 3.527,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 21,
+              "startMs": 6510.194,
+              "durationMs": 1403.392,
+              "usage": {
+                "input": 7390,
+                "output": 128
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 22,
+              "startMs": 7913.625,
+              "durationMs": 14.548,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 23,
+              "startMs": 7913.854,
+              "durationMs": 14.695,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 24,
+              "startMs": 7913.909,
+              "durationMs": 14.956,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 25,
+              "startMs": 7913.96,
+              "durationMs": 15.246,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "answer",
+              "id": 26,
+              "startMs": 7944.122,
+              "durationMs": 2426.486,
+              "usage": {
+                "input": 9157,
+                "output": 358
+              }
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "slack"
+          ],
+          "missingSystems": [],
+          "modelCalls": 5,
+          "mcpCalls": 21,
+          "a2aCalls": 0,
+          "billedInputTokens": 30877,
+          "billedOutputTokens": 996,
+          "match": false,
+          "rankOrder": null,
+          "slackEvidence": true
+        },
+        "a2aMcp": {
+          "mode": "live",
+          "latencyMs": 9683,
+          "error": null,
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.283,
+              "durationMs": 2131.992,
+              "usage": {
+                "input": 706,
+                "output": 228
+              }
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "stripe",
+              "id": 2,
+              "startMs": 2132.559,
+              "durationMs": 4473.471,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 7
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 3,
+              "startMs": 2133.859,
+              "durationMs": 5640.624,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 10
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "slack",
+              "id": 4,
+              "startMs": 2133.91,
+              "durationMs": 5164.708,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 5
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 5,
+              "startMs": 2141.708,
+              "durationMs": 967.728,
+              "usage": {
+                "input": 1131,
+                "output": 61
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 6,
+              "startMs": 2142.966,
+              "durationMs": 1048.342,
+              "usage": {
+                "input": 1042,
+                "output": 28
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "request",
+              "parent": 4,
+              "id": 7,
+              "startMs": 2144.895,
+              "durationMs": 1416.627,
+              "usage": {
+                "input": 888,
+                "output": 103
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_refunds",
+              "parent": 2,
+              "id": 8,
+              "startMs": 3109.461,
+              "durationMs": 3.871,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 9,
+              "startMs": 3115.376,
+              "durationMs": 1305.957,
+              "usage": {
+                "input": 1606,
+                "output": 166
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 10,
+              "startMs": 3191.331,
+              "durationMs": 2.471,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 5
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 11,
+              "startMs": 3194.474,
+              "durationMs": 1150.724,
+              "usage": {
+                "input": 1672,
+                "output": 102
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 4,
+              "id": 12,
+              "startMs": 3561.586,
+              "durationMs": 5.742,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 12
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 4,
+              "id": 13,
+              "startMs": 3561.796,
+              "durationMs": 8.547,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 4,
+              "id": 14,
+              "startMs": 3567.34,
+              "durationMs": 4.455,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "request",
+              "parent": 4,
+              "id": 15,
+              "startMs": 3574.138,
+              "durationMs": 1805.949,
+              "usage": {
+                "input": 2240,
+                "output": 172
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 16,
+              "startMs": 4345.285,
+              "durationMs": 10.045,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 11
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 17,
+              "startMs": 4345.616,
+              "durationMs": 10.917,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 18,
+              "startMs": 4355.345,
+              "durationMs": 3.206,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 12
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 19,
+              "startMs": 4360.635,
+              "durationMs": 1169.516,
+              "usage": {
+                "input": 5287,
+                "output": 107
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 20,
+              "startMs": 4421.359,
+              "durationMs": 3.298,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 21,
+              "startMs": 4421.441,
+              "durationMs": 3.795,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 22,
+              "startMs": 4424.664,
+              "durationMs": 2.667,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 23,
+              "startMs": 4425.241,
+              "durationMs": 4.391,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 24,
+              "startMs": 4427.336,
+              "durationMs": 1.835,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 25,
+              "startMs": 4429.176,
+              "durationMs": 2.668,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.get_customer",
+              "parent": 2,
+              "id": 26,
+              "startMs": 4429.637,
+              "durationMs": 2.429,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "facts",
+              "parent": 2,
+              "id": 27,
+              "startMs": 4432.991,
+              "durationMs": 2166.999,
+              "usage": {
+                "input": 2408,
+                "output": 287
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 4,
+              "id": 28,
+              "startMs": 5380.118,
+              "durationMs": 2.947,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 4,
+              "id": 29,
+              "startMs": 5380.229,
+              "durationMs": 3.228,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 4,
+              "id": 30,
+              "startMs": 5383.072,
+              "durationMs": 1.624,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 4,
+              "id": 31,
+              "startMs": 5383.461,
+              "durationMs": 1.528,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 4,
+              "id": 32,
+              "startMs": 5384.699,
+              "durationMs": 0.82,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 4
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "facts",
+              "parent": 4,
+              "id": 33,
+              "startMs": 5387.003,
+              "durationMs": 1910.211,
+              "usage": {
+                "input": 3007,
+                "output": 308
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 34,
+              "startMs": 5530.175,
+              "durationMs": 3.393,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 37
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 35,
+              "startMs": 5530.251,
+              "durationMs": 3.815,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 36,
+              "startMs": 5533.575,
+              "durationMs": 1.505,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 14
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 3,
+              "id": 37,
+              "startMs": 5537.808,
+              "durationMs": 2235.508,
+              "usage": {
+                "input": 12830,
+                "output": 424
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "coordinator",
+              "name": "answer",
+              "id": 38,
+              "startMs": 7775.726,
+              "durationMs": 1903.123,
+              "usage": {
+                "input": 2171,
+                "output": 308
+              }
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "slack"
+          ],
+          "missingSystems": [],
+          "modelCalls": 12,
+          "mcpCalls": 23,
+          "a2aCalls": 3,
+          "billedInputTokens": 34988,
+          "billedOutputTokens": 2294,
+          "match": false,
+          "rankOrder": null,
+          "slackEvidence": false
+        }
+      }
+    },
+    {
+      "scenarioId": "pr-velocity-stale-triage",
+      "capturedAt": "2026-12-27T13:15:41.911Z",
+      "order": "BA",
+      "measurements": {
+        "a2aMcp": {
+          "mode": "live",
+          "latencyMs": 6941,
+          "error": "invalid_facts",
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 4.152,
+              "durationMs": 1361.881,
+              "usage": {
+                "input": 514,
+                "output": 137
+              }
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "github",
+              "id": 2,
+              "startMs": 1366.08,
+              "durationMs": 5323.162,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "error": "invalid_facts"
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 3,
+              "startMs": 1366.558,
+              "durationMs": 5573.52,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "error": "invalid_facts"
+            },
+            {
+              "kind": "model",
+              "actor": "github",
+              "name": "request",
+              "parent": 2,
+              "id": 4,
+              "startMs": 1369.627,
+              "durationMs": 851.188,
+              "usage": {
+                "input": 979,
+                "output": 24
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 5,
+              "startMs": 1371.074,
+              "durationMs": 3183.159,
+              "usage": {
+                "input": 864,
+                "output": 59
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_pull_requests",
+              "parent": 2,
+              "id": 6,
+              "startMs": 2220.858,
+              "durationMs": 10.069,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7
+            },
+            {
+              "kind": "model",
+              "actor": "github",
+              "name": "request",
+              "parent": 2,
+              "id": 7,
+              "startMs": 2232.329,
+              "durationMs": 3166.554,
+              "usage": {
+                "input": 1714,
+                "output": 163
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 3,
+              "id": 8,
+              "startMs": 4554.288,
+              "durationMs": 9.266,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 3,
+              "id": 9,
+              "startMs": 4564.962,
+              "durationMs": 1297.376,
+              "usage": {
+                "input": 1632,
+                "output": 133
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 10,
+              "startMs": 5398.913,
+              "durationMs": 5.481,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 11,
+              "startMs": 5399.022,
+              "durationMs": 8.132,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 12,
+              "startMs": 5399.043,
+              "durationMs": 8.46,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 13,
+              "startMs": 5404.401,
+              "durationMs": 4.337,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 14,
+              "startMs": 5407.159,
+              "durationMs": 3.25,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "github",
+              "name": "github.list_check_runs",
+              "parent": 2,
+              "id": 15,
+              "startMs": 5407.507,
+              "durationMs": 3.576,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "model",
+              "actor": "github",
+              "name": "facts",
+              "parent": 2,
+              "id": 16,
+              "startMs": 5412.105,
+              "durationMs": 1273.629,
+              "usage": {
+                "input": 2087,
+                "output": 115
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 17,
+              "startMs": 5862.354,
+              "durationMs": 6.412,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.search_issues",
+              "parent": 3,
+              "id": 18,
+              "startMs": 5862.428,
+              "durationMs": 7.12,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_comments",
+              "parent": 3,
+              "id": 19,
+              "startMs": 5862.444,
+              "durationMs": 7.433,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_comments",
+              "parent": 3,
+              "id": 20,
+              "startMs": 5868.773,
+              "durationMs": 2.245,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_comments",
+              "parent": 3,
+              "id": 21,
+              "startMs": 5869.551,
+              "durationMs": 1.578,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 3,
+              "id": 22,
+              "startMs": 5871.77,
+              "durationMs": 1067.162,
+              "usage": {
+                "input": 1989,
+                "output": 42
+              }
+            }
+          ],
+          "coverage": [
+            "github",
+            "linear"
+          ],
+          "missingSystems": [],
+          "modelCalls": 7,
+          "mcpCalls": 13,
+          "a2aCalls": 2,
+          "billedInputTokens": 9779,
+          "billedOutputTokens": 673,
+          "match": false,
+          "rankOrder": null,
+          "slackEvidence": null
+        },
+        "directMcp": {
+          "mode": "live",
+          "latencyMs": 3905,
+          "error": null,
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 2.051,
+              "durationMs": 947.52,
+              "usage": {
+                "input": 2392,
+                "output": 24
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_pull_requests",
+              "id": 2,
+              "startMs": 949.857,
+              "durationMs": 6.745,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 7
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 3,
+              "startMs": 958.983,
+              "durationMs": 1642.574,
+              "usage": {
+                "input": 3127,
+                "output": 277
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 4,
+              "startMs": 2601.712,
+              "durationMs": 11.322,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 5,
+              "startMs": 2602.021,
+              "durationMs": 11.965,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 6,
+              "startMs": 2602.064,
+              "durationMs": 12.64,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 7,
+              "startMs": 2602.101,
+              "durationMs": 13.243,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 8,
+              "startMs": 2613.047,
+              "durationMs": 9.702,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_check_runs",
+              "id": 9,
+              "startMs": 2613.993,
+              "durationMs": 10.375,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 10,
+              "startMs": 2614.711,
+              "durationMs": 10.436,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 11,
+              "startMs": 2615.35,
+              "durationMs": 11.076,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 12,
+              "startMs": 2622.755,
+              "durationMs": 7.142,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 13,
+              "startMs": 2624.376,
+              "durationMs": 5.745,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 14,
+              "startMs": 2625.153,
+              "durationMs": 5.201,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.get_issue",
+              "id": 15,
+              "startMs": 2626.434,
+              "durationMs": 4.134,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "answer",
+              "id": 16,
+              "startMs": 2632.573,
+              "durationMs": 1272,
+              "usage": {
+                "input": 4465,
+                "output": 114
+              }
+            }
+          ],
+          "coverage": [
+            "github",
+            "linear"
+          ],
+          "missingSystems": [],
+          "modelCalls": 3,
+          "mcpCalls": 13,
+          "a2aCalls": 0,
+          "billedInputTokens": 9984,
+          "billedOutputTokens": 415,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null
+        }
+      }
+    },
+    {
+      "scenarioId": "incident-root-cause",
+      "capturedAt": "2026-12-27T13:15:52.765Z",
+      "order": "AB",
+      "measurements": {
+        "directMcp": {
+          "mode": "live",
+          "latencyMs": 3541,
+          "error": null,
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 1.047,
+              "durationMs": 940.434,
+              "usage": {
+                "input": 2433,
+                "output": 57
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "telemetry.query_errors",
+              "id": 2,
+              "startMs": 941.57,
+              "durationMs": 6.447,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 3,
+              "startMs": 949.854,
+              "durationMs": 1260.537,
+              "usage": {
+                "input": 2993,
+                "output": 144
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.list_deployments",
+              "id": 4,
+              "startMs": 2210.406,
+              "durationMs": 3.951,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "github.get_commit",
+              "id": 5,
+              "startMs": 2210.462,
+              "durationMs": 4.034,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "slack.search_messages",
+              "id": 6,
+              "startMs": 2210.472,
+              "durationMs": 4.125,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "answer",
+              "id": 7,
+              "startMs": 2215.433,
+              "durationMs": 1324.635,
+              "usage": {
+                "input": 3533,
+                "output": 136
+              }
+            }
+          ],
+          "coverage": [
+            "github",
+            "slack",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 3,
+          "mcpCalls": 4,
+          "a2aCalls": 0,
+          "billedInputTokens": 8959,
+          "billedOutputTokens": 337,
+          "match": true,
+          "rankOrder": null,
+          "slackEvidence": null
+        },
+        "a2aMcp": {
+          "mode": "live",
+          "latencyMs": 6927,
+          "error": "invalid_facts",
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 1.128,
+              "durationMs": 1392.635,
+              "usage": {
+                "input": 555,
+                "output": 158
+              }
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "telemetry",
+              "id": 2,
+              "startMs": 1393.823,
+              "durationMs": 5532.597,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "slack",
+              "id": 3,
+              "startMs": 1394.381,
+              "durationMs": 3428.807,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "error": "invalid_facts"
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 2,
+              "id": 4,
+              "startMs": 1398.999,
+              "durationMs": 956,
+              "usage": {
+                "input": 874,
+                "output": 57
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "request",
+              "parent": 3,
+              "id": 5,
+              "startMs": 1401.224,
+              "durationMs": 1306.108,
+              "usage": {
+                "input": 741,
+                "output": 136
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_errors",
+              "parent": 2,
+              "id": 6,
+              "startMs": 2355.024,
+              "durationMs": 2.522,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 6
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 2,
+              "id": 7,
+              "startMs": 2358.223,
+              "durationMs": 1062.802,
+              "usage": {
+                "input": 1434,
+                "output": 74
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.list_channels",
+              "parent": 3,
+              "id": 8,
+              "startMs": 2707.353,
+              "durationMs": 4.935,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 3,
+              "id": 9,
+              "startMs": 2707.435,
+              "durationMs": 5.383,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 3,
+              "id": 10,
+              "startMs": 2707.492,
+              "durationMs": 6.581,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.search_messages",
+              "parent": 3,
+              "id": 11,
+              "startMs": 2712.296,
+              "durationMs": 3.138,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 2
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "request",
+              "parent": 3,
+              "id": 12,
+              "startMs": 2715.935,
+              "durationMs": 887.561,
+              "usage": {
+                "input": 1300,
+                "output": 32
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.list_alerts",
+              "parent": 2,
+              "id": 13,
+              "startMs": 3421.101,
+              "durationMs": 8.557,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.get_trace",
+              "parent": 2,
+              "id": 14,
+              "startMs": 3421.477,
+              "durationMs": 8.563,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 2,
+              "id": 15,
+              "startMs": 3431.251,
+              "durationMs": 1087.768,
+              "usage": {
+                "input": 1629,
+                "output": 109
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "slack",
+              "name": "slack.get_thread",
+              "parent": 3,
+              "id": 16,
+              "startMs": 3603.508,
+              "durationMs": 1.225,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 4
+            },
+            {
+              "kind": "model",
+              "actor": "slack",
+              "name": "facts",
+              "parent": 3,
+              "id": 17,
+              "startMs": 3605.136,
+              "durationMs": 1215.249,
+              "usage": {
+                "input": 1597,
+                "output": 110
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.list_services",
+              "parent": 2,
+              "id": 18,
+              "startMs": 4519.432,
+              "durationMs": 23.617,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_errors",
+              "parent": 2,
+              "id": 19,
+              "startMs": 4519.74,
+              "durationMs": 26.036,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 2,
+              "id": 20,
+              "startMs": 4548.659,
+              "durationMs": 1045.601,
+              "usage": {
+                "input": 1883,
+                "output": 75
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_errors",
+              "parent": 2,
+              "id": 21,
+              "startMs": 5594.292,
+              "durationMs": 2.931,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "facts",
+              "parent": 2,
+              "id": 22,
+              "startMs": 5598.403,
+              "durationMs": 1325.87,
+              "usage": {
+                "input": 2065,
+                "output": 139
+              }
+            }
+          ],
+          "coverage": [
+            "slack",
+            "telemetry"
+          ],
+          "missingSystems": [
+            "github"
+          ],
+          "modelCalls": 9,
+          "mcpCalls": 11,
+          "a2aCalls": 2,
+          "billedInputTokens": 12078,
+          "billedOutputTokens": 890,
+          "match": false,
+          "rankOrder": null,
+          "slackEvidence": null
+        }
+      }
+    },
+    {
+      "scenarioId": "enterprise-health-scoring",
+      "capturedAt": "2026-12-27T13:16:03.245Z",
+      "order": "BA",
+      "measurements": {
+        "a2aMcp": {
+          "mode": "live",
+          "latencyMs": 15200,
+          "error": "truncated",
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "coordinator",
+              "name": "request",
+              "id": 1,
+              "startMs": 0.569,
+              "durationMs": 1492.902,
+              "usage": {
+                "input": 687,
+                "output": 166
+              }
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "stripe",
+              "id": 2,
+              "startMs": 1493.527,
+              "durationMs": 13705.335,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "error": "truncated"
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "telemetry",
+              "id": 3,
+              "startMs": 1493.833,
+              "durationMs": 8584.377,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "a2a",
+              "actor": "coordinator",
+              "name": "linear",
+              "id": 4,
+              "startMs": 1493.919,
+              "durationMs": 4912.948,
+              "wire": {
+                "method": "SendMessage",
+                "version": "1.0",
+                "status": 200
+              },
+              "records": 28
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 5,
+              "startMs": 1498.976,
+              "durationMs": 769.049,
+              "usage": {
+                "input": 1073,
+                "output": 21
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 3,
+              "id": 6,
+              "startMs": 1501.235,
+              "durationMs": 799.372,
+              "usage": {
+                "input": 978,
+                "output": 28
+              }
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "request",
+              "parent": 4,
+              "id": 7,
+              "startMs": 1502.76,
+              "durationMs": 993.062,
+              "usage": {
+                "input": 1017,
+                "output": 24
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_customers",
+              "parent": 2,
+              "id": 8,
+              "startMs": 2268.104,
+              "durationMs": 7.416,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "request",
+              "parent": 2,
+              "id": 9,
+              "startMs": 2287.297,
+              "durationMs": 1161.766,
+              "usage": {
+                "input": 4455,
+                "output": 79
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_metrics",
+              "parent": 3,
+              "id": 10,
+              "startMs": 2300.658,
+              "durationMs": 3.671,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "request",
+              "parent": 3,
+              "id": 11,
+              "startMs": 2305.049,
+              "durationMs": 887.444,
+              "usage": {
+                "input": 2221,
+                "output": 28
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "linear",
+              "name": "linear.list_issues",
+              "parent": 4,
+              "id": 12,
+              "startMs": 2495.983,
+              "durationMs": 5.232,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33
+            },
+            {
+              "kind": "model",
+              "actor": "linear",
+              "name": "facts",
+              "parent": 4,
+              "id": 13,
+              "startMs": 2503.226,
+              "durationMs": 3900.762,
+              "usage": {
+                "input": 4897,
+                "output": 975
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "telemetry",
+              "name": "telemetry.query_metrics",
+              "parent": 3,
+              "id": 14,
+              "startMs": 3192.571,
+              "durationMs": 3.264,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "model",
+              "actor": "telemetry",
+              "name": "facts",
+              "parent": 3,
+              "id": 15,
+              "startMs": 3197.188,
+              "durationMs": 6879.101,
+              "usage": {
+                "input": 3464,
+                "output": 1966
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_invoices",
+              "parent": 2,
+              "id": 16,
+              "startMs": 3449.123,
+              "durationMs": 6.957,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_subscriptions",
+              "parent": 2,
+              "id": 17,
+              "startMs": 3449.266,
+              "durationMs": 11.71,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 3
+            },
+            {
+              "kind": "mcp",
+              "actor": "stripe",
+              "name": "stripe.list_charges",
+              "parent": 2,
+              "id": 18,
+              "startMs": 3456.095,
+              "durationMs": 8.9,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 100
+            },
+            {
+              "kind": "model",
+              "actor": "stripe",
+              "name": "continue",
+              "parent": 2,
+              "id": 19,
+              "startMs": 3468.456,
+              "durationMs": 11728.353,
+              "usage": {
+                "input": 11098,
+                "output": 3500
+              },
+              "error": "truncated"
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 9,
+          "mcpCalls": 7,
+          "a2aCalls": 3,
+          "billedInputTokens": 29890,
+          "billedOutputTokens": 6787,
+          "match": false,
+          "rankOrder": null,
+          "slackEvidence": null
+        },
+        "directMcp": {
+          "mode": "live",
+          "latencyMs": 8594,
+          "error": null,
+          "trace": [
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 1,
+              "startMs": 16.378,
+              "durationMs": 1147.985,
+              "usage": {
+                "input": 2565,
+                "output": 108
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_customers",
+              "id": 2,
+              "startMs": 1164.438,
+              "durationMs": 12.308,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "linear.list_issues",
+              "id": 3,
+              "startMs": 1164.675,
+              "durationMs": 13.491,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 33
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "telemetry.query_metrics",
+              "id": 4,
+              "startMs": 1164.734,
+              "durationMs": 13.873,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "telemetry.query_metrics",
+              "id": 5,
+              "startMs": 1164.756,
+              "durationMs": 14.238,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 48
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "request",
+              "id": 6,
+              "startMs": 1185.354,
+              "durationMs": 5717.314,
+              "usage": {
+                "input": 14699,
+                "output": 1459
+              }
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 7,
+              "startMs": 6902.701,
+              "durationMs": 5.016,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 8,
+              "startMs": 6902.823,
+              "durationMs": 6.184,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 9,
+              "startMs": 6902.838,
+              "durationMs": 8.574,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 10,
+              "startMs": 6902.856,
+              "durationMs": 10.205,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 11,
+              "startMs": 6907.725,
+              "durationMs": 6.908,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 12,
+              "startMs": 6909.012,
+              "durationMs": 3.274,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 13,
+              "startMs": 6911.417,
+              "durationMs": 2.856,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 14,
+              "startMs": 6912.291,
+              "durationMs": 2.71,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 15,
+              "startMs": 6913.066,
+              "durationMs": 5.837,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 16,
+              "startMs": 6914.277,
+              "durationMs": 4.082,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 17,
+              "startMs": 6914.636,
+              "durationMs": 4.024,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 18,
+              "startMs": 6915.005,
+              "durationMs": 4.181,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 19,
+              "startMs": 6918.363,
+              "durationMs": 2.371,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 20,
+              "startMs": 6918.663,
+              "durationMs": 2.675,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 21,
+              "startMs": 6918.906,
+              "durationMs": 5.107,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 22,
+              "startMs": 6919.191,
+              "durationMs": 2.501,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 23,
+              "startMs": 6920.737,
+              "durationMs": 2.789,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 24,
+              "startMs": 6921.343,
+              "durationMs": 2.444,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 25,
+              "startMs": 6921.695,
+              "durationMs": 2.58,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 26,
+              "startMs": 6923.529,
+              "durationMs": 2.778,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 27,
+              "startMs": 6923.79,
+              "durationMs": 2.781,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 28,
+              "startMs": 6924.015,
+              "durationMs": 2.785,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 1
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 29,
+              "startMs": 6924.278,
+              "durationMs": 2.747,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 30,
+              "startMs": 6926.31,
+              "durationMs": 2.34,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 31,
+              "startMs": 6926.573,
+              "durationMs": 2.322,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 32,
+              "startMs": 6926.802,
+              "durationMs": 2.619,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 33,
+              "startMs": 6927.027,
+              "durationMs": 2.624,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 34,
+              "startMs": 6928.654,
+              "durationMs": 2.529,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 35,
+              "startMs": 6928.898,
+              "durationMs": 2.497,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 36,
+              "startMs": 6929.424,
+              "durationMs": 2.166,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 37,
+              "startMs": 6929.653,
+              "durationMs": 2.131,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 38,
+              "startMs": 6931.186,
+              "durationMs": 2.083,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 39,
+              "startMs": 6931.398,
+              "durationMs": 2.119,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 40,
+              "startMs": 6931.592,
+              "durationMs": 2.136,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 41,
+              "startMs": 6931.786,
+              "durationMs": 2.17,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 42,
+              "startMs": 6933.271,
+              "durationMs": 2.234,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 43,
+              "startMs": 6933.519,
+              "durationMs": 2.21,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 44,
+              "startMs": 6933.73,
+              "durationMs": 3.316,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 45,
+              "startMs": 6933.958,
+              "durationMs": 3.366,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 46,
+              "startMs": 6935.508,
+              "durationMs": 3.667,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 47,
+              "startMs": 6935.731,
+              "durationMs": 3.681,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 48,
+              "startMs": 6937.05,
+              "durationMs": 2.59,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 49,
+              "startMs": 6937.327,
+              "durationMs": 2.509,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 50,
+              "startMs": 6939.178,
+              "durationMs": 2.503,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 51,
+              "startMs": 6939.415,
+              "durationMs": 2.525,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 52,
+              "startMs": 6939.643,
+              "durationMs": 2.434,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 53,
+              "startMs": 6939.838,
+              "durationMs": 2.334,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "mcp",
+              "actor": "direct",
+              "name": "stripe.list_invoices",
+              "id": 54,
+              "startMs": 6941.685,
+              "durationMs": 2.308,
+              "wire": {
+                "method": "tools/call",
+                "version": "2025-11-25",
+                "status": 200
+              },
+              "records": 0
+            },
+            {
+              "kind": "model",
+              "actor": "direct",
+              "name": "answer",
+              "id": 55,
+              "startMs": 6948.988,
+              "durationMs": 1643.714,
+              "usage": {
+                "input": 16413,
+                "output": 156
+              }
+            }
+          ],
+          "coverage": [
+            "linear",
+            "stripe",
+            "telemetry"
+          ],
+          "missingSystems": [],
+          "modelCalls": 3,
+          "mcpCalls": 52,
+          "a2aCalls": 0,
+          "billedInputTokens": 33677,
+          "billedOutputTokens": 1723,
+          "match": false,
+          "rankOrder": false,
+          "slackEvidence": null
+        }
+      }
+    }
+  ]
+}

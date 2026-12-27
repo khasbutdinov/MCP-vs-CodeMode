@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fa">
+<title>Direct MCP vs A2A + MCP · EXP-002</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d2026'/%3E%3Cpath d='M7 12l9-5 9 5-9 5zM7 16l9 5 9-5M7 20l9 5 9-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>/* CSS */</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><span class="brand-mark" data-icon="brand"></span>Agent Experiments <i>/</i> <code>EXP-002</code></div>
+  <nav aria-label="Resources">
+    <button type="button" id="download" title="Download the trace as JSON"><span data-icon="download"></span><span>Download JSON</span></button>
+    <button type="button" id="method" title="Methodology"><span data-icon="book"></span><span>Methodology</span></button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div><h1>Direct MCP <em>vs</em> A2A + MCP</h1>
+    <p>One agent or a team of specialists? Compare how each uses the same 32 tools.</p></div>
+    <div class="status"><span class="led"></span>Local demo · No model</div>
+  </section>
+  <section aria-label="Choose a task">
+    <div class="tools">
+      <fieldset id="scenarios" class="scenarios" aria-label="Scenarios"></fieldset>
+      <div class="playback">
+        <button type="button" id="rerun" title="Run a new pair over local HTTP" hidden><span data-icon="refresh"></span>Run again</button>
+        <button type="button" id="play" class="primary"></button>
+      </div>
+    </div>
+    <div class="question"><span data-icon="chat"></span><p id="question"></p></div>
+  </section>
+  <div class="pair" id="pair"></div>
+  <section class="steps" aria-label="Playback">
+    <div class="step-nav">
+      <button type="button" id="prev" title="Previous step" aria-label="Previous step"><span data-icon="prev"></span></button>
+      <span id="step-counter"></span>
+      <button type="button" id="next" title="Next step" aria-label="Next step"><span data-icon="next"></span></button>
+    </div>
+    <fieldset id="track" aria-label="Trace steps"></fieldset>
+    <select id="speed" aria-label="Playback speed">
+      <option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+    </select>
+  </section>
+  <section aria-label="Details">
+    <fieldset class="tabs" aria-label="Sections">
+      <button type="button" data-tab="calls"><span data-icon="activity"></span>Calls</button>
+      <button type="button" data-tab="answers"><span data-icon="braces"></span>Answers</button>
+      <button type="button" data-tab="metrics"><span data-icon="bars"></span>All scenarios</button>
+      <span id="context"></span>
+    </fieldset>
+    <div id="details"></div>
+  </section>
+  <footer>A script selects the calls. Timings cover local HTTP requests and processing. No model ran. <span>Seed 20261225</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="modal-head"><h2 id="dialog-title">EXP-002</h2><button type="button" id="close" aria-label="Close"><span data-icon="close"></span></button></div>
+    <div id="body"></div>
+</dialog>
+<script type="application/json" id="snapshot">"DATA_JSON"</script>
+<script>/* APP */</script>
+<!--
+/* FONTS */
+-->
+</body>
+</html>
