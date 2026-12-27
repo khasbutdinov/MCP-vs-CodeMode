@@ -56,7 +56,7 @@ export function validateSandboxScript(script: string): string | null {
 export function resolveSandboxWorkerPath(): string {
   const candidates = [
     path.join(process.cwd(), SANDBOX_WORKER_RELATIVE_PATH),
-    path.join(process.cwd(), "MCP-vs-CodeMode", SANDBOX_WORKER_RELATIVE_PATH),
+    path.join(process.cwd(), "experiments", "exp-001", SANDBOX_WORKER_RELATIVE_PATH),
   ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;

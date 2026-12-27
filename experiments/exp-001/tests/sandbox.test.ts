@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   resolveSandboxWorkerPath,
   runInSandbox,
@@ -9,6 +9,17 @@ import {
 } from "../src/lib/sandbox/run";
 
 describe("sandbox isolation and timeout guards", () => {
+  it("finds the same worker from the repository root", () => {
+    const worker = resolveSandboxWorkerPath();
+    const repo = path.resolve(process.cwd(), "..", "..");
+    const cwd = vi.spyOn(process, "cwd").mockReturnValue(repo);
+    try {
+      expect(resolveSandboxWorkerPath()).toBe(worker);
+    } finally {
+      cwd.mockRestore();
+    }
+  });
+
   it("loads a single sandbox worker source of truth", () => {
     const workerPath = resolveSandboxWorkerPath();
     expect(workerPath.endsWith(SANDBOX_WORKER_RELATIVE_PATH)).toBe(true);

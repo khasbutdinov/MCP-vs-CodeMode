@@ -1,86 +1,36 @@
-# Code Mode vs Classic MCP — Interactive Architecture Demo
+# Agent Experiments
 
-Interactive architecture demo comparing Classic MCP-style tool calling with Code Mode and dynamic tool discovery.
+How do AI agents use tools, delegate work and check their answers? Each experiment includes its own setup, test cases and measurements when available.
 
-Built by Nayil Khasbutdinov. AI agents and MCP architecture demo.
+| Experiment | Question | Status |
+| --- | --- | --- |
+| [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
+| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | Design |
+| [EXP-003](experiments/exp-003/) | To be defined | Reserved |
+| [EXP-004](experiments/exp-004/) | To be defined | Reserved |
+| [EXP-005](experiments/exp-005/) | To be defined | Reserved |
 
-## What this is
+## Run EXP-001 locally
 
-A side-by-side runtime demo for SaaS and DevOps agent workloads. Both engines call the same 32 tool handlers and the same deterministic in-memory dataset covering GitHub, Linear, Stripe, Slack, and telemetry.
+Use Node.js 22 and npm. The built-in simulation uses the bundled data and requires no provider key.
 
-- **Classic MCP** loads all 32 JSON schemas into context and runs a tool-calling loop that can batch independent calls in one round. Intermediate payloads stay in the model context.
-- **Code Mode** calls `discover_tools`, receives up to 12 namespace-diversified typed stubs with exact TypeScript return interfaces, then executes a JavaScript orchestration script in a Node worker. Only the distilled result comes back.
-
-The sample data is local. The tool handlers and sandbox execution are real.
-
-## Modes
-
-- **Built-in Simulation Mode** needs no API key. Handlers and the sandbox run for real. LLM turns, token bills, and round-trip latency are modeled so the architecture is visible without calling a provider.
-- **Live LLM Mode (BYOK)** uses a visitor OpenAI or Anthropic key. The key stays in browser memory and is sent only with the current request. In this mode the model discovers tools and writes the Code Mode script itself. If that script fails, the demo feeds the sanitized sandbox error back for one repair round and counts those tokens.
-
-Live OpenAI calls use `gpt-5.4-mini`. Live Anthropic calls use `claude-haiku-4-5`. Built-in cost estimates use the same `gpt-5.4-mini` list prices. The UI shows estimated cost **without prompt caching** and **with prompt caching**.
-
-## Features
-
-- 32 tools with JSON Schema definitions and working handlers
-- Four multi-step scenarios:
-  - Q4 churn and refund audit
-  - PR velocity and stale issue triage
-  - Incident root-cause correlation
-  - Enterprise account health scoring
-- Side-by-side execution, token accounting, cached vs uncached cost, and round-trip comparison
-- Independent ground-truth checks: Classic vs dataset, Code Mode vs dataset, and Classic vs Code Mode agreement
-- Sandbox editor: inspect, edit, and re-run a Code Mode script with **Re-run edited script**
-- Schema inspector for all 32 tools and the discovered stubs
-
-## Local setup
-
-```bash
-npm install
+```sh
+git clone https://github.com/khasbutdinov/agent-experiments.git
+cd agent-experiments/experiments/exp-001
+npm ci
 npm run dev
-npm test
 ```
 
-The dev server listens on [http://localhost:3000](http://localhost:3000).
+Open [localhost:3000](http://localhost:3000). See the [experiment guide](experiments/exp-001/README.md) for testing, live model calls and their costs.
 
-Other useful scripts:
+## Add an experiment
 
-```bash
-npm run typecheck
-npm run lint
-npm run build
-npm start
-npm run capture-results
-```
+Use the next available folder in `experiments/`. Keep the ID stable. Each study owns its code, dependency files, tests, README and measured `results.json`. Run commands from that folder. For a Node.js experiment that supports the same checks, add its ID to the [CI matrix](.github/workflows/ci.yml).
 
-## Capture real live runs
+Describe the research question, what changes between methods, what stays constant, the reference answer, the run procedure and the limits of the evidence. Keep credentials and private traces out of the repository. Only add results after a measured run.
 
-CI has no provider key, so this repository does not ship fabricated LLM measurements. To record 5–10 real BYOK runs:
-
-```bash
-npm run build
-npm start
-OPENAI_API_KEY=... npm run capture-results
-```
-
-Or with Anthropic:
-
-```bash
-ANTHROPIC_API_KEY=... LLM_PROVIDER=anthropic npm run capture-results
-```
-
-The helper writes `results.json` from actual `/api/benchmark` streams after each completed run, so earlier captures survive a later failure. Each run records `answersMatch` plus `classicMatchesGroundTruth` and `codeModeMatchesGroundTruth`. The file summary includes those accuracy counts when the fields are present, and older captures without them still load. If a run fails, the error names the engine and its message. Do not hand-edit that file with invented numbers.
-
-## What is real vs modeled, and limitations
-
-- Built-in Simulation Mode does **not** call a live LLM. Classic and Code Mode answers come from real handlers and a real sandbox. Token counts for modeled turns are computed with `gpt-tokenizer`.
-- Live LLM Mode calls the provider named above. Classic MCP can issue parallel tool calls in one round, matching current tool-calling APIs.
-- This project does **not** embed the MCP SDK or speak MCP JSON-RPC. Both engines use an in-process tool-dispatch loop over the same handlers.
-- Prompt-cache costs are estimates. Built-in mode models a repeated schema/system prefix. Live mode uses provider usage fields when they are present.
-- Code Mode in Built-in Simulation Mode executes the checked-in scenario script. That script is an architecture illustration, not a measured model completion. Live Mode is the path where a model writes the script.
-- The sandbox runs in a worker with `node:vm`, a timeout, memory limits, a 256 tool-call safety cap, and a blocked-API list. **`node:vm` is not a hardened multi-tenant security boundary.** Node documents that `vm` is not a security mechanism. A public deployment should isolate `/api/sandbox` in a container or microVM such as gVisor or Firecracker, or set `ALLOW_CUSTOM_SANDBOX=false` to disable visitor-supplied scripts.
-- No hosted demo URL is published with this repository.
+For a study intended for the [Experiments section](https://khasbutdinov.github.io/ai-in-og/experiments.html), follow the [paired measurement format](https://github.com/khasbutdinov/ai-in-og/blob/main/EXPERIMENTS.md) and record the exact commit and experiment directory.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)
