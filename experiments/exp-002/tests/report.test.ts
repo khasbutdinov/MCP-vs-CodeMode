@@ -6,14 +6,19 @@ import { model, SCENARIOS } from "../src/contract";
 import { checkSchedule, paired, report, schedule, uniqueTime } from "../src/report";
 import type { Measurement, Pair } from "../src/run";
 
-test("the two hard pilots preserve the same schedule and limits with separate accounting", () => {
+test("hard pilots keep the same tasks and isolate the 40-call budget", () => {
   const read = (dir: string, file: string) => JSON.parse(readFileSync(`hard/${dir}/${file}.json`, "utf8"));
   const initial = read("pilot", "pairs");
   const rerun = read("rerun", "pairs");
+  const extended = read("turns-40", "pairs");
   assert.deepEqual(initial.slots, rerun.slots);
   assert.deepEqual(initial.limits, rerun.limits);
+  assert.deepEqual(extended.slots, rerun.slots);
+  assert.deepEqual(extended.limits, { ...rerun.limits, turns: 40 });
+  assert.equal(extended.cap, 2);
+  const stamps = new Set<string>();
   let cost = 0;
-  for (const dir of ["pilot", "rerun"]) {
+  for (const dir of ["pilot", "rerun", "turns-40"]) {
     const log = read(dir, "pairs");
     assert.equal(log.model, model);
     assert.equal(log.provider, "openai");
@@ -22,12 +27,16 @@ test("the two hard pilots preserve the same schedule and limits with separate ac
     checkSchedule(pairs, "hard");
     const summary = report(pairs);
     assert.deepEqual(summary, read(dir, "report"));
-    cost += (summary.directMcp.listUsd ?? Infinity) + (summary.a2aMcp.listUsd ?? Infinity);
+    const batchCost = (summary.directMcp.listUsd ?? Infinity) + (summary.a2aMcp.listUsd ?? Infinity);
+    if (dir === "turns-40") assert.ok(batchCost <= extended.cap);
+    else cost += batchCost;
     assert.doesNotMatch(
       JSON.stringify(pairs),
       /demoFacts|demoAnswer|recordId|OPENAI_API_KEY|"messages"|"arguments"|"task"/,
     );
-    for (const pair of pairs)
+    for (const pair of pairs) {
+      assert.ok(!stamps.has(pair.capturedAt));
+      stamps.add(pair.capturedAt);
       for (const m of Object.values(pair.measurements)) {
         assert.equal(m.mcpCalls, m.trace.filter((s) => s.wire?.method === "tools/call").length);
         assert.equal(m.a2aCalls, m.trace.filter((s) => s.wire?.method === "SendMessage").length);
@@ -44,6 +53,7 @@ test("the two hard pilots preserve the same schedule and limits with separate ac
           );
         }
       }
+    }
   }
   assert.ok(cost < 2);
 });

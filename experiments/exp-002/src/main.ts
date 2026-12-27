@@ -50,8 +50,9 @@ async function main() {
       writeFileSync("build/hard.html", await page(JSON.parse(readFileSync("hard/demo.json", "utf8"))));
       writeFileSync("build/hard-pilot.html", await pilotPage("hard/pilot/pairs.json", "hard"));
       writeFileSync("build/hard-rerun.html", await pilotPage("hard/rerun/pairs.json", "hard"));
+      writeFileSync("build/hard-40.html", await pilotPage("hard/turns-40/pairs.json", "hard"));
       console.log(
-        "Recorded pilots in build/pilot.html, build/hard-pilot.html and build/hard-rerun.html. Scripted replays in build/index.html and build/hard.html.",
+        "Recorded pilots in build/pilot.html, build/hard-pilot.html, build/hard-rerun.html and build/hard-40.html. Scripted replays in build/index.html and build/hard.html.",
       );
       break;
     case "capture":

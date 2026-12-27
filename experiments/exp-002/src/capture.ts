@@ -40,7 +40,7 @@ export function summarize(phase: Phase, args: string[] = []) {
     .map((line) => JSON.parse(line));
   const pairs = existsSync(`${dir}pairs.json`) ? read(phase, settings) : [];
   const pending = attempts.slice(pairs.length * 2);
-  writeFileSync(`${dir}report.html`, liveReport(phase, pairs));
+  writeFileSync(`${dir}report.html`, liveReport(phase, pairs, settings.budget.turns));
   return {
     phase,
     ...report(pairs, phase === "hard"),

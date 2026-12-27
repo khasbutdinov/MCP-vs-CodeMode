@@ -5,10 +5,11 @@ import { chromium } from "playwright-core";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const rerun = process.argv[2] === "hard-rerun";
-  const hardPilot = rerun || process.argv[2] === "hard-pilot";
+  const forty = process.argv[2] === "hard-40";
+  const hardPilot = rerun || forty || process.argv[2] === "hard-pilot";
   const pilot = hardPilot || process.argv[2] === "pilot";
   const hard = hardPilot || process.argv[2] === "hard";
-  const mode = rerun ? "hard-rerun" : hardPilot ? "hard-pilot" : pilot ? "pilot" : hard ? "hard" : "demo";
+  const mode = hardPilot ? process.argv[2] : pilot ? "pilot" : hard ? "hard" : "demo";
   const target =
     pilot || hard
       ? process.argv[3] || new URL(`../build/${mode}.html`, import.meta.url).href
@@ -51,12 +52,15 @@ try {
     if (pilot) {
       assert.equal(await page.locator("#rerun").isVisible(), false);
       await click(".b .state");
-      assert.match(await page.innerText("#details"), hardPilot ? /turn_limit/ : /tool_limit/);
+      if (forty) {
+        assert.match(await page.locator(".status").textContent(), /40-call limit/);
+        assert.match(await page.innerText("#details"), /32 \/ 40/);
+      } else assert.match(await page.innerText("#details"), hardPilot ? /turn_limit/ : /tool_limit/);
       if (rerun) {
         assert.match(await page.innerText("#details"), /customerId/);
         assert.match(await page.innerText("#details"), /Final answer with tools disabled/);
         assert.doesNotMatch(await page.innerText("#question"), /without a successful call to Slack/);
-      } else if (hardPilot)
+      } else if (hardPilot && !forty)
         assert.match(await page.innerText("#question"), /without a successful call to Slack/);
       await click("[data-tab='calls']");
     }
@@ -117,12 +121,14 @@ try {
       await click("#close");
     }
     await click("[data-tab='metrics']");
-    assert.equal(await page.locator("tbody tr").count(), pilot ? 6 : 4);
+    assert.equal(await page.locator("tbody tr").count(), forty ? 8 : pilot ? 6 : 4);
+    if (forty) assert.match(await page.innerText("#details"), /20 → 40/);
     await check();
     await click("[data-select='0']");
     const [download] = await Promise.all([page.waitForEvent("download"), click("#download")]);
     const log = JSON.parse(readFileSync(await download.path(), "utf8"));
     assert.equal(log.mode, pilot ? "live" : "demo");
+    if (forty) assert.equal(log.limits.turns, 40);
     if (pilot) {
       assert.ok(log.pairs.every((pair) => Object.values(pair.measurements).every((m) => m.modelCalls > 0)));
       assert.doesNotMatch(JSON.stringify(log), /demoAnswer|demoFacts|recordId|OPENAI_API_KEY/);

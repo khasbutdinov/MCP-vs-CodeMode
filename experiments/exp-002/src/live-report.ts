@@ -36,7 +36,7 @@ function trace(row: Measurement, scale: number) {
 }
 
 // A local review artifact. The public paired-v1 file never includes these traces.
-export function liveReport(phase: Phase, pairs: Pair[]) {
+export function liveReport(phase: Phase, pairs: Pair[], turns?: number) {
   if (pairs.some((p) => methods.some((m) => p.measurements[m].mode !== "live")))
     throw Error("Expected live rows");
   const tasks = phase === "hard" ? HARD : SCENARIOS;
@@ -65,6 +65,7 @@ export function liveReport(phase: Phase, pairs: Pair[]) {
     .event{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 72px;gap:6px;align-items:center;font-size:12px;padding:6px 0}
     code{overflow-wrap:anywhere}small{display:block;color:#667}span{text-align:right}aside,i{height:8px;border-radius:5px}aside{background:#eff1f6;position:relative}i{position:absolute;background:#6750dd;min-width:2px}article+article i{background:#008c82}
     </style><h1>EXP-002 · ${phase} · ${model}</h1>
+    ${turns ? `<p>Each method can make up to ${turns} model calls per question. The coordinator and all specialists share this limit.</p>` : ""}
     <p>${stats.attempts} attempts in ${pairs.length} complete pairs · 0 excluded from these pairs. See attempts.jsonl for interrupted pairs.</p>
     <section><h2>All questions</h2>${summary(stats)}</section>
     <p>Expand a pair to inspect both timelines. Times are relative to the start of each method. Tokens per match include failed runs. A dash means undefined.</p>

@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 import express from "express";
 import { isScenarioId } from "../../exp-001/src/lib/scenarios/catalog";
-import { methods, model, SCENARIOS } from "./contract";
+import { type limits, methods, model, SCENARIOS } from "./contract";
 import { HARD, isHard } from "./hard";
 import { demo } from "./demo";
 import type { Network } from "./network";
@@ -43,7 +43,11 @@ export async function sample(net: Network, hard = false) {
     report: report(pairs),
   };
 }
-export type Snapshot = Awaited<ReturnType<typeof sample>> & { model?: string };
+export type Snapshot = Awaited<ReturnType<typeof sample>> & {
+  model?: string;
+  limits?: typeof limits;
+  baseline20?: ReturnType<typeof report>;
+};
 
 export async function pilotPage(path: string, phase: "pilot" | "hard" = "pilot") {
   const capture = JSON.parse(readFileSync(path, "utf8"));
@@ -55,6 +59,11 @@ export async function pilotPage(path: string, phase: "pilot" | "hard" = "pilot")
   return page({
     mode: "live",
     model,
+    limits: capture.limits,
+    baseline20:
+      phase === "hard" && capture.limits.turns === 40
+        ? JSON.parse(readFileSync("hard/rerun/report.json", "utf8"))
+        : undefined,
     seed: 20261225,
     discovery: capture.discovery,
     scenarios,
@@ -95,9 +104,8 @@ export async function serve(net: Network) {
   const html = await page(await sample(net));
   const hardDemo = await page(await sample(net, true));
   const firstHard = await pilotPage("hard/pilot/pairs.json", "hard");
-  const hard = existsSync("hard/rerun/pairs.json")
-    ? await pilotPage("hard/rerun/pairs.json", "hard")
-    : firstHard;
+  const hard20 = await pilotPage("hard/rerun/pairs.json", "hard");
+  const hard40 = await pilotPage("hard/turns-40/pairs.json", "hard");
   const port = Number(process.env.PORT || 3202);
   app.use((req, res, next) => {
     if (
@@ -114,8 +122,11 @@ export async function serve(net: Network) {
   app.get("/demo", (_req, res) => {
     res.type("html").send(html);
   });
-  app.get("/hard", (_req, res) => {
-    res.type("html").send(hard);
+  app.get(["/hard", "/hard/40"], (_req, res) => {
+    res.type("html").send(hard40);
+  });
+  app.get("/hard/20", (_req, res) => {
+    res.type("html").send(hard20);
   });
   app.get("/hard/first", (_req, res) => {
     res.type("html").send(firstHard);

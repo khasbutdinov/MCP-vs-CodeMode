@@ -2,7 +2,7 @@
 
 [Original pilot](../pilot/README.md) · [Task definitions](../src/hard.ts) · [Reference data](references.json) · [Scripted traces](demo.json)
 
-Read the [first hard pilot](pilot/README.md) and the [rerun after recovery fixes](rerun/README.md) separately. The direct agent and team produced three and zero final answers in the first run, then four each in the rerun. The live replay at [Hard tasks](http://127.0.0.1:3202/hard) shows the rerun. The [first recording](http://127.0.0.1:3202/hard/first) stays available.
+The [latest pilot](turns-40/README.md) doubled the model call limit for both methods. Open [Hard tasks](http://127.0.0.1:3202/hard) and select **Metrics** to compare it with the [20-call baseline](http://127.0.0.1:3202/hard/20). Both use the [repaired runner](rerun/README.md). The [first hard pilot](pilot/README.md) predates those fixes and has a [separate recording](http://127.0.0.1:3202/hard/first).
 
 ## Research question
 
@@ -19,7 +19,7 @@ The [original pilot](../pilot/pairs.json) is pinned in Git at `2aa8542df50d35ad3
 
 ## Controls
 
-Both methods use the 32 original tools and the frozen synthetic data with seed `20261225`. The direct agent, coordinator and all five specialists use `gpt-5.4-mini-2026-03-17` in paid runs. Each method has the same shared limits as the first pilot. The four orders are AB, BA, AB and BA. Work from one method never enters the next context.
+Both methods use the 32 original tools and the frozen synthetic data with seed `20261225`. The direct agent, coordinator and all five specialists use `gpt-5.4-mini-2026-03-17` in paid runs. Within each pilot the two methods have identical limits. The team shares one allowance across the coordinator and specialists. The four orders are AB, BA, AB and BA. Work from one method never enters the next context.
 
 The question and decision rules are shared. Specialists receive the evidence format while the direct agent and coordinator receive the same final output specification. The live model chooses its own route. Reference data, scenario IDs and the expected list of systems stay out of the model input.
 
@@ -40,7 +40,16 @@ Open [Hard tasks](http://127.0.0.1:3202/hard) or the [scripted control](http://1
 
 The scripted control passed eight runs across the two architectures with no model requests. It validates the transport, joins, scorer and reference data. It provides no evidence about model accuracy or latency.
 
-A paid pilot uses the same ignored `.env.local` setting as the original pilot. The commands below require a separately approved budget. Each batch writes to `captures/hard/`. The runner refuses to overwrite a previous capture. The report step only reads local measurements.
+A paid pilot uses the same ignored `.env.local` setting as the original pilot. The capture commands spend money. Choose one configuration in a fresh working directory. The runner refuses to overwrite a previous capture. The report step only reads local measurements.
+
+The 40-call pilot writes to `captures/hard-40/`. Its recorded replay also builds offline as `build/hard-40.html`.
+
+```sh
+npm run capture -- hard --turns=40 --confirm-paid --budget-usd=2.00
+npm run report -- hard --turns=40
+```
+
+The default 20-call pilot writes to `captures/hard/`.
 
 ```sh
 npm run capture -- hard --confirm-paid --budget-usd="$APPROVED_HARD_USD"

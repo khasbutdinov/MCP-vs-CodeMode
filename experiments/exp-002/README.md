@@ -1,6 +1,6 @@
 # EXP-002 · Direct MCP vs. A2A delegation
 
-[Hard pilot results and comparison with EXP-001](hard/rerun/README.md) · [Replay the hard rerun](hard/rerun/replay.html) · [First hard run](hard/pilot/README.md)
+[20 vs 40 model calls on the same hard tasks](hard/turns-40/README.md) · [Replay the 40-call pilot](hard/turns-40/replay.html) · [20-call baseline and comparison with EXP-001](hard/rerun/README.md) · [First hard run](hard/pilot/README.md)
 
 [All experiments](../../README.md) · [EXP-001](../exp-001/README.md) · [Original plan](plan.json) · [OpenAI pilot](pilot/README.md) · [Interactive replay](pilot/replay.html) · [Measured calls](pilot/pairs.json)
 
@@ -70,7 +70,7 @@ A fresh context starts for each method. Both use the same pinned OpenAI model, i
 | --- | ---: |
 | Input / output tokens | 100,000 / 16,000 |
 | Output tokens per model request | 4,800 |
-| Model turns / total tool and delegation calls | 20 / 64 |
+| Model turns / total tool and delegation calls | 20 / 64 by default, 40 / 64 in the separate hard pilot with `--turns=40` |
 | Concurrent model or MCP operations | 4 across the team |
 | Concurrent outstanding delegation messages | 4 across the team |
 | Wall time / attempts | 180 seconds / 1 |

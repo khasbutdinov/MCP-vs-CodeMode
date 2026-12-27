@@ -275,7 +275,8 @@ function answer(method: Method) {
           ]),
       ["Input tokens", fmt(row.billedInputTokens ?? 0)],
       ["Output tokens", fmt(row.billedOutputTokens ?? 0)],
-      ["Model requests", row.modelCalls],
+      ["Model requests", `${row.modelCalls} / ${data.limits?.turns}`],
+      ["MCP calls and delegations", `${row.mcpCalls + row.a2aCalls} / ${data.limits?.toolCalls}`],
       ["Systems with successful calls", row.coverage.map((ns) => names[ns]).join(", ") || "None"],
     ];
     return `<div class="block answer">${heading(method, selected().order)}<table><tbody>${fields.map(([k, v]) => `<tr><th>${k}</th><td>${html(v)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -351,6 +352,23 @@ function answer(method: Method) {
   return `<div class="block answer">${heading(method, check)}<h4>${html(summary)}</h4>${fields}
       <details><summary>Final JSON</summary><pre>${html(JSON.stringify(a, null, 2))}</pre></details></div>`;
 }
+function compareLimits() {
+  const previous = data.baseline20;
+  if (!previous) return "";
+  const rows = methods.map((method) => {
+    const a = previous[method],
+      b = data.report[method];
+    const total = (r: typeof a) => fmt((r.billedInputTokens ?? 0) + (r.billedOutputTokens ?? 0));
+    return `<tr><td>${label[method]}</td><td>${a.matches}/4 → ${b.matches}/4</td>
+      <td>${a.modelCalls} → ${b.modelCalls}</td><td>${fmt(a.medianMs ?? 0)} → ${fmt(b.medianMs ?? 0)}</td>
+      <td>${total(a)} → ${total(b)}</td></tr>`;
+  });
+  return `<div class="block results"><div class="scroll"><table>
+    <thead><tr><th colspan="5">Model call limit per run · 20 → 40</th></tr>
+    <tr><th>Method</th><th>Matches</th><th>Model calls</th><th>Median ms</th><th>Tokens</th></tr></thead>
+    <tbody>${rows.join("")}</tbody></table></div>
+    <p>Each pilot ran the same four tasks once per method. Calls and tokens are totals across all four tasks. The coordinator and specialists share one limit. The tables below show the 40-call pilot.</p></div>`;
+}
 function metrics() {
   const rows = data.pairs.map(
     (p, i) =>
@@ -379,7 +397,7 @@ function metrics() {
       .join("")}</tbody>
     </table></div><p>Costs use uncached list prices. Tokens per match include the cost of missed and failed attempts.</p></div>`
     : "";
-  return `<div class="block results"><div class="scroll"><table>
+  return `${compareLimits()}<div class="block results"><div class="scroll"><table>
     <thead><tr><th></th><th colspan="${live ? 6 : 4}" class="a">A · Direct MCP</th><th colspan="${live ? 6 : 4}" class="b">B · A2A + MCP</th></tr>
     <tr><th>Scenario</th>${heads.repeat(2)}</tr></thead><tbody>${rows.join("")}</tbody>
     <tfoot><tr><th>Total / median</th>${methods.map((m, i) => `<td>${data.pairs.filter((p) => p.measurements[m].match).length}/4</td><td>${fmt(medians[i])}</td><td>${count(m, "mcpCalls")}</td><td>${count(m, "a2aCalls")}</td>${live ? `<td>${count(m, "modelCalls")}</td><td>${fmt(data.pairs.reduce((sum, p) => sum + tokens(p.measurements[m]), 0))}</td>` : ""}`).join("")}</tr></tfoot>
@@ -488,6 +506,7 @@ function methodInfo() {
     `<p>${live ? "This replay uses four recorded pairs of actual OpenAI requests. The diagram groups calls by stage. The timeline shows measured durations relative to the start of each run. Tokens include input and output from all participants." : "This demo replays scripted actions over real HTTP connections to a local server. The animation slows down the steps. Open Calls for measured intervals."}</p>
     <h3>Shared conditions</h3><p>Both methods use the four ${hard ? "hard" : "original"} questions, the same answer rules and the synthetic data frozen on December 25, 2026. Each method runs in its own context, one after the other.</p>
     <p>A can use all 32 tools. In B, the coordinator delegates to five specialists. GitHub, Linear and Stripe have seven tools each, Slack has five and Telemetry has six. The diagram shows the systems used in the selected run.</p>
+    ${data.limits ? `<p>Each method gets up to ${data.limits.turns} model requests and ${data.limits.toolCalls} actions per question. Actions include both MCP calls and A2A delegations. The coordinator and all specialists share these limits.</p>` : ""}
     <h3>Scoring</h3><p>${hard ? "The EXP-001 comparison checks every structured field against a separate reference for each new task. Array order and a top-level prose summary do not affect the score. Open Task rules for the question’s exact requirements." : "The original matchesGroundTruth function compares structured fields and ignores array order and the prose summary. Separate checks cover the top ten ranking order and Slack thread references."}</p>
     <h3>Service discovery</h3><p>Response time excludes these initial discovery requests.</p>
     <dl><dt>MCP ${d.protocol.mcp} · tools/list</dt><dd>${fmt(d.mcpMs)} ms</dd>
@@ -570,7 +589,7 @@ function download() {
       },
     ),
   );
-  link.download = `EXP-002-${hard ? "hard-" : ""}${rerunRecorded ? "rerun" : live ? "pilot" : "local"}-traces.json`;
+  link.download = `EXP-002-${hard ? "hard-" : ""}${data.baseline20 ? "40" : rerunRecorded ? "rerun" : live ? "pilot" : "local"}-traces.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -610,12 +629,14 @@ if (live) {
     lead.textContent = `Direct MCP matched ${a.matches}/${n} answers in a median of ${fmt((a.medianMs ?? 0) / 1000)} s. A2A + MCP matched ${b.matches}/${n} in ${fmt((b.medianMs ?? 0) / 1000)} s.`;
   const status = document.querySelector(".status");
   if (status)
-    status.innerHTML = `<span class="led"></span>${rerunRecorded ? "Hard tasks · Rerun" : hard ? "Hard tasks · First run" : "Recorded pilot"} · GPT-5.4 mini`;
+    status.innerHTML = `<span class="led"></span>${rerunRecorded ? `Hard · ${data.limits?.turns}-call limit` : hard ? "Hard tasks · First run" : "Recorded pilot"} · GPT-5.4 mini`;
   const footer = document.querySelector("footer");
   if (footer)
     footer.innerHTML = `OpenAI · ${html(data.model)} · One live pair per question. Replaying recorded calls is free.<span>Seed 20261225</span>`;
   const checks = document.querySelector("[data-tab=answers]");
   if (checks) checks.innerHTML = `${icon("braces")}Checks`;
+  const metricsTab = document.querySelector("[data-tab=metrics]");
+  if (metricsTab && data.baseline20) metricsTab.innerHTML = `${icon("bars")}Metrics`;
 }
 get("rerun").hidden = !online;
 get("rerun").onclick = rerun;
