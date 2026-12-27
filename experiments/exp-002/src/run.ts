@@ -326,11 +326,12 @@ export async function runPair(
   order: Pair["order"],
   capturedAt = new Date().toISOString(),
   onRun?: (key: Method, item: Measurement) => void,
+  budget = limits,
 ): Promise<Pair> {
   const measurements = {} as Pair["measurements"];
   for (const key of order) {
     const method = key === "A" ? "directMcp" : "a2aMcp";
-    measurements[method] = await run(net, provider, scenarioId, method);
+    measurements[method] = await run(net, provider, scenarioId, method, budget);
     onRun?.(method, measurements[method]);
   }
   return { scenarioId, capturedAt, order, measurements };

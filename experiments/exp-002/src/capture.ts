@@ -9,9 +9,21 @@ import { runPair, type Measurement, type Pair } from "./run";
 
 const json = (data: unknown) => `${JSON.stringify(data, null, 2)}\n`;
 const root = "captures/";
-function read(phase: Phase) {
-  const log = JSON.parse(readFileSync(`${root + phase}/pairs.json`, "utf8"));
-  if (log.phase !== phase || log.model !== model || log.provider !== "openai")
+export function profile(phase: Phase, args: string[] = []) {
+  const turns = args.filter((arg) => arg.startsWith("--turns"));
+  if (!turns.length) return { dir: root + phase, budget: limits };
+  if (phase !== "hard" || turns.length !== 1 || turns[0] !== "--turns=40")
+    throw Error("Only the hard pilot supports --turns=40");
+  return { dir: "captures/hard-40", budget: { ...limits, turns: 40 } };
+}
+function read(phase: Phase, { dir, budget } = profile(phase)) {
+  const log = JSON.parse(readFileSync(`${dir}/pairs.json`, "utf8"));
+  if (
+    log.phase !== phase ||
+    log.model !== model ||
+    log.provider !== "openai" ||
+    log.limits.turns !== budget.turns
+  )
     throw Error("Wrong capture provenance");
   return log.pairs as Pair[];
 }
@@ -19,13 +31,14 @@ export function phaseOf(value: string): Phase {
   if (value !== "pilot" && value !== "main" && value !== "hard") throw Error("Specify pilot, hard or main");
   return value;
 }
-export function summarize(phase: Phase) {
-  const dir = `${root + phase}/`;
+export function summarize(phase: Phase, args: string[] = []) {
+  const settings = profile(phase, args);
+  const dir = `${settings.dir}/`;
   const attempts: Measurement[] = readFileSync(`${dir}attempts.jsonl`, "utf8")
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  const pairs = existsSync(`${dir}pairs.json`) ? read(phase) : [];
+  const pairs = existsSync(`${dir}pairs.json`) ? read(phase, settings) : [];
   const pending = attempts.slice(pairs.length * 2);
   writeFileSync(`${dir}report.html`, liveReport(phase, pairs));
   return {
@@ -51,7 +64,7 @@ export function authorize(phase: Phase, args: string[], readKey: () => string | 
     );
   if (cap < maxRunUsd * 2) throw Error("Budget too small to start one full pair");
   if (phase === "main") checkSchedule(read("pilot"), "pilot");
-  if (existsSync(root + phase))
+  if (existsSync(profile(phase, args).dir))
     throw Error("A capture already exists. Review it before starting another batch.");
   const key = readKey()?.trim();
   if (!key) throw Error("Missing OPENAI_API_KEY");
@@ -77,7 +90,8 @@ export async function capture(phase: Phase, args: string[]) {
   const { cap, key } = authorize(phase, args, captureKey);
   const provider = openAI(key);
   const slots = schedule(phase);
-  const dir = `${root + phase}/`;
+  const { dir: folder, budget } = profile(phase, args);
+  const dir = `${folder}/`;
   const pairs: Pair[] = [];
   let last = 0,
     cost = 0;
@@ -85,7 +99,7 @@ export async function capture(phase: Phase, args: string[]) {
   try {
     mkdirSync(root, { recursive: true });
     mkdirSync(dir);
-    const meta = { provider: "openai", model, phase, cap, limits, slots, discovery: net.discovery };
+    const meta = { provider: "openai", model, phase, cap, limits: budget, slots, discovery: net.discovery };
     writeFileSync(`${dir}plan.json`, json(meta));
     for (const { scenarioId, order } of slots) {
       if (cost + 2 * maxRunUsd > cap + 1e-9)
@@ -93,21 +107,29 @@ export async function capture(phase: Phase, args: string[]) {
       last = uniqueTime(last);
       const capturedAt = new Date(last).toISOString();
       // Persist each finished arm before the next can start. Never retry an unknown bill.
-      const pair = await runPair(net, provider, scenarioId, order, capturedAt, (method, row) => {
-        const line = `${JSON.stringify({ scenarioId, order, capturedAt, method, ...row })}\n`;
-        appendFileSync(`${dir}attempts.jsonl`, line);
-        const { billedInputTokens: input, billedOutputTokens: output } = row;
-        const unknown = input === null || output === null;
-        if (unknown || row.error) appendFileSync(`${dir}incidents.jsonl`, line);
-        if (unknown || row.error === "model_mismatch") {
-          throw Error(
-            "Capture stopped. Inspect incidents.jsonl and reconcile with provider records before export.",
-          );
-        }
-        cost += price(input, output);
-        if (cost > cap || input > limits.input || output > limits.output)
-          throw Error("Token or cost overrun. Stopping.");
-      });
+      const pair = await runPair(
+        net,
+        provider,
+        scenarioId,
+        order,
+        capturedAt,
+        (method, row) => {
+          const line = `${JSON.stringify({ scenarioId, order, capturedAt, method, ...row })}\n`;
+          appendFileSync(`${dir}attempts.jsonl`, line);
+          const { billedInputTokens: input, billedOutputTokens: output } = row;
+          const unknown = input === null || output === null;
+          if (unknown || row.error) appendFileSync(`${dir}incidents.jsonl`, line);
+          if (unknown || row.error === "model_mismatch") {
+            throw Error(
+              "Capture stopped. Inspect incidents.jsonl and reconcile with provider records before export.",
+            );
+          }
+          cost += price(input, output);
+          if (cost > cap || input > budget.input || output > budget.output)
+            throw Error("Token or cost overrun. Stopping.");
+        },
+        budget,
+      );
       pairs.push(pair);
       writeFileSync(`${dir}pairs.json`, json({ ...meta, pairs }));
       writeFileSync(`${dir}report.json`, json(report(pairs)));

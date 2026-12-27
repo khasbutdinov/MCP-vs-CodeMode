@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { capture, exportMain, phaseOf, summarize } from "./capture";
+import { capture, exportMain, phaseOf, profile, summarize } from "./capture";
 import { verifyPlan } from "./contract";
 import { startNetwork } from "./network";
 import { page, pilotPage, sample, serve } from "./site";
@@ -58,10 +58,10 @@ async function main() {
       await capture(phaseOf(args[0]), args.slice(1));
       break;
     case "report": {
-      const summary = summarize(phaseOf(args[0]));
+      const summary = summarize(phaseOf(args[0]), args.slice(1));
       console.log(JSON.stringify(summary, null, 2));
       if (summary.phase !== "main" && summary.pairs === 4 && !summary.unfinished.length) {
-        const dir = `captures/${summary.phase}`;
+        const { dir } = profile(summary.phase, args.slice(1));
         writeFileSync(`${dir}/replay.html`, await pilotPage(`${dir}/pairs.json`, summary.phase));
       }
       break;

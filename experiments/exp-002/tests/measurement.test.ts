@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { authorize } from "../src/capture";
+import { authorize, profile } from "../src/capture";
 import { limits, model, SCENARIOS, type Provider, type Obj, type Context } from "../src/contract";
 import { demo } from "../src/demo";
 import { openAI, payload } from "../src/live";
@@ -29,6 +29,41 @@ test("paid capture fails closed before looking up a credential", () => {
   ])
     assert.throws(() => authorize("pilot", args, noKey), /disabled/);
   assert.throws(() => authorize("pilot", ["--confirm-paid", "--budget-usd=0.02"], noKey), /small/);
+});
+
+test("the 40-call hard pilot changes only the team-wide model limit for both arms", async () => {
+  const { dir, budget } = profile("hard", ["--turns=40"]);
+  assert.notEqual(dir, profile("hard").dir);
+  assert.equal(profile("hard").budget.turns, 20);
+  assert.deepEqual(budget, { ...limits, turns: 40 });
+  assert.throws(() => profile("main", ["--turns=40"]));
+  assert.throws(() => profile("hard", ["--turns=400"]));
+  const provider: Provider = {
+    mode: "live",
+    prepare({ role, tools, history }) {
+      return {
+        estimatedInput: 100,
+        async execute(_signal, _maxOutput, account) {
+          account({ input: 100, output: 1 });
+          if (!tools.length) return { answer: role === "linear" ? { facts: [] } : {} };
+          const name = role === "coordinator" ? "linear" : "linear.list_labels";
+          const args = role === "coordinator" ? { task: "inspect" } : {};
+          return { calls: [{ id: String(history.length), name, args }] };
+        },
+      };
+    },
+  };
+  const pair = await runPair(net, provider, HARD[0].id, "AB", undefined, undefined, budget);
+  for (const row of Object.values(pair.measurements)) {
+    assert.equal(row.error, null);
+    assert.equal(row.modelCalls, 40);
+    assert.equal(row.trace.at(-1)?.name, "answer");
+    assert.equal(row.trace.at(-1)?.finalOnly, true);
+    assert.equal(row.billedInputTokens, 4000);
+    assert.ok(row.mcpCalls < 64);
+    assert.ok(!row.trace.some((s) => s.error));
+  }
+  assert.equal(pair.measurements.a2aMcp.a2aCalls, 1);
 });
 
 test("prompt parity, role boundaries, fresh histories and team-wide usage across all agents", async () => {
