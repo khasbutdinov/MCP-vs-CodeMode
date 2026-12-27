@@ -2,6 +2,8 @@
 
 [Original pilot](../pilot/README.md) · [Task definitions](../src/hard.ts) · [Reference data](references.json) · [Scripted traces](demo.json)
 
+Read the [first hard pilot](pilot/README.md) and the [rerun after recovery fixes](rerun/README.md) separately. The direct agent and team produced three and zero final answers in the first run, then four each in the rerun. The live replay at [Hard tasks](http://127.0.0.1:3202/hard) shows the rerun. The [first recording](http://127.0.0.1:3202/hard/first) stays available.
+
 ## Research question
 
 Does delegation help when a single answer needs evidence from four or five systems, or when the agent has to compare multiple valid plans? The original pilot used two or three systems per task. Both architectures passed the same two questions. The new tasks test different skills on the same records. Each cohort has its own scores.

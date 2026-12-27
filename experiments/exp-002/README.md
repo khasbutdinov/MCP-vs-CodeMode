@@ -1,5 +1,7 @@
 # EXP-002 · Direct MCP vs. A2A delegation
 
+[Hard pilot results and comparison with EXP-001](hard/rerun/README.md) · [Replay the hard rerun](hard/rerun/replay.html) · [First hard run](hard/pilot/README.md)
+
 [All experiments](../../README.md) · [EXP-001](../exp-001/README.md) · [Original plan](plan.json) · [OpenAI pilot](pilot/README.md) · [Interactive replay](pilot/replay.html) · [Measured calls](pilot/pairs.json)
 
 **Both methods matched 2 of 4 references in the final OpenAI pilot.** Direct MCP finished first and used fewer tokens in every pair. We ran each question once per method on the final configuration. The 40-pair study has yet to run.

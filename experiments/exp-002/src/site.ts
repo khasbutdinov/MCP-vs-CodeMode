@@ -94,9 +94,10 @@ export async function serve(net: Network) {
   const recorded = await pilotPage("pilot/pairs.json");
   const html = await page(await sample(net));
   const hardDemo = await page(await sample(net, true));
-  const hard = existsSync("hard/pilot/pairs.json")
-    ? await pilotPage("hard/pilot/pairs.json", "hard")
-    : hardDemo;
+  const firstHard = await pilotPage("hard/pilot/pairs.json", "hard");
+  const hard = existsSync("hard/rerun/pairs.json")
+    ? await pilotPage("hard/rerun/pairs.json", "hard")
+    : firstHard;
   const port = Number(process.env.PORT || 3202);
   app.use((req, res, next) => {
     if (
@@ -115,6 +116,9 @@ export async function serve(net: Network) {
   });
   app.get("/hard", (_req, res) => {
     res.type("html").send(hard);
+  });
+  app.get("/hard/first", (_req, res) => {
+    res.type("html").send(firstHard);
   });
   app.get("/hard/demo", (_req, res) => {
     res.type("html").send(hardDemo);

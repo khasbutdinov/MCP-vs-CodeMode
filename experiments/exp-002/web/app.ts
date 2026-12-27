@@ -14,6 +14,8 @@ const html = (value: unknown) =>
 const data: Snapshot = JSON.parse(get("snapshot").textContent || "");
 const live = data.mode === "live";
 const hard = data.scenarios[0].id.startsWith("hard-");
+const rerunRecorded =
+  hard && live && data.pairs[0].measurements.directMcp.trace.some((s) => s.maxOutput !== undefined);
 const online = !live && location.protocol === "http:";
 const dialog = get("dialog") as HTMLDialogElement;
 const names: Record<Namespace, string> = {
@@ -235,11 +237,26 @@ function answer(method: Method) {
   if (live) {
     const fields = [
       ["Reference", row.match ? "Match" : "Miss"],
-      ["Runtime error", row.error ?? "None"],
+      ["Terminal error", row.error ?? "None"],
       ["Fields that differed", row.mismatchedFields?.join(", ") || "—"],
       ...(hard
         ? [
             ["Final answer", row.error ? "None" : "Received"],
+            [
+              "Incomplete delegations",
+              row.trace
+                .filter((s) => s.kind === "a2a" && s.error)
+                .map((s) => `${roleName(s.name)} (${s.error})`)
+                .join(", ") || "None",
+            ],
+            ...(rerunRecorded
+              ? [
+                  [
+                    "Final answer with tools disabled",
+                    row.trace.some((s) => s.finalOnly && s.name === "answer") ? "Yes" : "No",
+                  ],
+                ]
+              : []),
             [
               "Failed MCP tools",
               row.trace
@@ -432,7 +449,7 @@ function inspectSpan(method: Method, id: number) {
   if (s?.kind === "model" && s.usage) {
     modal(
       `${roleName(s.actor)} · ${s.name}`,
-      `<p>${html(data.model)}</p><dl><dt>Start</dt><dd>+${fmt(s.startMs)} ms</dd><dt>Duration</dt><dd>${fmt(s.durationMs)} ms</dd><dt>Input tokens</dt><dd>${fmt(s.usage.input)}</dd><dt>Cached input</dt><dd>${s.usage.cached === undefined ? "—" : fmt(s.usage.cached)}</dd><dt>Output tokens</dt><dd>${fmt(s.usage.output)}</dd><dt>Error</dt><dd>${html(s.error ?? "None")}</dd></dl>`,
+      `<p>${html(data.model)}</p><dl><dt>Start</dt><dd>+${fmt(s.startMs)} ms</dd><dt>Duration</dt><dd>${fmt(s.durationMs)} ms</dd><dt>Input tokens</dt><dd>${fmt(s.usage.input)}</dd><dt>Cached input</dt><dd>${s.usage.cached === undefined ? "—" : fmt(s.usage.cached)}</dd><dt>Output tokens</dt><dd>${fmt(s.usage.output)}</dd>${s.maxOutput === undefined ? "" : `<dt>Output limit</dt><dd>${fmt(s.maxOutput)}</dd><dt>Tools enabled</dt><dd>${s.finalOnly ? "No" : "Yes"}</dd>`}<dt>Error</dt><dd>${html(s.error ?? "None")}</dd></dl>`,
     );
     return;
   }
@@ -553,7 +570,7 @@ function download() {
       },
     ),
   );
-  link.download = `EXP-002-${hard ? "hard-" : ""}${live ? "pilot" : "local"}-traces.json`;
+  link.download = `EXP-002-${hard ? "hard-" : ""}${rerunRecorded ? "rerun" : live ? "pilot" : "local"}-traces.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -592,7 +609,8 @@ if (live) {
   if (lead)
     lead.textContent = `Direct MCP matched ${a.matches}/${n} answers in a median of ${fmt((a.medianMs ?? 0) / 1000)} s. A2A + MCP matched ${b.matches}/${n} in ${fmt((b.medianMs ?? 0) / 1000)} s.`;
   const status = document.querySelector(".status");
-  if (status) status.innerHTML = '<span class="led"></span>Recorded pilot · GPT-5.4 mini';
+  if (status)
+    status.innerHTML = `<span class="led"></span>${rerunRecorded ? "Hard tasks · Rerun" : hard ? "Hard tasks · First run" : "Recorded pilot"} · GPT-5.4 mini`;
   const footer = document.querySelector("footer");
   if (footer)
     footer.innerHTML = `OpenAI · ${html(data.model)} · One live pair per question. Replaying recorded calls is free.<span>Seed 20261225</span>`;
