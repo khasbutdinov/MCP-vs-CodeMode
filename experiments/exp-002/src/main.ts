@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { capture, exportMain, phaseOf, profile, summarize } from "./capture";
 import { verifyPlan } from "./contract";
 import { schedule } from "./report";
+import { mediumSummary } from "./medium-summary";
 import { startNetwork } from "./network";
 import { page, pilotPage, sample, serve } from "./site";
 
@@ -55,8 +56,13 @@ async function main() {
       writeFileSync("build/hard-pilot.html", await pilotPage("hard/pilot/pairs.json", "hard"));
       writeFileSync("build/hard-rerun.html", await pilotPage("hard/rerun/pairs.json", "hard"));
       writeFileSync("build/hard-40.html", await pilotPage("hard/turns-40/pairs.json", "hard"));
+      writeFileSync("build/medium.html", await pilotPage("medium/pairs.json", "medium"));
+      writeFileSync(
+        "build/medium-demo.html",
+        await page(JSON.parse(readFileSync("medium/demo.json", "utf8"))),
+      );
       console.log(
-        "Recorded pilots in build/pilot.html, build/hard-pilot.html, build/hard-rerun.html and build/hard-40.html. Scripted replays in build/index.html and build/hard.html.",
+        "Recorded pilots in build/pilot.html, build/medium.html, build/hard-pilot.html, build/hard-rerun.html and build/hard-40.html. Scripted replays in build/index.html, build/medium-demo.html and build/hard.html.",
       );
       break;
     case "capture":
@@ -71,6 +77,10 @@ async function main() {
         !summary.unfinished.length
       ) {
         const { dir } = profile(summary.phase, args.slice(1));
+        if (summary.phase === "medium") {
+          const { pairs } = JSON.parse(readFileSync(`${dir}/pairs.json`, "utf8"));
+          writeFileSync(`${dir}/comparison.json`, `${JSON.stringify(mediumSummary(pairs), null, 2)}\n`);
+        }
         writeFileSync(`${dir}/replay.html`, await pilotPage(`${dir}/pairs.json`, summary.phase));
       }
       break;

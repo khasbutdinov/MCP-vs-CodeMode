@@ -2,6 +2,7 @@ import type { Method, Namespace } from "../src/contract";
 import type { Pair, Measurement, Span } from "../src/run";
 import type { Snapshot } from "../src/site";
 import { icon } from "./icons";
+import { mediumMetrics } from "./medium";
 
 const get = (id: string) => document.getElementById(id) as HTMLElement;
 const all = (query: string) => document.querySelectorAll<HTMLElement>(query);
@@ -14,8 +15,11 @@ const html = (value: unknown) =>
 const data: Snapshot = JSON.parse(get("snapshot").textContent || "");
 const live = data.mode === "live";
 const hard = data.scenarios[0].id.startsWith("hard-");
+const medium = data.scenarios[0].id.startsWith("medium-");
+const extended = medium || hard;
+const repeated = medium && live;
 const rerunRecorded =
-  hard && live && data.pairs[0].measurements.directMcp.trace.some((s) => s.maxOutput !== undefined);
+  extended && live && data.pairs[0].measurements.directMcp.trace.some((s) => s.maxOutput !== undefined);
 const online = !live && location.protocol === "http:";
 const dialog = get("dialog") as HTMLDialogElement;
 const names: Record<Namespace, string> = {
@@ -27,7 +31,7 @@ const names: Record<Namespace, string> = {
 };
 const methods: Method[] = ["directMcp", "a2aMcp"];
 const label = { directMcp: "Direct MCP", a2aMcp: "A2A + MCP" };
-const tasks = hard
+const tasks = extended
   ? data.scenarios.map((s) => ("label" in s ? s.label : s.title))
   : ["Q4 refunds", "PR checks", "Incident", "Churn risk"];
 const steps = ["Question", "Routing", "MCP calls", "Evidence", "Answer"];
@@ -39,11 +43,13 @@ const stepDescriptions = [
   "The EXP-001 scorer checks both answers against the reference.",
 ];
 let index = 0,
+  round = 0,
   step = 4,
   playing = false,
   tab = "calls",
   timer = 0;
-const selected = () => data.pairs[index];
+const runsFor = (i: number) => data.pairs.filter((p) => p.scenarioId === data.scenarios[i].id);
+const selected = () => (repeated ? runsFor(index)[round] : data.pairs[index]);
 const side = (method: Method) => (method === "directMcp" ? "a" : "b");
 const roleName = (role: string) =>
   ({ coordinator: "Coordinator", direct: "Agent", ...names })[role as Namespace] || role;
@@ -182,7 +188,15 @@ function render() {
     el.setAttribute("aria-pressed", String(i === index));
   });
   get("question").textContent = data.scenarios[index].question;
-  if (live && hard) {
+  if (repeated) {
+    all("[data-round]").forEach((el, i) => {
+      el.setAttribute("aria-pressed", String(i === round));
+    });
+    const s = data.report.scenarios[index];
+    get("sequence").textContent =
+      `${selected().order === "AB" ? "Direct first" : "Team first"} · Direct ${s.directMcp.matches}/${s.pairs} matches · Team ${s.a2aMcp.matches}/${s.pairs} matches`;
+  }
+  if (live && extended) {
     for (const method of methods) {
       const row = selected().measurements[method];
       if (!row.match || !row.missingSystems.length) continue;
@@ -239,7 +253,7 @@ function answer(method: Method) {
       ["Reference", row.match ? "Match" : "Miss"],
       ["Terminal error", row.error ?? "None"],
       ["Fields that differed", row.mismatchedFields?.join(", ") || "—"],
-      ...(hard
+      ...(extended
         ? [
             ["Final answer", row.error ? "None" : "Received"],
             [
@@ -283,7 +297,7 @@ function answer(method: Method) {
   }
   const a = row.demoAnswer;
   if (!a) return "No answer";
-  if (hard) {
+  if (extended) {
     const renderValue = (v: unknown): string => {
       if (Array.isArray(v)) return v.length ? v.map(renderValue).join("<br>") : "None";
       if (v && typeof v === "object")
@@ -370,6 +384,7 @@ function compareLimits() {
     <p>Each pilot ran the same four tasks once per method. Calls and tokens are totals across all four tasks. The coordinator and specialists share one limit. The tables below show the 40-call pilot.</p></div>`;
 }
 function metrics() {
+  if (data.comparison) return mediumMetrics(data, data.comparison);
   const rows = data.pairs.map(
     (p, i) =>
       `<tr><td><button data-select="${i}">${tasks[i]} ${icon("arrow", 13)}</button></td>${methods
@@ -410,7 +425,7 @@ function details() {
   });
   get("context").textContent =
     tab === "metrics"
-      ? "4 pairs · 8 runs"
+      ? `${data.pairs.length} pairs · ${2 * data.pairs.length} runs`
       : tab === "calls"
         ? `Shared scale 0–${maxMs()} ms`
         : live
@@ -503,12 +518,12 @@ function methodInfo() {
   const { discovery: d } = data;
   modal(
     "How EXP-002 works",
-    `<p>${live ? "This replay uses four recorded pairs of actual OpenAI requests. The diagram groups calls by stage. The timeline shows measured durations relative to the start of each run. Tokens include input and output from all participants." : "This demo replays scripted actions over real HTTP connections to a local server. The animation slows down the steps. Open Calls for measured intervals."}</p>
-    <h3>Shared conditions</h3><p>Both methods use the four ${hard ? "hard" : "original"} questions, the same answer rules and the synthetic data frozen on December 25, 2026. Each method runs in its own context, one after the other.</p>
+    `<p>${live ? "This replay uses paired recordings of actual OpenAI requests. The diagram groups calls by stage. The timeline shows measured durations relative to the start of each run. Tokens include input and output from all participants." : "This demo replays scripted actions over real HTTP connections to a local server. The animation slows down the steps. Open Calls for measured intervals."}</p>
+    <h3>Shared conditions</h3><p>Both methods use the four ${medium ? "medium" : hard ? "hard" : "original"} questions, the same answer rules and the synthetic data frozen on December 25, 2026. Each method runs in its own context, one after the other.</p>
     <p>A can use all 32 tools. In B, the coordinator delegates to five specialists. GitHub, Linear and Stripe have seven tools each, Slack has five and Telemetry has six. The diagram shows the systems used in the selected run.</p>
     ${data.limits ? `<p>Each method gets up to ${data.limits.turns} model requests and ${data.limits.toolCalls} actions per question. Actions include both MCP calls and A2A delegations. The coordinator and all specialists share these limits.</p>` : ""}
-    <h3>Scoring</h3><p>${hard ? "The EXP-001 comparison checks every structured field against a separate reference for each new task. Array order and a top-level prose summary do not affect the score. Open Task rules for the question’s exact requirements." : "The original matchesGroundTruth function compares structured fields and ignores array order and the prose summary. Separate checks cover the top ten ranking order and Slack thread references."}</p>
-    <h3>Service discovery</h3><p>Response time excludes these initial discovery requests.</p>
+    <h3>Scoring</h3><p>${extended ? "The EXP-001 comparison checks every structured field against a separate reference for each new task. Array order and a top-level prose summary do not affect the score. Open Task rules for the question’s exact requirements." : "The original matchesGroundTruth function compares structured fields and ignores array order and the prose summary. Separate checks cover the top ten ranking order and Slack thread references."}</p>
+    ${repeated ? "<h3>Matched tasks</h3><p>Handoff and Watchlists collect independent lists. On-call and Review combine records from the same three sources in each domain. Every question ran four times, twice in each order. Only four distinct questions were tested. The repeats measure consistency on these questions.</p>" : ""}<h3>Service discovery</h3><p>Response time excludes these initial discovery requests.</p>
     <dl><dt>MCP ${d.protocol.mcp} · tools/list</dt><dd>${fmt(d.mcpMs)} ms</dd>
     <dt>A2A ${d.protocol.a2a} · 5 Agent Cards</dt><dd>${fmt(d.cardsMs)} ms</dd></dl>
     <h3>Model</h3><p>Live runs use GPT-5.4 mini (2026-03-17) for the direct agent, coordinator and all five specialists. This page cannot start a paid run.</p>`,
@@ -578,7 +593,7 @@ function download() {
       [
         JSON.stringify(
           live
-            ? { ...data, provider: "openai", phase: hard ? "hard" : "pilot" }
+            ? { ...data, provider: "openai", phase: medium ? "medium" : hard ? "hard" : "pilot" }
             : { mode, seed, scenarios, discovery, pairs },
           null,
           2,
@@ -589,7 +604,7 @@ function download() {
       },
     ),
   );
-  link.download = `EXP-002-${hard ? "hard-" : ""}${data.baseline20 ? "40" : rerunRecorded ? "rerun" : live ? "pilot" : "local"}-traces.json`;
+  link.download = `EXP-002-${medium ? "medium-" : hard ? "hard-" : ""}${data.baseline20 ? "40" : hard && rerunRecorded ? "rerun" : live ? "pilot" : "local"}-traces.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -601,16 +616,28 @@ get("scenarios").innerHTML = tasks
   .join("");
 if (location.protocol === "http:") {
   const other = document.createElement("a");
-  other.href = hard ? "/" : "/hard";
-  other.textContent = hard ? "Original pilot" : "Hard tasks";
-  document.querySelector("nav")?.prepend(other);
+  other.href = extended ? "/" : "/medium";
+  other.textContent = extended ? "Original pilot" : "Medium tasks";
+  const nav = document.querySelector("nav");
+  nav?.prepend(other);
+  if (!hard) {
+    const link = document.createElement("a");
+    link.href = "/hard";
+    link.textContent = "Hard tasks";
+    link.className = "extra-link";
+    nav?.prepend(link);
+  }
 }
-if (hard) {
-  document.title = "EXP-002 · Hard tasks · Direct MCP vs A2A + MCP";
+if (extended) {
+  const group = medium ? "Medium" : "Hard";
+  document.title = `EXP-002 · ${group} tasks · Direct MCP vs A2A + MCP`;
   const title = document.querySelector(".brand code");
-  if (title) title.textContent = "EXP-002 / Hard";
+  if (title) title.textContent = `EXP-002 / ${group}`;
   const lead = document.querySelector(".hero p");
-  if (lead) lead.textContent = "Four harder tasks. Each combines records from four or five systems.";
+  if (lead)
+    lead.textContent = medium
+      ? "Four tasks across two domains. Compare independent lists with decisions that combine records."
+      : "Four harder tasks. Each combines records from four or five systems.";
   get("rules").hidden = false;
   get("rules").onclick = () => {
     const s = data.scenarios[index];
@@ -636,7 +663,21 @@ if (live) {
   const checks = document.querySelector("[data-tab=answers]");
   if (checks) checks.innerHTML = `${icon("braces")}Checks`;
   const metricsTab = document.querySelector("[data-tab=metrics]");
-  if (metricsTab && data.baseline20) metricsTab.innerHTML = `${icon("bars")}Metrics`;
+  if (metricsTab && (data.baseline20 || repeated)) metricsTab.innerHTML = `${icon("bars")}Metrics`;
+  if (repeated) {
+    get("rounds").hidden = false;
+    get("repeats").innerHTML = runsFor(0)
+      .map((_, i) => `<button data-round="${i}">Run ${i + 1}</button>`)
+      .join("");
+    get("summary-link").onclick = () => {
+      tab = "metrics";
+      details();
+      document.querySelector(".tabs")?.scrollIntoView({ block: "start" });
+    };
+    if (status) status.innerHTML = `<span class="led"></span>Medium · ${n} pairs · GPT-5.4 mini`;
+    if (footer)
+      footer.innerHTML = `OpenAI · ${html(data.model)} · Four tasks, four paired runs each. Replay is free.<span>Seed 20261225</span>`;
+  }
 }
 get("rerun").hidden = !online;
 get("rerun").onclick = rerun;
@@ -654,6 +695,10 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   const d = button.dataset;
   if (d.case) select(Number(d.case));
+  if (d.round) {
+    round = Number(d.round);
+    jump(4);
+  }
   if (d.step) jump(Number(d.step));
   if (d.tab) {
     tab = d.tab;
@@ -666,7 +711,10 @@ document.addEventListener("click", (event) => {
   }
   if (d.select) {
     tab = "calls";
-    select(Number(d.select));
+    const pair = data.pairs[Number(d.select)];
+    const task = data.scenarios.findIndex((s) => s.id === pair.scenarioId);
+    if (repeated) round = runsFor(task).indexOf(pair);
+    select(task);
     get("scenarios").scrollIntoView({ block: "start" });
   }
   if (d.node) inspect(button.closest<HTMLElement>("[data-method]")?.dataset.method as Method, d.node);

@@ -5,6 +5,7 @@ import { isScenarioId } from "../../exp-001/src/lib/scenarios/catalog";
 import { type limits, methods, model, SCENARIOS } from "./contract";
 import { HARD, isHard } from "./hard";
 import { MEDIUM, isMedium } from "./medium";
+import { mediumSummary } from "./medium-summary";
 import { demo } from "./demo";
 import type { Network } from "./network";
 import { runPair, type Pair } from "./run";
@@ -49,6 +50,7 @@ export type Snapshot = Awaited<ReturnType<typeof sample>> & {
   model?: string;
   limits?: typeof limits;
   baseline20?: ReturnType<typeof report>;
+  comparison?: ReturnType<typeof mediumSummary>;
 };
 
 export async function pilotPage(path: string, phase: Pilot = "pilot") {
@@ -62,6 +64,7 @@ export async function pilotPage(path: string, phase: Pilot = "pilot") {
     mode: "live",
     model,
     limits: capture.limits,
+    comparison: phase === "medium" ? mediumSummary(pairs) : undefined,
     baseline20:
       phase === "hard" && capture.limits.turns === 40
         ? JSON.parse(readFileSync("hard/rerun/report.json", "utf8"))
@@ -109,6 +112,8 @@ export async function serve(net: Network) {
   const firstHard = await pilotPage("hard/pilot/pairs.json", "hard");
   const hard20 = await pilotPage("hard/rerun/pairs.json", "hard");
   const hard40 = await pilotPage("hard/turns-40/pairs.json", "hard");
+  const medium = await pilotPage("medium/pairs.json", "medium");
+  const mediumDemo = await page(await sample(net, "medium"));
   const port = Number(process.env.PORT || 3202);
   app.use((req, res, next) => {
     if (
@@ -136,6 +141,12 @@ export async function serve(net: Network) {
   });
   app.get("/hard/demo", (_req, res) => {
     res.type("html").send(hardDemo);
+  });
+  app.get("/medium", (_req, res) => {
+    res.type("html").send(medium);
+  });
+  app.get("/medium/demo", (_req, res) => {
+    res.type("html").send(mediumDemo);
   });
   app.post("/api/run/:id", async (req, res) => {
     const id = req.params.id;

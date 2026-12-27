@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { authorize, profile } from "../src/capture";
 import { methods, limits } from "../src/contract";
@@ -9,6 +10,9 @@ import { score, mismatchedFields } from "../src/score";
 import { sample } from "../src/site";
 import { mediumQueries } from "../src/medium-demo";
 import references from "../medium/references.json";
+import { model } from "../src/contract";
+import { mediumSummary } from "../src/medium-summary";
+import type { Pair } from "../src/run";
 
 test("the four medium tasks use matched inputs and a balanced 16-pair schedule", () => {
   const slots = schedule("medium");
@@ -58,6 +62,61 @@ test("eight scripted HTTP answers match independent references with zero model c
   assert.throws(() => report(pairs, "hard"), /combine/);
   assert.throws(() => report(pairs, "pilot"), /combine/);
 });
+test("all medium pairs, timings, usage and costs reconcile with the frozen protocol", () => {
+  const read = (name: string) => JSON.parse(readFileSync(`medium/${name}.json`, "utf8"));
+  const capture = read("pairs");
+  const pairs: Pair[] = capture.pairs;
+  assert.equal(capture.model, model);
+  assert.equal(capture.provider, "openai");
+  assert.equal(capture.cap, 2);
+  assert.equal(capture.phase, "medium");
+  assert.deepEqual(capture.limits, profile("medium").budget);
+  assert.deepEqual(capture.slots, schedule("medium"));
+  assert.deepEqual(report(pairs), read("report"));
+  const comparison = mediumSummary(pairs);
+  assert.deepEqual(comparison, read("comparison"));
+  assert.throws(() => mediumSummary(pairs.slice(1)), /unbalanced/);
+  assert.throws(() => mediumSummary(pairs.slice().reverse()), /unbalanced/);
+  assert.doesNotMatch(
+    JSON.stringify(pairs),
+    /demoAnswer|demoFacts|recordId|"messages"|"task"|"arguments"|OPENAI_API_KEY/,
+  );
+  let listUsd = 0;
+  for (const method of methods) {
+    const rows = pairs.map((p) => p.measurements[method]);
+    const spans = rows.flatMap((r) => r.trace).filter((s) => s.kind === "model");
+    const totals = comparison.all[method];
+    assert.equal(totals.modelCalls, spans.length);
+    assert.equal(
+      totals.matches,
+      comparison.groups.reduce((s, g) => s + g[method].matches, 0),
+    );
+    const cost = spans.reduce((s, m) => {
+      assert.ok(m.usage && m.usage.cached !== undefined);
+      const { input, output, cached } = m.usage;
+      return s + ((input - cached) * 0.75 + cached * 0.075 + output * 4.5) / 1e6;
+    }, 0);
+    assert.ok(totals.cacheAdjustedUsd !== null && Math.abs(cost - totals.cacheAdjustedUsd) < 1e-9);
+    for (const row of rows) {
+      assert.ok(row.modelCalls <= 40 && row.mcpCalls + row.a2aCalls <= 64);
+      assert.equal(row.mcpCalls, row.trace.filter((t) => t.wire?.method === "tools/call").length);
+      assert.equal(row.a2aCalls, row.trace.filter((t) => t.wire?.method === "SendMessage").length);
+      assert.equal(row.match, !row.error && row.mismatchedFields?.length === 0);
+    }
+    listUsd += totals.listUsd;
+  }
+  assert.ok(listUsd <= capture.cap);
+  for (const group of [comparison.all, ...comparison.groups, ...comparison.tasks]) {
+    const { both, onlyA, onlyB, neither } = group.outcome;
+    assert.equal(group.pairs, both + onlyA + onlyB + neither);
+    assert.equal(group.extraMatches, onlyB - onlyA);
+    assert.equal(
+      group.incrementalUsdPerExtraMatch,
+      onlyB > onlyA ? group.deltaListUsd / (onlyB - onlyA) : null,
+    );
+  }
+});
+
 test("medium scoring rejects missing fields, incorrect joins, duplicates and revenue errors", () => {
   for (const { id } of MEDIUM) {
     const expected = references[id];

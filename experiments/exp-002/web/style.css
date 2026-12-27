@@ -299,6 +299,38 @@ h1 em {
 .question p {
   max-width: 920px;
 }
+#rounds:not([hidden]), #repeats {
+  display:flex;
+  gap: 9px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+#rounds {
+  margin: -5px 0 16px;
+  font-size:12px;
+  color:var(--sub);
+}
+#repeats {gap:4px}
+#repeats button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  min-width: 32px;
+  height: 31px;
+  padding: 0 11px;
+}
+#repeats [aria-pressed=true] { color:#fff;background:var(--ink);border-color:var(--ink) }
+#sequence {margin-left:4px}
+#summary-link {margin-left:auto;color:var(--focus)}
+.results .section-head {display:flex}
+.results .metric-title {font-weight:800;color:var(--ink);font-size:15px;margin:12px 18px 5px}
+.results .bar-score {font-weight:750;display:inline-flex;gap:9px;align-items:center}
+.bar-score i {width:54px;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--color) var(--pct),#eaeef3 var(--pct))}
+@media(max-width:620px) {
+  #sequence {order:3;flex-basis:100%;margin:0}
+  #repeats button {padding:0 7px}
+  #rounds {font-size:11px}
+}
 .coverage-note {
   display: block;
   margin-top: 6px;
@@ -962,6 +994,7 @@ dd {
   }
 }
 @media (max-width: 940px) {
+  nav .extra-link {display:none}
   .pilot .kpis b {
     font-size: 16px;
   }

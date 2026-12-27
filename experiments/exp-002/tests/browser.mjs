@@ -7,11 +7,13 @@ try {
   const rerun = process.argv[2] === "hard-rerun";
   const forty = process.argv[2] === "hard-40";
   const hardPilot = rerun || forty || process.argv[2] === "hard-pilot";
-  const pilot = hardPilot || process.argv[2] === "pilot";
+  const repeated = process.argv[2] === "medium";
+  const medium = repeated || process.argv[2] === "medium-demo";
+  const pilot = hardPilot || repeated || process.argv[2] === "pilot";
   const hard = hardPilot || process.argv[2] === "hard";
-  const mode = hardPilot ? process.argv[2] : pilot ? "pilot" : hard ? "hard" : "demo";
+  const mode = hardPilot || medium ? process.argv[2] : pilot ? "pilot" : hard ? "hard" : "demo";
   const target =
-    pilot || hard
+    pilot || hard || medium
       ? process.argv[3] || new URL(`../build/${mode}.html`, import.meta.url).href
       : process.argv[2] || new URL("../build/index.html", import.meta.url).href;
   const offline = target.startsWith("file:");
@@ -42,9 +44,9 @@ try {
     await page.screenshot({ path: `build/${mode}-${width}.png`, fullPage: !pilot && !hard });
     assert.match(
       await page.innerText("#question"),
-      hard ? /Trace the largest/ : /Which Q4 refunded accounts/,
+      medium ? /Prepare three independent lists/ : hard ? /Trace the largest/ : /Which Q4 refunded accounts/,
     );
-    if (hard) {
+    if (hard || medium) {
       await click("#rules");
       assert.match(await page.innerText("dialog"), /Required fields/);
       await click("#close");
@@ -52,7 +54,10 @@ try {
     if (pilot) {
       assert.equal(await page.locator("#rerun").isVisible(), false);
       await click(".b .state");
-      if (forty) {
+      if (repeated) {
+        assert.match(await page.innerText("#details"), /Model requests/);
+        assert.match(await page.innerText(".status"), /16 pairs/);
+      } else if (forty) {
         assert.match(await page.locator(".status").textContent(), /40-call limit/);
         assert.match(await page.innerText("#details"), /32 \/ 40/);
       } else assert.match(await page.innerText("#details"), hardPilot ? /turn_limit/ : /tool_limit/);
@@ -85,7 +90,25 @@ try {
     }
     for (let i = 0; i < 4; i++) {
       await click(`[data-case='${i}']`);
-      if (hard) {
+      if (repeated) {
+        for (let r = 0; r < 4; r++) {
+          await click(`[data-round='${r}']`);
+          assert.equal(await page.locator(`[data-round='${r}']`).getAttribute("aria-pressed"), "true");
+          const data = JSON.parse(await page.locator("#snapshot").textContent());
+          const pair = data.pairs.filter((p) => p.scenarioId === data.scenarios[i].id)[r];
+          assert.ok(
+            (await page.innerText("#sequence")).includes(pair.order === "AB" ? "Direct first" : "Team first"),
+          );
+          for (const key of ["directMcp", "a2aMcp"]) {
+            const row = pair.measurements[key];
+            assert.equal(
+              await page.innerText(`[data-method='${key}'] .state`),
+              row.match ? "Match" : row.error ? "Error" : "Miss",
+            );
+          }
+        }
+      }
+      if (hard || medium) {
         const overlap = await page.evaluate(() =>
           [...document.querySelectorAll(".canvas")].some((canvas) => {
             const bounds = canvas.getBoundingClientRect();
@@ -120,8 +143,16 @@ try {
       assert.match(await page.innerText("dialog"), pilot ? /Input tokens/ : /tools\/call/);
       await click("#close");
     }
-    await click("[data-tab='metrics']");
-    assert.equal(await page.locator("tbody tr").count(), forty ? 8 : pilot ? 6 : 4);
+    await click(repeated ? "#summary-link" : "[data-tab='metrics']");
+    assert.equal(await page.locator("tbody tr").count(), repeated ? 32 : forty ? 8 : pilot ? 6 : 4);
+    if (repeated) {
+      assert.equal(await page.locator("[data-select]").count(), 16);
+      assert.match(await page.innerText("#details"), /Joined decisions/);
+      if (width === 1360) await page.locator("#details").screenshot({ path: "build/medium-metrics.png" });
+      await click("[data-select='15']");
+      assert.equal(await page.getAttribute("[data-round='3']", "aria-pressed"), "true");
+      await click("[data-tab='metrics']");
+    }
     if (forty) assert.match(await page.innerText("#details"), /20 → 40/);
     await check();
     await click("[data-select='0']");
@@ -133,7 +164,8 @@ try {
       assert.ok(log.pairs.every((pair) => Object.values(pair.measurements).every((m) => m.modelCalls > 0)));
       assert.doesNotMatch(JSON.stringify(log), /demoAnswer|demoFacts|recordId|OPENAI_API_KEY/);
     }
-    assert.equal(log.pairs.length, 4);
+    assert.equal(log.pairs.length, repeated ? 16 : 4);
+    if (repeated) assert.equal(log.phase, "medium");
     if (!offline && !pilot) {
       const [response] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/run/")),

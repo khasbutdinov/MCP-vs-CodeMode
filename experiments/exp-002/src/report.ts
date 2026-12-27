@@ -119,8 +119,12 @@ export function report(pairs: Pair[], phase: Phase = suiteOf(pairs[0]?.scenarioI
 
 export function checkSchedule(pairs: Pair[], phase: Phase) {
   const key = ({ scenarioId, order }: Slot) => `${scenarioId}/${order}`;
-  if (phase === "medium" && pairs.map(key).join() !== schedule(phase).map(key).join())
-    throw Error("Incomplete or unbalanced medium schedule");
+  if (
+    phase === "medium" &&
+    (pairs.map(key).join() !== schedule(phase).map(key).join() ||
+      pairs.some((p, i) => i > 0 && p.capturedAt <= pairs[i - 1].capturedAt))
+  )
+    throw Error("Incomplete, out-of-order or unbalanced medium schedule");
   if (pairs.map(key).sort().join() !== schedule(phase).map(key).sort().join())
     throw Error(`Incomplete or unbalanced ${phase}`);
   const seen = new Set<string>();
