@@ -1,5 +1,7 @@
-# EXP-004
+# EXP-004 · MCP with vs without Prompt Caching
 
 [All experiments](../../README.md)
 
-This ID is reserved for a future experiment.
+**Status** · Planned
+
+How do cost and latency change when an agent can reuse a cached prompt prefix across calls to the same MCP tools?

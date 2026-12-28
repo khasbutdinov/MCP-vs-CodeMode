@@ -1,8 +1,8 @@
-# EXP-002 · Direct MCP vs. A2A delegation
+# EXP-002 · Single Agent with MCP vs Multi-Agent with A2A
 
 [All experiments](../../README.md) · [EXP-001](../exp-001/README.md)
 
-**Status** · Design. No measurements have been collected.
+**Status** · Study design. This revision contains the comparison plan.
 
 Does a team of agents answer multi-system questions more accurately than one agent with direct access to the same tools? How much time and how many tokens does delegation cost?
 

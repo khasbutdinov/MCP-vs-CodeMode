@@ -1,4 +1,4 @@
-# EXP-001 · Code Mode vs Classic MCP
+# EXP-001 · Classic Tool Calling vs Code Mode
 
 [All experiments](../../README.md) · [Published study](https://khasbutdinov.github.io/ai-in-og/exp-001.html) · [Eight paired runs](results.json)
 
@@ -45,7 +45,7 @@ npm run dev
 
 The dev server listens on [http://localhost:3000](http://localhost:3000).
 
-Run these commands from `experiments/exp-001/` in a second terminal.
+Stop the development server before building and serving the production app on the same port. Run these commands from `experiments/exp-001/`.
 
 ```bash
 npm run typecheck

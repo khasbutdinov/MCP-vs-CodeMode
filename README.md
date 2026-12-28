@@ -2,13 +2,13 @@
 
 How do AI agents use tools, delegate work and check their answers? Each experiment includes its own setup, test cases and measurements when available.
 
-| Experiment | Question | Status |
+| ID | Experiment | Status |
 | --- | --- | --- |
-| [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
-| [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | Design |
-| [EXP-003](experiments/exp-003/) | To be defined | Reserved |
-| [EXP-004](experiments/exp-004/) | To be defined | Reserved |
-| [EXP-005](experiments/exp-005/) | To be defined | Reserved |
+| [EXP-001](experiments/exp-001/) | Classic Tool Calling vs Code Mode | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
+| [EXP-002](experiments/exp-002/) | Single Agent with MCP vs Multi-Agent with A2A | Design |
+| [EXP-003](experiments/exp-003/) | Static vs Dynamic Tool Discovery | Planned |
+| [EXP-004](experiments/exp-004/) | MCP with vs without Prompt Caching | Planned |
+| [EXP-005](experiments/exp-005/) | Agent Architectures for Upstream Workflows | Planned |
 
 ## Run EXP-001 locally
 

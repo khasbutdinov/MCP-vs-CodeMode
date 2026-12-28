@@ -1,5 +1,7 @@
-# EXP-005
+# EXP-005 · Agent Architectures for Upstream Workflows
 
 [All experiments](../../README.md)
 
-This ID is reserved for a future experiment.
+**Status** · Planned
+
+Which agent architectures work best for upstream oil and gas tasks, and where do they need an engineer to verify the answer?
