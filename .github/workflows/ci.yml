@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        experiment: [exp-001, exp-002, exp-003]
+        experiment: [exp-001, exp-002, exp-003, exp-004]
     defaults:
       run:
         working-directory: experiments/${{ matrix.experiment }}

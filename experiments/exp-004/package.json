@@ -1,0 +1,33 @@
+{
+  "name": "exp-004",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "compile": "esbuild src/main.ts tests/*.test.ts --platform=node --packages=external --bundle --outbase=. --outdir=build --format=esm --target=node22",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src tests web",
+    "test": "npm run compile && node --test build/tests/*.test.js",
+    "build": "npm run compile && node build/src/main.js control",
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "capture": "npm run compile && node build/src/main.js capture",
+    "report": "npm run compile && node build/src/main.js report"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "ajv": "8.21.0",
+    "gpt-tokenizer": "4.1.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.0",
+    "@types/node": "22.20.8",
+    "esbuild": "0.27.7",
+    "playwright-core": "1.62.1",
+    "typescript": "5.9.3"
+  }
+}

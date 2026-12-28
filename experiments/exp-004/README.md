@@ -1,5 +1,35 @@
-# EXP-004
+# EXP-004 · MCP with vs without Prompt Caching
 
-[All experiments](../../README.md)
+Does prompt caching reduce the cost of completing an MCP task without losing correct answers?
 
-This ID is reserved for a future experiment.
+[Study plan](PLAN.md) · [Policy and order](src/policy.ts) · [Request adapter](src/provider.ts) · [Measurements](src/study.ts) · [Tests](tests/experiment.test.ts)
+
+Two direct agents take turns on the same four tasks with the same 32 MCP tools. Both use GPT-6 Luna on the Responses API. Cache off uses explicit mode without breakpoints. Cache on allows the provider to select reusable prefixes. The [OpenAI guide](https://developers.openai.com/api/docs/guides/prompt-caching) explains these controls. The experiment checks actual reads and writes on every response. Six rounds yield 24 pairs.
+
+The primary comparison includes the full cost of each arm. A second calculation holds the On traffic fixed and removes the read discount and write premium. This separates changes in the amount of work from the direct effect of the cache prices.
+
+## Offline control
+
+From `experiments/exp-004` with Node.js 22 or later, run the following commands.
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Open `build/index.html` directly. Choose a question, round and turn. Inspect the actual local tool arguments and record IDs, scripted messages, score details and request digests. The controller knows the tool routes and derives the answers from synthetic data. Its input estimates count a local serialization. It leaves provider usage, cost and elapsed model time blank. For a browser check with a local Chrome installation, run `npm run test:browser`. Neither the HTML nor the control can make an OpenAI request.
+
+## Paid measurement
+
+The [protocol](PLAN.md) fixes the schedule, scoring, rates, limits and stop conditions. Check model access, pricing and the approved budget before running. Use a clean checkout and a local credential. The runner reads `OPENAI_API_KEY` from the environment or an ignored `.env.local`. To reuse the earlier experiment's ignored file, explicitly append `--use-exp-002-key`.
+
+```sh
+npm run capture -- --confirm-paid --budget-usd=<approved-amount>
+```
+
+The runner checks the offline control before opening a new private capture directory. It refuses to overwrite `captures/pilot`. It saves each attempt to `captures/pilot/study.json` before validating continuation. Unknown usage stops the batch. Preserve incomplete captures and the associated source revision for diagnosis.
+
+Use `npm run report` to regenerate a complete local report without provider access. The output in `captures/pilot/report` includes the standalone replay, `summary.json`, `runs.csv`, `turns.csv`, `answers.json` and `study.json`. Review model text and arguments before sharing. The [previous experiment](../exp-003/README.md) supplies the corrected data and four quality measures.
