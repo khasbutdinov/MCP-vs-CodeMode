@@ -111,3 +111,27 @@ EXP-003,v2-96-tools,0cb2485,21,2026-12-28T14:46:38.384Z,q4-churn-refund-audit,BA
 EXP-003,v2-12-tools,0cb2485,22,2026-12-28T14:46:57.572Z,enterprise-health-scoring,BA,20,Static,Dynamic,,False,8437.626,51053,27776,983,4,26,0,,ranked | rank_order,False,15105.871,35799,22016,2328,5,46,0,tool_limit,no_answer | rank_order
 EXP-003,v2-16-tools,0cb2485,23,2026-12-28T14:47:21.184Z,q4-churn-refund-audit,BA,20,Static,Dynamic,,False,8945.426,29406,12032,682,5,9,0,,revenueAtRiskUsd | accounts | slackThreads,False,12707.105,33342,22912,954,6,20,0,,revenueAtRiskUsd | slackThreads
 EXP-003,v2-24-tools,0cb2485,24,2026-12-28T14:47:42.899Z,pr-velocity-stale-triage,AB,20,Static,Dynamic,,True,5537.906,8844,4608,415,3,13,0,,,True,5464.189,7252,2688,342,4,8,0,,
+EXP-004,pilot,2fb0aaf,1,2026-12-28T19:39:43.227Z,q4-churn-refund-audit,AB,20,Cache off,Cache on,,False,9950.104,18524,0,806,4,16,0,,revenueAtRiskUsd,False,10307.005,54066,43176,883,8,17,0,,revenueAtRiskUsd | slackThreads
+EXP-004,pilot,2fb0aaf,2,2026-12-28T19:40:03.548Z,pr-velocity-stale-triage,BA,20,Cache off,Cache on,,True,3962.166,9715,0,446,3,14,0,,,True,3714.571,10567,5342,411,3,14,0,,
+EXP-004,pilot,2fb0aaf,3,2026-12-28T19:40:11.248Z,incident-root-cause,AB,20,Cache off,Cache on,,True,3420.49,5672,0,274,2,3,0,,,True,6003.297,15022,11519,280,5,4,0,,
+EXP-004,pilot,2fb0aaf,4,2026-12-28T19:40:20.698Z,enterprise-health-scoring,BA,20,Cache off,Cache on,,False,3514.933,26682,0,352,3,7,0,,ranked | rank_order,False,9034.334,83859,67534,407,8,11,0,,ranked | rank_order
+EXP-004,pilot,2fb0aaf,5,2026-12-28T19:40:33.302Z,pr-velocity-stale-triage,AB,20,Cache off,Cache on,,True,3275.749,10567,0,403,3,14,0,,,True,3659.684,11960,8787,360,3,10,0,,
+EXP-004,pilot,2fb0aaf,6,2026-12-28T19:40:40.266Z,incident-root-cause,BA,20,Cache off,Cache on,,True,5020.596,12945,0,452,4,8,0,,,True,11784.696,21569,20190,343,7,6,0,,
+EXP-004,pilot,2fb0aaf,7,2026-12-28T19:40:57.099Z,enterprise-health-scoring,AB,20,Cache off,Cache on,,False,3299.865,26682,0,338,3,7,0,,ranked | rank_order,False,3285.944,26682,16983,340,3,7,0,,ranked | rank_order
+EXP-004,pilot,2fb0aaf,8,2026-12-28T19:41:03.742Z,q4-churn-refund-audit,BA,20,Cache off,Cache on,,False,4160.069,19898,0,654,3,9,0,,atRiskAccountCount | revenueAtRiskUsd,True,7912.879,45905,39551,648,6,9,0,,
+EXP-004,pilot,2fb0aaf,9,2026-12-28T19:41:15.864Z,incident-root-cause,BA,20,Cache off,Cache on,,True,6594.508,12457,0,412,4,6,0,,,False,4681.603,8876,7828,398,3,6,0,,slackCorroborated
+EXP-004,pilot,2fb0aaf,10,2026-12-28T19:41:27.180Z,enterprise-health-scoring,AB,20,Cache off,Cache on,,False,2758.129,14652,0,307,2,6,0,,ranked | rank_order,False,4405.379,28813,26445,420,3,8,0,,ranked | rank_order
+EXP-004,pilot,2fb0aaf,11,2026-12-28T19:41:34.398Z,q4-churn-refund-audit,BA,20,Cache off,Cache on,,False,5600.981,30754,0,728,4,11,0,,revenueAtRiskUsd,False,8334.574,56289,49546,681,7,10,0,,revenueAtRiskUsd
+EXP-004,pilot,2fb0aaf,12,2026-12-28T19:41:48.389Z,pr-velocity-stale-triage,AB,20,Cache off,Cache on,,True,3610.024,10567,0,411,3,14,0,,,True,3741.138,11327,8025,433,3,15,0,,
+EXP-004,pilot,2fb0aaf,13,2026-12-28T19:41:55.776Z,enterprise-health-scoring,BA,20,Cache off,Cache on,,False,3464.158,26682,0,345,3,7,0,,ranked | rank_order,False,3789.903,26682,26673,323,3,7,0,,ranked | rank_order
+EXP-004,pilot,2fb0aaf,14,2026-12-28T19:42:03.093Z,q4-churn-refund-audit,AB,20,Cache off,Cache on,,False,6120.57,14410,0,765,3,15,0,,atRiskAccountCount | revenueAtRiskUsd | accounts | slackThreads,False,6718.262,18516,14182,814,4,16,0,,revenueAtRiskUsd
+EXP-004,pilot,2fb0aaf,15,2026-12-28T19:42:15.988Z,pr-velocity-stale-triage,BA,20,Cache off,Cache on,,True,3498.135,10567,0,403,3,14,0,,,True,3637.225,10567,8381,411,3,14,0,,
+EXP-004,pilot,2fb0aaf,16,2026-12-28T19:42:23.170Z,incident-root-cause,AB,20,Cache off,Cache on,,True,3451.622,9312,0,419,3,6,0,,,True,6739.721,16364,14884,422,5,6,0,,
+EXP-004,pilot,2fb0aaf,17,2026-12-28T19:42:33.401Z,q4-churn-refund-audit,AB,20,Cache off,Cache on,,False,8684.989,41613,0,853,5,15,0,,revenueAtRiskUsd | slackThreads,False,6792.352,20658,16423,833,4,16,0,,revenueAtRiskUsd
+EXP-004,pilot,2fb0aaf,18,2026-12-28T19:42:48.932Z,pr-velocity-stale-triage,BA,20,Cache off,Cache on,,True,4230.359,12765,0,409,4,11,0,,,True,3953.315,10567,10558,403,3,14,0,,
+EXP-004,pilot,2fb0aaf,19,2026-12-28T19:42:57.172Z,incident-root-cause,AB,20,Cache off,Cache on,,True,4446.126,12654,0,429,4,7,0,,,True,4780.188,8833,7683,391,3,5,0,,
+EXP-004,pilot,2fb0aaf,20,2026-12-28T19:43:06.442Z,enterprise-health-scoring,BA,20,Cache off,Cache on,,False,4929.152,50588,0,337,4,8,0,,ranked | rank_order,False,4673.928,14655,5014,348,2,6,0,,ranked | rank_order
+EXP-004,pilot,2fb0aaf,21,2026-12-28T19:43:16.084Z,incident-root-cause,BA,20,Cache off,Cache on,,True,4663.046,8823,0,366,3,5,0,,,True,6519.977,12025,10843,408,4,6,0,,
+EXP-004,pilot,2fb0aaf,22,2026-12-28T19:43:27.329Z,enterprise-health-scoring,AB,20,Cache off,Cache on,,False,8171.846,57517,0,416,6,11,0,,ranked | rank_order,False,8144.142,85853,83113,398,7,16,0,token_limit,no_answer | rank_order
+EXP-004,pilot,2fb0aaf,23,2026-12-28T19:43:43.712Z,q4-churn-refund-audit,BA,20,Cache off,Cache on,,False,7503.675,41211,0,907,5,18,0,,slackThreads,False,5213.26,19888,13546,641,3,9,0,,revenueAtRiskUsd
+EXP-004,pilot,2fb0aaf,24,2026-12-28T19:43:56.488Z,pr-velocity-stale-triage,AB,20,Cache off,Cache on,,True,3471.14,10567,0,411,3,14,0,,,True,5353.576,12765,11854,412,4,11,0,,

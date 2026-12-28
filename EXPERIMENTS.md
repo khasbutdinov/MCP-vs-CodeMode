@@ -2,9 +2,9 @@
 
 [Source review](experiments/exp-002/LITERATURE.md) · [EXP-002 findings in context](experiments/exp-002/COMPARISON.md)
 
-[All 112 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [Latest interactive replay](experiments/exp-003/v2/replay.html)
+[All 136 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [EXP-004](experiments/exp-004/README.md) · [Latest interactive replay](experiments/exp-004/pilot/replay.html)
 
-Twelve recorded OpenAI batches across three studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
+Thirteen recorded OpenAI batches across four studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
 
 ## EXP-001 · Where should intermediate data be processed?
 
@@ -55,6 +55,10 @@ The [V2 replay](experiments/exp-003/v2/replay.html) and [traces](experiments/exp
 ## EXP-004 · Does prompt caching reduce the cost of MCP tasks?
 
 The [plan](experiments/exp-004/PLAN.md) at `220bd18` compares implicit caching against explicit mode without breakpoints. Both arms use the same four questions and 32 MCP tools. The [offline control](experiments/exp-004/control/README.md) checked 24 pairs and 180 local tool calls. Scripted observations are excluded from the paid CSV.
+
+**[Completed paid pilot](experiments/exp-004/pilot/README.md) · `2fb0aaf`.** Across six rounds on GPT-6 Luna, both arms matched 12/24 references. Estimated cost fell from $0.0554039 with caching off to $0.0240055 with caching on, a 56.7% saving. The median rose from 4.20 s to 5.28 s. On was cheaper in 23 pairs and faster in eight. The combined estimate was $0.0794094 against a $1 cap. One On attempt hit the token allowance.
+
+Off returned zero reads and writes on 84 requests. On read 528,080 input tokens from cache (83.5%) and wrote 103,916 across 104 requests. Pricing those same On requests at ordinary rates gives a separate 65.2% saving. [Inspect the replay](experiments/exp-004/pilot/replay.html) or [check the bill](experiments/exp-004/pilot/check.mjs). In the combined CSV, A means Off and B means On. Input includes all reads and writes. Use the [per-request ledger](experiments/exp-004/pilot/turns.csv) to price writes separately.
 
 ## Reading the archive
 

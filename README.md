@@ -1,6 +1,6 @@
 # Agent Experiments
 
-[Run history and findings](EXPERIMENTS.md) · [All recorded pairs](EXPERIMENTS.csv) · [Latest paid rerun](experiments/exp-003/v2/README.md)
+[Run history and findings](EXPERIMENTS.md) · [All recorded pairs](EXPERIMENTS.csv) · [Latest paid pilot](experiments/exp-004/pilot/README.md)
 
 How do AI agents use tools, delegate work and check their answers? Each experiment includes its own setup, test cases and measurements when available.
 
@@ -9,7 +9,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
 | [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [Original](experiments/exp-002/pilot/README.md) · [Medium](experiments/exp-002/medium/README.md) · [Hard](experiments/exp-002/hard/README.md) · [Latest replay](experiments/exp-002/medium/replay.html) |
 | [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [Pilot complete](experiments/exp-003/README.md#final-finding) · [V2 rerun](experiments/exp-003/v2/README.md) · [V2 replay](experiments/exp-003/v2/replay.html) · [Answers](experiments/exp-003/v2/answers.json) · [First pilot](experiments/exp-003/pilot/README.md) · [First replay](experiments/exp-003/pilot/replay.html) · [Original protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/control/README.md) |
-| [EXP-004](experiments/exp-004/) | Does prompt caching reduce MCP task cost at equal or better accuracy? | [Protocol](experiments/exp-004/PLAN.md) · [Offline control](experiments/exp-004/README.md#offline-control) |
+| [EXP-004](experiments/exp-004/) | Does prompt caching reduce MCP task cost at equal or better accuracy? | [Pilot complete](experiments/exp-004/pilot/README.md) · [Replay](experiments/exp-004/pilot/replay.html) · [Answers](experiments/exp-004/pilot/answers.json) · [Protocol](experiments/exp-004/PLAN.md) · [Offline control](experiments/exp-004/control/README.md) |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |
 
 ## Run EXP-001 locally
@@ -52,6 +52,8 @@ npm run build
 Open `build/index.html` to compare the same questions with 12, 16, 24, 32, 64 and 96 tools. This scripted control runs offline. The [guide](experiments/exp-003/README.md) describes the separate paid pilot.
 
 ## Run EXP-004 locally
+
+Open the [paid replay](experiments/exp-004/pilot/replay.html) directly after downloading the repository. Run `node experiments/exp-004/pilot/check.mjs` from the root to verify the 24 pairs offline.
 
 Run `npm ci` and `npm run build` in [experiments/exp-004](experiments/exp-004/). Open `build/index.html` to compare the two cache policies on the same 32 MCP tools. The offline script checks the four questions across six rounds. Live model measurements require a separate, budgeted command.
 
