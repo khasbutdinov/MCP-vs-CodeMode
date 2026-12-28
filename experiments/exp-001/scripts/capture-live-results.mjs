@@ -25,6 +25,7 @@ const provider = (process.env.LLM_PROVIDER ?? (process.env.ANTHROPIC_API_KEY && 
 const apiKey = provider === "anthropic" ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY;
 const onlyScenario = process.env.CAPTURE_SCENARIO;
 const RESULTS_PATH = "results.json";
+const resultsFile = new URL("../results.json", import.meta.url);
 const RESULTS_NOTE =
   "Real BYOK live runs captured by scripts/capture-live-results.mjs. Built-in simulation results are not stored here.";
 
@@ -81,7 +82,7 @@ function writeResults(runs) {
     summary: summarizeRuns(runs),
     runs,
   };
-  writeFileSync(RESULTS_PATH, `${JSON.stringify(payload, null, 2)}\n`);
+  writeFileSync(resultsFile, `${JSON.stringify(payload, null, 2)}\n`);
 }
 
 async function runOnce(scenarioId) {
