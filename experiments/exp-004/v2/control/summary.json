@@ -1,0 +1,178 @@
+{
+  "pairs": 24,
+  "off": {
+    "n": 24,
+    "correct": 24,
+    "answers": 24,
+    "errors": 0,
+    "turns": 48,
+    "toolCalls": 90,
+    "toolErrors": 0,
+    "scores": {
+      "toolSelection": 1,
+      "dataCompleteness": 1,
+      "calculation": 1,
+      "finalAnswer": 1
+    },
+    "observed": null
+  },
+  "on": {
+    "n": 24,
+    "correct": 24,
+    "answers": 24,
+    "errors": 0,
+    "turns": 48,
+    "toolCalls": 90,
+    "toolErrors": 0,
+    "scores": {
+      "toolSelection": 1,
+      "dataCompleteness": 1,
+      "calculation": 1,
+      "finalAnswer": 1
+    },
+    "observed": null
+  },
+  "comparison": null,
+  "questions": [
+    {
+      "id": "q4-churn-refund-audit",
+      "off": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 24,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      },
+      "on": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 24,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      }
+    },
+    {
+      "id": "pr-velocity-stale-triage",
+      "off": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 18,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      },
+      "on": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 18,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      }
+    },
+    {
+      "id": "incident-root-cause",
+      "off": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 18,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      },
+      "on": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 18,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      }
+    },
+    {
+      "id": "enterprise-health-scoring",
+      "off": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 30,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      },
+      "on": {
+        "n": 6,
+        "correct": 6,
+        "answers": 6,
+        "errors": 0,
+        "turns": 12,
+        "toolCalls": 30,
+        "toolErrors": 0,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "observed": null
+      }
+    }
+  ]
+}
