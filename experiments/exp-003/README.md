@@ -6,6 +6,8 @@ At what catalog size does an agent benefit from finding tools on demand? Both ar
 
 ## Paid pilot
 
+The [scoring audit](audit/README.md) independently checks the two questions both methods missed and compares the earlier EXP-001 and EXP-002 runs. Use `npm run audit:scores` to reproduce the offline checks.
+
 Dynamic used fewer tokens at 64 and 96 tools with the same two correct answers out of four. Static had a lower median completion time at every tested size. Across all 24 pairs, Static matched 12 references and Dynamic matched 11. The [report](pilot/README.md) covers the individual questions, 39 recoverable MCP errors, the cache adjustment and the limits of the comparison.
 
 Open [the pilot replay](pilot/replay.html) directly or run `node pilot/check.mjs` for an offline audit of the saved measurements. The original [questions and rules](../exp-001/src/lib/scenarios/), [catalog and search](src/catalog.ts) and [run order and decision rule](src/study.ts) are available in the repository.

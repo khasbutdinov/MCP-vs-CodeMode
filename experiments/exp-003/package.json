@@ -8,7 +8,8 @@
   },
   "scripts": {
     "compile": "esbuild src/main.ts tests/*.test.ts --platform=node --packages=external --bundle --outdir=build --format=esm --target=node22",
-    "lint": "biome lint src web tests",
+    "lint": "biome lint src web tests audit",
+    "audit:scores": "esbuild audit/score.test.ts --platform=node --packages=external --bundle --outfile=build/score-audit.mjs --format=esm --target=node22 && node --test build/score-audit.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run compile && node --test build/tests/*.test.js",
     "test:browser": "npm run build && node tests/browser.mjs",

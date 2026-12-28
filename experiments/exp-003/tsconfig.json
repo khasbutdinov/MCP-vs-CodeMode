@@ -9,5 +9,5 @@
     "resolveJsonModule": true,
     "paths": { "gpt-tokenizer": ["./node_modules/gpt-tokenizer"] }
   },
-  "include": ["src", "tests", "web"]
+  "include": ["src", "tests", "web", "audit"]
 }
