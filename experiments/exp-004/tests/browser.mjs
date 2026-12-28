@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
@@ -22,7 +22,8 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text().slice(0, 120));
     });
-    await page.goto(pathToFileURL(resolve(dir, dir === "pilot" ? "replay.html" : "index.html")).href);
+    const entry = existsSync(resolve(dir, "replay.html")) ? "replay.html" : "index.html";
+    await page.goto(pathToFileURL(resolve(dir, entry)).href);
     await page.waitForSelector("#on .quality");
     await page.evaluate(() => document.fonts.ready);
     const text = (s) => page.locator(s).innerText();
@@ -85,7 +86,12 @@ try {
     } else {
       await click("#billing summary");
       await fits();
-      if (dir === "build/pilot") {
+      if (study.plan.version === "v2") {
+        await click("#audit summary");
+        assert.ok((await text("#audit")).includes(`${summary.off.turns} vs ${summary.on.turns}`));
+        assert.equal(await page.locator("#pairs button").filter({ hasText: "Slack filter" }).count(), 0);
+        await fits();
+      } else if (dir === "build/pilot") {
         await click("#audit summary");
         assert.match(await text("#audit"), /84 vs 104/);
         assert.match(await text("#audit"), /4\.10\s+3\.00/);

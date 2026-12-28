@@ -1,0 +1,6035 @@
+[
+  {
+    "pair": 1,
+    "round": 1,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": "token_limit",
+    "answer": null,
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "no_answer",
+        "slackThreads"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": false,
+        "Atlas Retail Group.openHighBugCount": false,
+        "Atlas Retail Group.atRisk": false,
+        "Brightline Health.arrUsd": false,
+        "Brightline Health.openHighBugCount": false,
+        "Brightline Health.atRisk": false,
+        "Cobalt Freight.arrUsd": false,
+        "Cobalt Freight.openHighBugCount": false,
+        "Cobalt Freight.atRisk": false,
+        "Helios Analytics.arrUsd": false,
+        "Helios Analytics.openHighBugCount": false,
+        "Helios Analytics.atRisk": false,
+        "Meridian Payments.arrUsd": false,
+        "Meridian Payments.openHighBugCount": false,
+        "Meridian Payments.atRisk": false,
+        "Northwind Logistics.arrUsd": false,
+        "Northwind Logistics.openHighBugCount": false,
+        "Northwind Logistics.atRisk": false,
+        "Pinnacle Robotics.arrUsd": false,
+        "Pinnacle Robotics.openHighBugCount": false,
+        "Pinnacle Robotics.atRisk": false,
+        "refundedAccountCount": false,
+        "atRiskAccountCount": false,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": null,
+          "sumOfReportedRows": null,
+          "status": "absent",
+          "consistent": false
+        },
+        "citations": false
+      }
+    },
+    "lastMessage": {
+      "content": null,
+      "finish_reason": "completed",
+      "tool_calls": [
+        {
+          "call_id": "call_ea2b4a9434ab40c587736c59670c0327",
+          "name": "slack__get_thread",
+          "arguments": "{\"channel\":\"incidents\",\"thread_ts\":\"1797604320.000700\"}"
+        }
+      ],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 1,
+    "round": 1,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 218400,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            },
+            {
+              "channel": "incidents",
+              "thread_ts": "1797604320.000700"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd",
+        "slackThreads"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 218400,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": false
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":218400,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"},{\"channel\":\"incidents\",\"thread_ts\":\"1797604320.000700\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 2,
+    "round": 1,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 2,
+    "round": 1,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 3,
+    "round": 1,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 errors), first seen at 14:31 UTC on Dec 18. The latest preceding production deployment was dep_1042 at 14:22 UTC (commit 9f3c1a2); the incidents thread corroborates the spike and deploy."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 errors), first seen at 14:31 UTC on Dec 18. The latest preceding production deployment was dep_1042 at 14:22 UTC (commit 9f3c1a2); the incidents thread corroborates the spike and deploy.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 3,
+    "round": 1,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest error spike was webhook-ingest’s HMAC verification failure (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042, SHA 9f3c1a2; the incidents Slack thread links the spike to that deploy and commit."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest error spike was webhook-ingest’s HMAC verification failure (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042, SHA 9f3c1a2; the incidents Slack thread links the spike to that deploy and commit.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 4,
+    "round": 1,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 80
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 70
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 55
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 55
+        },
+        {
+          "name": "Ridgeway Dental",
+          "score": 55
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 52
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 32
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 32
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 32
+        },
+        {
+          "name": "Lumenforge",
+          "score": 32
+        }
+      ],
+      "summary": "Scored all 48 accounts. Risk score combines usage decline, billing indicators, and open account-labeled Linear issues; ties are ordered by MRR descending."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Glassharbor",
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Ridgeway Dental",
+            "Lumenforge"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 80
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 70
+            },
+            {
+              "position": 3,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 55
+            },
+            {
+              "position": 4,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 55
+            },
+            {
+              "position": 5,
+              "name": "Ridgeway Dental",
+              "expected": 23,
+              "reported": 55
+            },
+            {
+              "position": 6,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 52
+            },
+            {
+              "position": 7,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 9,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 32
+            },
+            {
+              "position": 10,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 32
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":80},{\"name\":\"Ironleaf Security\",\"score\":70},{\"name\":\"Westbridge Capital\",\"score\":55},{\"name\":\"Trueline Freight\",\"score\":55},{\"name\":\"Ridgeway Dental\",\"score\":55},{\"name\":\"Northstar Clinics\",\"score\":52},{\"name\":\"Helios Analytics\",\"score\":32},{\"name\":\"Northwind Logistics\",\"score\":32},{\"name\":\"Meridian Payments\",\"score\":32},{\"name\":\"Lumenforge\",\"score\":32}],\"summary\":\"Scored all 48 accounts. Risk score combines usage decline, billing indicators, and open account-labeled Linear issues; ties are ordered by MRR descending.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 4,
+    "round": 1,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 70
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 61
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 61
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 47
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 47
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 47
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        },
+        {
+          "name": "Moonharbor",
+          "score": 35
+        },
+        {
+          "name": "Keystone Civic",
+          "score": 35
+        }
+      ],
+      "summary": {
+        "scoredAccounts": 48,
+        "rankedCount": 10
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Glassharbor",
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Moonharbor",
+            "Keystone Civic"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 70
+            },
+            {
+              "position": 2,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 61
+            },
+            {
+              "position": 3,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 61
+            },
+            {
+              "position": 4,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 5,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 47
+            },
+            {
+              "position": 7,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 8,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            },
+            {
+              "position": 9,
+              "name": "Moonharbor",
+              "expected": 3,
+              "reported": 35
+            },
+            {
+              "position": 10,
+              "name": "Keystone Civic",
+              "expected": 20,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":70},{\"name\":\"Northstar Clinics\",\"score\":61},{\"name\":\"Ironleaf Security\",\"score\":61},{\"name\":\"Helios Analytics\",\"score\":47},{\"name\":\"Northwind Logistics\",\"score\":47},{\"name\":\"Meridian Payments\",\"score\":47},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Trueline Freight\",\"score\":35},{\"name\":\"Moonharbor\",\"score\":35},{\"name\":\"Keystone Civic\",\"score\":35}],\"summary\":{\"scoredAccounts\":48,\"rankedCount\":10}}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 5,
+    "round": 2,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 5,
+    "round": 2,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 6,
+    "round": 2,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest error spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042 at 14:22Z, commit 9f3c1a2; the incidents Slack thread corroborates the spike and deploy."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest error spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042 at 14:22Z, commit 9f3c1a2; the incidents Slack thread corroborates the spike and deploy.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 6,
+    "round": 2,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest error spike was webhook-ingest’s HMAC verification failure (1,864 events), first seen at 14:31 UTC on December 18. The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; the incidents thread confirms the correlation."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest error spike was webhook-ingest’s HMAC verification failure (1,864 events), first seen at 14:31 UTC on December 18. The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; the incidents thread confirms the correlation.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 7,
+    "round": 2,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 67
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 54
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 47
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 47
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 47
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        },
+        {
+          "name": "Keystone Civic",
+          "score": 35
+        },
+        {
+          "name": "Ridgeway Dental",
+          "score": 35
+        }
+      ],
+      "summary": "Scores combine usage decline, billing risk, priority 1/2 open issues, and account-tagged open issue counts. Ranked by score descending, then MRR descending."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Glassharbor",
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Keystone Civic",
+            "Ridgeway Dental"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 67
+            },
+            {
+              "position": 3,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 54
+            },
+            {
+              "position": 4,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 5,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 47
+            },
+            {
+              "position": 7,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 8,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            },
+            {
+              "position": 9,
+              "name": "Keystone Civic",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 10,
+              "name": "Ridgeway Dental",
+              "expected": 23,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Ironleaf Security\",\"score\":67},{\"name\":\"Northstar Clinics\",\"score\":54},{\"name\":\"Northwind Logistics\",\"score\":47},{\"name\":\"Helios Analytics\",\"score\":47},{\"name\":\"Meridian Payments\",\"score\":47},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Trueline Freight\",\"score\":35},{\"name\":\"Keystone Civic\",\"score\":35},{\"name\":\"Ridgeway Dental\",\"score\":35}],\"summary\":\"Scores combine usage decline, billing risk, priority 1/2 open issues, and account-tagged open issue counts. Ranked by score descending, then MRR descending.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 7,
+    "round": 2,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Ironleaf Security",
+          "score": 67
+        },
+        {
+          "name": "Cobalt Freight",
+          "score": 60
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 57
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Ridgeway Dental",
+          "score": 35
+        },
+        {
+          "name": "Glassharbor",
+          "score": 35
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 32
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 32
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 32
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        }
+      ],
+      "summary": {
+        "usageDropPctFormula": "round(((prior_30d_api_requests - last_30d_api_requests) / prior_30d_api_requests) * 100); 0 if prior is missing or 0",
+        "billingRisk": "25 points when any past_due invoice, customer status, or subscription status is present",
+        "openTickets": "3 points per account-labeled open issue, capped at 12; add 20 for any priority 1 and 12 for any priority 2"
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Ridgeway Dental",
+            "Trueline Freight"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 67
+            },
+            {
+              "position": 2,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 60
+            },
+            {
+              "position": 3,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 57
+            },
+            {
+              "position": 4,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 5,
+              "name": "Ridgeway Dental",
+              "expected": 23,
+              "reported": 35
+            },
+            {
+              "position": 6,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 35
+            },
+            {
+              "position": 7,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 9,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 32
+            },
+            {
+              "position": 10,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Ironleaf Security\",\"score\":67},{\"name\":\"Cobalt Freight\",\"score\":60},{\"name\":\"Northstar Clinics\",\"score\":57},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Ridgeway Dental\",\"score\":35},{\"name\":\"Glassharbor\",\"score\":35},{\"name\":\"Northwind Logistics\",\"score\":32},{\"name\":\"Helios Analytics\",\"score\":32},{\"name\":\"Meridian Payments\",\"score\":32},{\"name\":\"Trueline Freight\",\"score\":35}],\"summary\":{\"usageDropPctFormula\":\"round(((prior_30d_api_requests - last_30d_api_requests) / prior_30d_api_requests) * 100); 0 if prior is missing or 0\",\"billingRisk\":\"25 points when any past_due invoice, customer status, or subscription status is present\",\"openTickets\":\"3 points per account-labeled open issue, capped at 12; add 20 for any priority 1 and 12 for any priority 2\"} }",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 8,
+    "round": 2,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 220800,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts are Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments; their combined ARR at risk is 220800 USD."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 220800,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":220800,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts are Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments; their combined ARR at risk is 220800 USD.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 8,
+    "round": 2,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 3,
+      "revenueAtRiskUsd": 165600,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": false,
+          "openHighBugCount": 1
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "Northwind Logistics, Helios Analytics, and Cobalt Freight have open high-priority bugs and Slack threads corroborating churn risk; combined ARR at risk is 165600."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "atRiskAccountCount",
+        "revenueAtRiskUsd",
+        "accounts",
+        "slackThreads"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.875,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": false,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": false,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 165600,
+          "sumOfReportedRows": 159840,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": false
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":3,\"revenueAtRiskUsd\":165600,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":false,\"openHighBugCount\":1},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"Northwind Logistics, Helios Analytics, and Cobalt Freight have open high-priority bugs and Slack threads corroborating churn risk; combined ARR at risk is 165600.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 9,
+    "round": 3,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest incident-window spike was webhook-ingest’s HMAC verification failure (1,864 events, first seen 2026-12-18 14:31 UTC). The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; an incidents-channel thread corroborates the spike and deployment."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest incident-window spike was webhook-ingest’s HMAC verification failure (1,864 events, first seen 2026-12-18 14:31 UTC). The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; an incidents-channel thread corroborates the spike and deployment.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 9,
+    "round": 3,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The highest-count incident-window error was the webhook-ingest HMAC spike (1,864 errors). The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; the incidents thread explicitly connects it to the spike."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The highest-count incident-window error was the webhook-ingest HMAC spike (1,864 errors). The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2; the incidents thread explicitly connects it to the spike.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 10,
+    "round": 3,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 47
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 47
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 32
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 32
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 32
+        },
+        {
+          "name": "Lumenforge",
+          "score": 32
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        },
+        {
+          "name": "Moonharbor",
+          "score": 35
+        }
+      ],
+      "summary": "Scored all 48 customer accounts using API-request usage drops, billing indicators, and open Linear issues. Ties are ordered by MRR descending."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Glassharbor",
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Lumenforge",
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Moonharbor"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 47
+            },
+            {
+              "position": 3,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 47
+            },
+            {
+              "position": 4,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 5,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 32
+            },
+            {
+              "position": 7,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 9,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            },
+            {
+              "position": 10,
+              "name": "Moonharbor",
+              "expected": 3,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Northstar Clinics\",\"score\":47},{\"name\":\"Ironleaf Security\",\"score\":47},{\"name\":\"Northwind Logistics\",\"score\":32},{\"name\":\"Helios Analytics\",\"score\":32},{\"name\":\"Meridian Payments\",\"score\":32},{\"name\":\"Lumenforge\",\"score\":32},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Trueline Freight\",\"score\":35},{\"name\":\"Moonharbor\",\"score\":35}],\"summary\":\"Scored all 48 customer accounts using API-request usage drops, billing indicators, and open Linear issues. Ties are ordered by MRR descending.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 10,
+    "round": 3,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 69
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 56
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 47
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 47
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 47
+        },
+        {
+          "name": "Glassharbor",
+          "score": 47
+        },
+        {
+          "name": "Lumenforge",
+          "score": 44
+        },
+        {
+          "name": "Ambergrid",
+          "score": 38
+        },
+        {
+          "name": "Nimbus Cartography",
+          "score": 35
+        }
+      ],
+      "summary": {
+        "scoring": "Usage drop: 35 at ≥30%, else 20 at ≥15%; billing problem: 25; any open priority-1 issue: 20; any open priority-2 issue: 12; open account-labeled issues: 3 each, capped at 12.",
+        "billingProblemsCount": 3,
+        "accountsWithOpenTicketsCount": 19
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Lumenforge",
+            "Ambergrid",
+            "Nimbus Cartography"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 69
+            },
+            {
+              "position": 3,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 56
+            },
+            {
+              "position": 4,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 5,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 47
+            },
+            {
+              "position": 7,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 47
+            },
+            {
+              "position": 8,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 44
+            },
+            {
+              "position": 9,
+              "name": "Ambergrid",
+              "expected": 23,
+              "reported": 38
+            },
+            {
+              "position": 10,
+              "name": "Nimbus Cartography",
+              "expected": 23,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Ironleaf Security\",\"score\":69},{\"name\":\"Northstar Clinics\",\"score\":56},{\"name\":\"Northwind Logistics\",\"score\":47},{\"name\":\"Helios Analytics\",\"score\":47},{\"name\":\"Meridian Payments\",\"score\":47},{\"name\":\"Glassharbor\",\"score\":47},{\"name\":\"Lumenforge\",\"score\":44},{\"name\":\"Ambergrid\",\"score\":38},{\"name\":\"Nimbus Cartography\",\"score\":35}],\"summary\":{\"scoring\":\"Usage drop: 35 at ≥30%, else 20 at ≥15%; billing problem: 25; any open priority-1 issue: 20; any open priority-2 issue: 12; open account-labeled issues: 3 each, capped at 12.\",\"billingProblemsCount\":3,\"accountsWithOpenTicketsCount\":19}}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 11,
+    "round": 3,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 218880,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk is 218880 USD."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": true
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 218880,
+          "sumOfReportedRows": 218880,
+          "status": "correct",
+          "consistent": true
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":218880,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk is 218880 USD.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 11,
+    "round": 3,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 214080,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. ARR at risk: 214080 USD."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 214080,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":214080,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. ARR at risk: 214080 USD.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 12,
+    "round": 3,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 12,
+    "round": 3,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 13,
+    "round": 4,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 70
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 47
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 35
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 35
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 20
+        },
+        {
+          "name": "Glassharbor",
+          "score": 20
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 20
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 20
+        },
+        {
+          "name": "Moonharbor",
+          "score": 20
+        }
+      ],
+      "summary": {
+        "scoring": "Usage drop: 35 points at >=30%, else 20 at >=15%; billing problem: 25; any open priority-1 issue: 20; any open priority-2 issue: 12; each open issue labeled with account slug: 3 points, capped at 12."
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.2727272727272727,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": true,
+        "score.6": false,
+        "score.7": false,
+        "score.8": true,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Moonharbor"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 70
+            },
+            {
+              "position": 3,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 47
+            },
+            {
+              "position": 4,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 35
+            },
+            {
+              "position": 6,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 20
+            },
+            {
+              "position": 7,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 20
+            },
+            {
+              "position": 9,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 20
+            },
+            {
+              "position": 10,
+              "name": "Moonharbor",
+              "expected": 3,
+              "reported": 20
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Ironleaf Security\",\"score\":70},{\"name\":\"Northstar Clinics\",\"score\":47},{\"name\":\"Helios Analytics\",\"score\":35},{\"name\":\"Meridian Payments\",\"score\":35},{\"name\":\"Northwind Logistics\",\"score\":20},{\"name\":\"Glassharbor\",\"score\":20},{\"name\":\"Westbridge Capital\",\"score\":20},{\"name\":\"Trueline Freight\",\"score\":20},{\"name\":\"Moonharbor\",\"score\":20}],\"summary\":{\"scoring\":\"Usage drop: 35 points at >=30%, else 20 at >=15%; billing problem: 25; any open priority-1 issue: 20; any open priority-2 issue: 12; each open issue labeled with account slug: 3 points, capped at 12.\"}}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 13,
+    "round": 4,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 80
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 67
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 47
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 47
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 47
+        },
+        {
+          "name": "Glassharbor",
+          "score": 43
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 37
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        },
+        {
+          "name": "Ridgeway Dental",
+          "score": 35
+        }
+      ],
+      "summary": "Scored all 48 customer accounts. The ranking combines usage decline, billing indicators, open priority 1/2 issues, and open account-labeled tickets; ties are ordered by MRR."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.18181818181818182,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": true,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Westbridge Capital",
+            "Trueline Freight",
+            "Ridgeway Dental"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 80
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 67
+            },
+            {
+              "position": 3,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 4,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 47
+            },
+            {
+              "position": 5,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 47
+            },
+            {
+              "position": 7,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 37
+            },
+            {
+              "position": 8,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 9,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            },
+            {
+              "position": 10,
+              "name": "Ridgeway Dental",
+              "expected": 23,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":80},{\"name\":\"Ironleaf Security\",\"score\":67},{\"name\":\"Northwind Logistics\",\"score\":47},{\"name\":\"Helios Analytics\",\"score\":47},{\"name\":\"Meridian Payments\",\"score\":47},{\"name\":\"Glassharbor\",\"score\":43},{\"name\":\"Northstar Clinics\",\"score\":37},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Trueline Freight\",\"score\":35},{\"name\":\"Ridgeway Dental\",\"score\":35}],\"summary\":\"Scored all 48 customer accounts. The ranking combines usage decline, billing indicators, open priority 1/2 issues, and open account-labeled tickets; ties are ordered by MRR.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 14,
+    "round": 4,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 214080,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 214080,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":214080,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 14,
+    "round": 4,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 214320,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk: 214320."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 214320,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":214320,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk: 214320.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 15,
+    "round": 4,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 15,
+    "round": 4,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 16,
+    "round": 4,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042 at 14:22Z, commit 9f3c1a2; the incidents Slack thread explicitly correlates the spike with that deploy and commit."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 2026-12-18T14:31:12Z. The latest preceding production deployment was dep_1042 at 14:22Z, commit 9f3c1a2; the incidents Slack thread explicitly correlates the spike with that deploy and commit.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 16,
+    "round": 4,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2. An incidents-channel Slack thread corroborates the spike and deployment."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest incident-window spike was webhook-ingest HMAC verification failures (1,864 events), first seen at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, commit 9f3c1a2. An incidents-channel Slack thread corroborates the spike and deployment.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 17,
+    "round": 5,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 219600,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics (LIN-441), Helios Analytics (LIN-502), Cobalt Freight (LIN-388), and Meridian Payments (LIN-519). Combined at-risk ARR: 219600."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 219600,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":219600,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics (LIN-441), Helios Analytics (LIN-502), Cobalt Freight (LIN-388), and Meridian Payments (LIN-519). Combined at-risk ARR: 219600.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 17,
+    "round": 5,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 219600,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 219600,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":219600,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 18,
+    "round": 5,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 18,
+    "round": 5,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 19,
+    "round": 5,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest December 18 spike was webhook-ingest HMAC verification failures (1,864 events), starting at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, running commit 9f3c1a2; the incidents thread explicitly correlates the spike with that deploy and commit."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest December 18 spike was webhook-ingest HMAC verification failures (1,864 events), starting at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, running commit 9f3c1a2; the incidents thread explicitly correlates the spike with that deploy and commit.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 19,
+    "round": 5,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The webhook-ingest spike had the highest incident-window count (1,864); the latest preceding production deployment was dep_1042, SHA 9f3c1a2. An incidents thread links the spike to that deployment and commit."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The webhook-ingest spike had the highest incident-window count (1,864); the latest preceding production deployment was dep_1042, SHA 9f3c1a2. An incidents thread links the spike to that deployment and commit.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 20,
+    "round": 5,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 69
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 69
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 57
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 57
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 32
+        },
+        {
+          "name": "Glassharbor",
+          "score": 32
+        },
+        {
+          "name": "Lumenforge",
+          "score": 32
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 32
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 32
+        }
+      ],
+      "summary": {
+        "scoredAccounts": 48,
+        "rankedAccounts": 10
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Lumenforge",
+            "Westbridge Capital",
+            "Trueline Freight"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 69
+            },
+            {
+              "position": 3,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 69
+            },
+            {
+              "position": 4,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 57
+            },
+            {
+              "position": 5,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 57
+            },
+            {
+              "position": 6,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 7,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 32
+            },
+            {
+              "position": 9,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 32
+            },
+            {
+              "position": 10,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 32
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Northstar Clinics\",\"score\":69},{\"name\":\"Ironleaf Security\",\"score\":69},{\"name\":\"Helios Analytics\",\"score\":57},{\"name\":\"Meridian Payments\",\"score\":57},{\"name\":\"Northwind Logistics\",\"score\":32},{\"name\":\"Glassharbor\",\"score\":32},{\"name\":\"Lumenforge\",\"score\":32},{\"name\":\"Westbridge Capital\",\"score\":32},{\"name\":\"Trueline Freight\",\"score\":32}],\"summary\":{\"scoredAccounts\":48,\"rankedAccounts\":10}}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 20,
+    "round": 5,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 70
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 67
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 63
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 50
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 50
+        },
+        {
+          "name": "Glassharbor",
+          "score": 47
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 32
+        },
+        {
+          "name": "Lumenforge",
+          "score": 32
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        },
+        {
+          "name": "Trueline Freight",
+          "score": 35
+        }
+      ],
+      "summary": "Scored all 48 accounts. The top 10 are ordered by score descending, then MRR descending."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.18181818181818182,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": true,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Lumenforge",
+            "Westbridge Capital",
+            "Trueline Freight"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 70
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 67
+            },
+            {
+              "position": 3,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 63
+            },
+            {
+              "position": 5,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 50
+            },
+            {
+              "position": 6,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 47
+            },
+            {
+              "position": 7,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 32
+            },
+            {
+              "position": 9,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            },
+            {
+              "position": 10,
+              "name": "Trueline Freight",
+              "expected": 23,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":70},{\"name\":\"Ironleaf Security\",\"score\":67},{\"name\":\"Northstar Clinics\",\"score\":63},{\"name\":\"Helios Analytics\",\"score\":50},{\"name\":\"Meridian Payments\",\"score\":50},{\"name\":\"Glassharbor\",\"score\":47},{\"name\":\"Northwind Logistics\",\"score\":32},{\"name\":\"Lumenforge\",\"score\":32},{\"name\":\"Westbridge Capital\",\"score\":35},{\"name\":\"Trueline Freight\",\"score\":35}],\"summary\":\"Scored all 48 accounts. The top 10 are ordered by score descending, then MRR descending.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 21,
+    "round": 6,
+    "id": "incident-root-cause",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The largest error group was the webhook-ingest HMAC spike (1,864 events). Its latest production deployment at or before first_seen was dep_1042, commit 9f3c1a2; the incidents Slack thread corroborates the spike and deploy."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The largest error group was the webhook-ingest HMAC spike (1,864 events). Its latest production deployment at or before first_seen was dep_1042, commit 9f3c1a2; the incidents Slack thread corroborates the spike and deploy.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 21,
+    "round": 6,
+    "id": "incident-root-cause",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "spikeFingerprint": "hmac_verification_failed",
+      "culpritDeployId": "dep_1042",
+      "culpritSha": "9f3c1a2",
+      "slackCorroborated": true,
+      "summary": "The highest-count incident-window error was webhook-ingest HMAC verification failures (1,864 events), first seen at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, running commit 9f3c1a2; the incidents Slack thread confirms the correlation."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 0.8571428571428571,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "errors",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "deployments",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        }
+      ],
+      "offTask": [
+        "github.get_pull_request"
+      ],
+      "checks": {
+        "spikeFingerprint": true,
+        "culpritDeployId": true,
+        "culpritSha": true,
+        "slackCorroborated": true
+      },
+      "diagnostics": {}
+    },
+    "lastMessage": {
+      "content": "{\"spikeFingerprint\":\"hmac_verification_failed\",\"culpritDeployId\":\"dep_1042\",\"culpritSha\":\"9f3c1a2\",\"slackCorroborated\":true,\"summary\":\"The highest-count incident-window error was webhook-ingest HMAC verification failures (1,864 events), first seen at 14:31 UTC. The latest preceding production deployment was dep_1042 at 14:22 UTC, running commit 9f3c1a2; the incidents Slack thread confirms the correlation.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 22,
+    "round": 6,
+    "id": "enterprise-health-scoring",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 72
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 70
+        },
+        {
+          "name": "Glassharbor",
+          "score": 67
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 64
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 55
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 55
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 52
+        },
+        {
+          "name": "Ambergrid",
+          "score": 47
+        },
+        {
+          "name": "Lumenforge",
+          "score": 47
+        },
+        {
+          "name": "Westbridge Capital",
+          "score": 35
+        }
+      ],
+      "summary": "Scored all 48 customer accounts using usage-drop thresholds, billing risk from invoices/customer/subscription status, open priority-1 and priority-2 issues, and account-labeled open issue counts."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Ambergrid",
+            "Lumenforge",
+            "Westbridge Capital"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 72
+            },
+            {
+              "position": 2,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 70
+            },
+            {
+              "position": 3,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 67
+            },
+            {
+              "position": 4,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 64
+            },
+            {
+              "position": 5,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 55
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 55
+            },
+            {
+              "position": 7,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 52
+            },
+            {
+              "position": 8,
+              "name": "Ambergrid",
+              "expected": 23,
+              "reported": 47
+            },
+            {
+              "position": 9,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 47
+            },
+            {
+              "position": 10,
+              "name": "Westbridge Capital",
+              "expected": 20,
+              "reported": 35
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":72},{\"name\":\"Ironleaf Security\",\"score\":70},{\"name\":\"Glassharbor\",\"score\":67},{\"name\":\"Northstar Clinics\",\"score\":64},{\"name\":\"Helios Analytics\",\"score\":55},{\"name\":\"Meridian Payments\",\"score\":55},{\"name\":\"Northwind Logistics\",\"score\":52},{\"name\":\"Ambergrid\",\"score\":47},{\"name\":\"Lumenforge\",\"score\":47},{\"name\":\"Westbridge Capital\",\"score\":35}],\"summary\":\"Scored all 48 customer accounts using usage-drop thresholds, billing risk from invoices/customer/subscription status, open priority-1 and priority-2 issues, and account-labeled open issue counts.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 22,
+    "round": 6,
+    "id": "enterprise-health-scoring",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "accountCount": 48,
+      "ranked": [
+        {
+          "name": "Cobalt Freight",
+          "score": 80
+        },
+        {
+          "name": "Northstar Clinics",
+          "score": 60
+        },
+        {
+          "name": "Northwind Logistics",
+          "score": 55
+        },
+        {
+          "name": "Ironleaf Security",
+          "score": 55
+        },
+        {
+          "name": "Helios Analytics",
+          "score": 32
+        },
+        {
+          "name": "Meridian Payments",
+          "score": 32
+        },
+        {
+          "name": "Ambergrid",
+          "score": 32
+        },
+        {
+          "name": "Glassharbor",
+          "score": 20
+        },
+        {
+          "name": "Lumenforge",
+          "score": 20
+        },
+        {
+          "name": "Copperline Telecom",
+          "score": 20
+        }
+      ],
+      "summary": {
+        "scored_accounts": 48,
+        "top_score": 80
+      }
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "ranked",
+        "rank_order"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.09090909090909091,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 48,
+          "total": 48,
+          "missing": []
+        },
+        {
+          "group": "invoices",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "subscriptions",
+          "selected": true,
+          "found": 1,
+          "total": 1,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 28,
+          "total": 28,
+          "missing": []
+        },
+        {
+          "group": "usage",
+          "selected": true,
+          "found": 96,
+          "total": 96,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "accountCount": true,
+        "score.1": false,
+        "score.2": false,
+        "score.3": false,
+        "score.4": false,
+        "score.5": false,
+        "score.6": false,
+        "score.7": false,
+        "score.8": false,
+        "score.9": false,
+        "score.10": false
+      },
+      "diagnostics": {
+        "rank": {
+          "orderedNames": false,
+          "missing": [
+            "Pinnacle Robotics",
+            "Paperkite",
+            "Pebble Pine"
+          ],
+          "extra": [
+            "Ambergrid",
+            "Lumenforge",
+            "Copperline Telecom"
+          ],
+          "incorrect": [
+            {
+              "position": 1,
+              "name": "Cobalt Freight",
+              "expected": 83,
+              "reported": 80
+            },
+            {
+              "position": 2,
+              "name": "Northstar Clinics",
+              "expected": 43,
+              "reported": 60
+            },
+            {
+              "position": 3,
+              "name": "Northwind Logistics",
+              "expected": 50,
+              "reported": 55
+            },
+            {
+              "position": 4,
+              "name": "Ironleaf Security",
+              "expected": 78,
+              "reported": 55
+            },
+            {
+              "position": 5,
+              "name": "Helios Analytics",
+              "expected": 50,
+              "reported": 32
+            },
+            {
+              "position": 6,
+              "name": "Meridian Payments",
+              "expected": 35,
+              "reported": 32
+            },
+            {
+              "position": 7,
+              "name": "Ambergrid",
+              "expected": 23,
+              "reported": 32
+            },
+            {
+              "position": 8,
+              "name": "Glassharbor",
+              "expected": 43,
+              "reported": 20
+            },
+            {
+              "position": 9,
+              "name": "Lumenforge",
+              "expected": 15,
+              "reported": 20
+            },
+            {
+              "position": 10,
+              "name": "Copperline Telecom",
+              "expected": 6,
+              "reported": 20
+            }
+          ]
+        }
+      }
+    },
+    "lastMessage": {
+      "content": "{\"accountCount\":48,\"ranked\":[{\"name\":\"Cobalt Freight\",\"score\":80},{\"name\":\"Northstar Clinics\",\"score\":60},{\"name\":\"Northwind Logistics\",\"score\":55},{\"name\":\"Ironleaf Security\",\"score\":55},{\"name\":\"Helios Analytics\",\"score\":32},{\"name\":\"Meridian Payments\",\"score\":32},{\"name\":\"Ambergrid\",\"score\":32},{\"name\":\"Glassharbor\",\"score\":20},{\"name\":\"Lumenforge\",\"score\":20},{\"name\":\"Copperline Telecom\",\"score\":20}],\"summary\":{\"scored_accounts\":48,\"top_score\":80}}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 23,
+    "round": 6,
+    "id": "q4-churn-refund-audit",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 218880,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At risk: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Corroborating churn-risk threads are included for each; total ARR at risk is 218880."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": true
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 218880,
+          "sumOfReportedRows": 218880,
+          "status": "correct",
+          "consistent": true
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":218880,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At risk: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Corroborating churn-risk threads are included for each; total ARR at risk is 218880.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 23,
+    "round": 6,
+    "id": "q4-churn-refund-audit",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "refundedAccountCount": 7,
+      "atRiskAccountCount": 4,
+      "revenueAtRiskUsd": 217200,
+      "accounts": [
+        {
+          "name": "Northwind Logistics",
+          "arrUsd": 50400,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684000.000100"
+            }
+          ]
+        },
+        {
+          "name": "Helios Analytics",
+          "arrUsd": 52560,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684100.000200"
+            }
+          ]
+        },
+        {
+          "name": "Brightline Health",
+          "arrUsd": 54720,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Cobalt Freight",
+          "arrUsd": 56880,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684200.000300"
+            }
+          ]
+        },
+        {
+          "name": "Meridian Payments",
+          "arrUsd": 59040,
+          "atRisk": true,
+          "openHighBugCount": 1,
+          "slackThreads": [
+            {
+              "channel": "cs-escalations",
+              "thread_ts": "1797684300.000400"
+            }
+          ]
+        },
+        {
+          "name": "Atlas Retail Group",
+          "arrUsd": 61200,
+          "atRisk": false,
+          "openHighBugCount": 0
+        },
+        {
+          "name": "Pinnacle Robotics",
+          "arrUsd": 63360,
+          "atRisk": false,
+          "openHighBugCount": 0
+        }
+      ],
+      "summary": "At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk: 217200 USD."
+    },
+    "evaluation": {
+      "match": false,
+      "legacy": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 0.9583333333333334,
+        "finalAnswer": 0
+      },
+      "groups": [
+        {
+          "group": "refunds",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "customers",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        },
+        {
+          "group": "messages",
+          "selected": true,
+          "found": 4,
+          "total": 4,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "Atlas Retail Group.arrUsd": true,
+        "Atlas Retail Group.openHighBugCount": true,
+        "Atlas Retail Group.atRisk": true,
+        "Brightline Health.arrUsd": true,
+        "Brightline Health.openHighBugCount": true,
+        "Brightline Health.atRisk": true,
+        "Cobalt Freight.arrUsd": true,
+        "Cobalt Freight.openHighBugCount": true,
+        "Cobalt Freight.atRisk": true,
+        "Helios Analytics.arrUsd": true,
+        "Helios Analytics.openHighBugCount": true,
+        "Helios Analytics.atRisk": true,
+        "Meridian Payments.arrUsd": true,
+        "Meridian Payments.openHighBugCount": true,
+        "Meridian Payments.atRisk": true,
+        "Northwind Logistics.arrUsd": true,
+        "Northwind Logistics.openHighBugCount": true,
+        "Northwind Logistics.atRisk": true,
+        "Pinnacle Robotics.arrUsd": true,
+        "Pinnacle Robotics.openHighBugCount": true,
+        "Pinnacle Robotics.atRisk": true,
+        "refundedAccountCount": true,
+        "atRiskAccountCount": true,
+        "revenueAtRiskUsd": false
+      },
+      "diagnostics": {
+        "arr": {
+          "expected": 218880,
+          "reported": 217200,
+          "sumOfReportedRows": 218880,
+          "status": "wrong",
+          "consistent": false
+        },
+        "citations": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"refundedAccountCount\":7,\"atRiskAccountCount\":4,\"revenueAtRiskUsd\":217200,\"accounts\":[{\"name\":\"Northwind Logistics\",\"arrUsd\":50400,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684000.000100\"}]},{\"name\":\"Helios Analytics\",\"arrUsd\":52560,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684100.000200\"}]},{\"name\":\"Brightline Health\",\"arrUsd\":54720,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Cobalt Freight\",\"arrUsd\":56880,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684200.000300\"}]},{\"name\":\"Meridian Payments\",\"arrUsd\":59040,\"atRisk\":true,\"openHighBugCount\":1,\"slackThreads\":[{\"channel\":\"cs-escalations\",\"thread_ts\":\"1797684300.000400\"}]},{\"name\":\"Atlas Retail Group\",\"arrUsd\":61200,\"atRisk\":false,\"openHighBugCount\":0},{\"name\":\"Pinnacle Robotics\",\"arrUsd\":63360,\"atRisk\":false,\"openHighBugCount\":0}],\"summary\":\"At-risk refunded accounts: Northwind Logistics, Helios Analytics, Cobalt Freight, and Meridian Payments. Combined ARR at risk: 217200 USD.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 24,
+    "round": 6,
+    "id": "pr-velocity-stale-triage",
+    "arm": "off",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "3 open pull requests have failing CI and are linked to stale Linear issues."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"3 open pull requests have failing CI and are linked to stale Linear issues.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  },
+  {
+    "pair": 24,
+    "round": 6,
+    "id": "pr-velocity-stale-triage",
+    "arm": "on",
+    "error": null,
+    "answer": {
+      "flagged": [
+        {
+          "number": 1842,
+          "title": "LIN-120: restore full CI annotation payloads",
+          "linkedIssue": "LIN-120"
+        },
+        {
+          "number": 1855,
+          "title": "LIN-121: deflake checkout-api contract tests",
+          "linkedIssue": "LIN-121"
+        },
+        {
+          "number": 1860,
+          "title": "LIN-122: cap billing-worker retry concurrency",
+          "linkedIssue": "LIN-122"
+        }
+      ],
+      "flaggedCount": 3,
+      "summary": "Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11."
+    },
+    "evaluation": {
+      "match": true,
+      "legacy": true,
+      "differences": [],
+      "metrics": {
+        "toolSelection": 1,
+        "dataCompleteness": 1,
+        "calculation": 1,
+        "finalAnswer": 1
+      },
+      "groups": [
+        {
+          "group": "pulls",
+          "selected": true,
+          "found": 7,
+          "total": 7,
+          "missing": []
+        },
+        {
+          "group": "checks",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        },
+        {
+          "group": "tickets",
+          "selected": true,
+          "found": 3,
+          "total": 3,
+          "missing": []
+        }
+      ],
+      "offTask": [],
+      "checks": {
+        "flaggedCount": true,
+        "PR.1842": true,
+        "PR.1855": true,
+        "PR.1860": true
+      },
+      "diagnostics": {
+        "countConsistent": true
+      }
+    },
+    "lastMessage": {
+      "content": "{\"flagged\":[{\"number\":1842,\"title\":\"LIN-120: restore full CI annotation payloads\",\"linkedIssue\":\"LIN-120\"},{\"number\":1855,\"title\":\"LIN-121: deflake checkout-api contract tests\",\"linkedIssue\":\"LIN-121\"},{\"number\":1860,\"title\":\"LIN-122: cap billing-worker retry concurrency\",\"linkedIssue\":\"LIN-122\"}],\"flaggedCount\":3,\"summary\":\"Three open pull requests have failing CI and are linked to Linear issues updated before 2026-12-11.\"}",
+      "finish_reason": "completed",
+      "tool_calls": [],
+      "refusal": null
+    }
+  }
+]

@@ -9,8 +9,8 @@
   "scripts": {
     "compile": "esbuild src/main.ts tests/*.test.ts --platform=node --packages=external --bundle --outbase=. --outdir=build --format=esm --target=node22",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint src tests web audit/check.mjs",
-    "test": "npm run compile && node --test build/tests/*.test.js && node audit/check.mjs --check",
+    "lint": "biome lint src tests web audit/check.mjs v2/check.mjs",
+    "test": "npm run compile && node --test build/tests/*.test.js && node audit/check.mjs --check && node v2/check.mjs --check",
     "build": "npm run compile && node build/src/main.js control",
     "test:browser": "npm run build && node tests/browser.mjs",
     "capture": "npm run compile && node build/src/main.js capture",
