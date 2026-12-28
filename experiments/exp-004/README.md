@@ -2,6 +2,14 @@
 
 Does prompt caching reduce the cost of completing an MCP task without losing correct answers?
 
+**[Final result](v2/README.md) · `9147b30`.** With the Slack date filter fixed, Cache on cost $0.02474187 and Cache off cost $0.06103990. The saving was **59.5%**. On cost less in 23 of 24 pairs and finished faster in 10. On scored 14/24 and Off scored 12/24. The two extra passes came from the same refund calculation. The evidence supports lower cost on this workload. Speed and accuracy gains remain unproven.
+
+[Final replay](v2/replay.html) · [Final answers](v2/answers.json) · [All 191 requests](v2/turns.csv) · [Final protocol](v2/PLAN.md) · [Control](v2/control/README.md) · [Verify](v2/check.mjs)
+
+Run `node v2/check.mjs --check` from this directory with Node.js 22 or later to verify the final capture without API access. See [all measurement stages](../../history/README.md) for the full provenance.
+
+## Original pilot and correction
+
 **[Pilot audit](audit/README.md).** The On agent requested tools in 81 batches and Off in 60. This explains 104 vs 84 model turns after counting final answers. We found a Slack date filter bug in five pairs, including one missed answer. The original model decisions and scores remain available in the [pair ledger](audit/pairs.csv).
 
 **Observed pilot.** With caching, estimated model cost fell 56.7% from $0.0554039 to $0.0240055. Each arm answered 12/24 correctly. Median task time increased from 4.20 s to 5.28 s. On was cheaper in 23 pairs and faster in eight. The agents took different paths, so this pilot cannot isolate how caching affects request latency or establish equal accuracy.

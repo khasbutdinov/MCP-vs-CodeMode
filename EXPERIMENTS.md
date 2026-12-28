@@ -2,9 +2,9 @@
 
 [Source review](experiments/exp-002/LITERATURE.md) · [EXP-002 findings in context](experiments/exp-002/COMPARISON.md)
 
-[All 136 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [EXP-004](experiments/exp-004/README.md) · [Latest interactive replay](experiments/exp-004/pilot/replay.html)
+[All 160 paired observations in CSV](EXPERIMENTS.csv) · [Stage and Git audit](history/README.md) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [EXP-004](experiments/exp-004/README.md) · [Latest interactive replay](experiments/exp-004/v2/replay.html)
 
-Thirteen recorded OpenAI batches across four studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
+Fourteen recorded OpenAI batches across four studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
 
 ## EXP-001 · Where should intermediate data be processed?
 
@@ -12,8 +12,8 @@ Classic gave the model direct tool access. Code Mode let it discover tools and r
 
 | Stage | Commit | Change | Observed result |
 | --- | --- | --- | --- |
-| Untyped stubs | `06ab081` | Initial Code Mode discovery compared with Classic | The two answers agreed in 0/8 pairs under the early comparator. No independent correctness score. |
-| Typed stubs | `972f1dd` | Return types added to the tool interfaces | Agreement remained 0/8 under the early comparator. The run still could not identify which answer was correct. |
+| [Untyped stubs](history/exp-001-untyped.json) | `06ab081` | Initial Code Mode discovery compared with Classic | The two answers agreed in 0/8 pairs under the early comparator. No independent correctness score. |
+| [Typed stubs](history/exp-001-typed.json) | `972f1dd` | Return types added to the tool interfaces | Agreement remained 0/8 under the early comparator. The run still could not identify which answer was correct. |
 | Independent scoring | `742ecd2` | Revised discovery and shared scenario specifications. Checked structured fields against the dataset. | Classic matched 4/8 and Code Mode 6/8. Both missed the refund audit twice. Code Mode alone passed the ranking task twice. |
 
 [Final EXP-001 measurements](experiments/exp-001/results.json) moved into this directory at `1355bd2`. For earlier snapshots use `git show 06ab081:results.json` and `git show 972f1dd:results.json` in a checkout with history. The CSV preserves their per-pair metrics for offline readers. Agreement between two answers cannot establish correctness.
@@ -54,6 +54,10 @@ The [V2 replay](experiments/exp-003/v2/replay.html) and [traces](experiments/exp
 
 ## EXP-004 · Does prompt caching reduce the cost of MCP tasks?
 
+**[Final replication](experiments/exp-004/v2/README.md) · `9147b30`.** The [plan and control](experiments/exp-004/v2/PLAN.md) at `d3ca1a6` retained the original schedule and corrected the Slack date filter. All 48 attempts ran. Off matched 12/24 for $0.06103990. On matched 14/24 for $0.02474187. The saving was **59.5%** and the combined estimate was $0.08578177. The two extra matches came from the refund audit. Both arms passed all incident and PR pairs. Both missed all health rankings.
+
+On read 80.1% of input tokens from cache and made 97 requests to Off's 94. On cost less in 23 pairs, finished faster in 10 and had a median paired time change of +342 ms. The cost saving held at 55.4% after excluding the one pair with an Off token limit. Lower cost replicated across the two batches. A speed or accuracy benefit remains uncertain. [Replay](experiments/exp-004/v2/replay.html) · [Answers](experiments/exp-004/v2/answers.json) · [Usage](experiments/exp-004/v2/turns.csv) · [Diagnostics](experiments/exp-004/v2/diagnostics.json)
+
 The [plan](experiments/exp-004/PLAN.md) at `220bd18` compares implicit caching against explicit mode without breakpoints. Both arms use the same four questions and 32 MCP tools. The [offline control](experiments/exp-004/control/README.md) checked 24 pairs and 180 local tool calls. Scripted observations are excluded from the paid CSV.
 
 **[Completed paid pilot](experiments/exp-004/pilot/README.md) · `2fb0aaf`.** Across six rounds on GPT-6 Luna, both arms matched 12/24 references. Estimated cost fell from $0.0554039 with caching off to $0.0240055 with caching on, a 56.7% saving. The median rose from 4.20 s to 5.28 s. On was cheaper in 23 pairs and faster in eight. The combined estimate was $0.0794094 against a $1 cap. One On attempt hit the token allowance.
@@ -66,6 +70,6 @@ Off returned zero reads and writes on 84 requests. On read 528,080 input tokens 
 
 Open [Original](experiments/exp-002/pilot/replay.html), [Hard first](experiments/exp-002/hard/pilot/replay.html), [Hard repaired](experiments/exp-002/hard/rerun/replay.html), [Hard 40](experiments/exp-002/hard/turns-40/replay.html) or [Medium](experiments/exp-002/medium/replay.html) as a local HTML file. Replays do not make paid requests. The [original pilot notes](experiments/exp-002/pilot/README.md) explain why V1 and V2 are diagnostics.
 
-Each CSV row identifies a batch, source commit and pair. `start_utc` is the saved capture timestamp. `AB` means A went first. A blank means unrecorded or inapplicable. In the first two EXP-001 batches, only `agreement` is available for scoring. For EXP-002, `a_match` and `b_match` compare with the reference. Model request counts include every specialist. An empty differing-fields cell can accompany a failed attempt. Check the match and terminal error columns together. The CSV omits messages, credentials, tool arguments and raw model answers.
+Each CSV row identifies a batch, result commit and pair. `start_utc` is the saved capture timestamp. `AB` means A went first. A blank means unrecorded or inapplicable. In the first two EXP-001 batches, only `agreement` is available for scoring. For EXP-002, `a_match` and `b_match` compare with the reference. Model request counts include every specialist. An empty differing-fields cell can accompany a failed attempt. Check the match and terminal error columns together. The CSV omits messages, credentials, tool arguments and raw model answers.
 
 For each future batch, freeze the question, reference, comparison rule, run order and cap before spending money. Record all attempted runs and changes to the runner. Add the measurement commit, limits, observed outcome, interpretation and limitations to this history. Preserve earlier results when fixing a bug.
