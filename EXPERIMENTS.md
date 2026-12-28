@@ -2,9 +2,9 @@
 
 [Source review](experiments/exp-002/LITERATURE.md) · [EXP-002 findings in context](experiments/exp-002/COMPARISON.md)
 
-[All 64 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [Latest interactive replay](experiments/exp-002/medium/replay.html)
+[All 88 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [Latest interactive replay](experiments/exp-003/pilot/replay.html)
 
-Ten recorded OpenAI batches across two studies as of December 27, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted HTTP controls are separate from paid observations.
+Eleven recorded OpenAI batches across three studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
 
 ## EXP-001 · Where should intermediate data be processed?
 
@@ -36,7 +36,13 @@ The original and hard batches each ran one pair per question per configuration. 
 
 ## EXP-003 · When does searching for tools pay off?
 
-The [protocol](experiments/exp-003/PLAN.md) and runner at `8544164` keep one agent, identical task rules and a common MCP catalog. The [offline check](experiments/exp-003/control/README.md) covers 24 pairs across six sizes, with 48 scripted matches and zero provider calls. At 32 tools the script used 18.8% fewer estimated tokens overall with discovery, but used 120 more on account health. The [replay](experiments/exp-003/control/replay.html) shows the extra search turn. The live crossover is open. These control rows stay outside the paid CSV.
+The [protocol](experiments/exp-003/PLAN.md) and runner at `8544164` keep one agent, identical task rules and a common MCP catalog. The [offline check](experiments/exp-003/control/README.md) at `7faf0e9` covers 24 scripted pairs and stays outside the paid CSV. At 32 tools the script estimated 18.8% fewer tokens with discovery. The live pilot recorded 4.6% more at that size.
+
+**[Paid pilot](experiments/exp-003/pilot/README.md) · `4151371`.** We ran the four original questions once per arm at 12, 16, 24, 32, 64 and 96 tools. Static matched 12/24 and Dynamic matched 11/24. Both missed every refund audit and account health task. At 24 tools Dynamic missed the incident's Slack confirmation. The [replay](experiments/exp-003/pilot/replay.html) shows the search and the three channel history calls.
+
+Dynamic first met the sustained token rule at 64 tools. It used 64.7% fewer tokens there and 47.2% fewer at 96, with two correct answers per arm at both sizes. The larger catalogs included APIs in unrelated domains. Static had a lower median time at every size and was faster in all 11 pairs with two correct answers. We observed no joint crossover.
+
+All 182 requests returned usage. The [archive](experiments/exp-003/pilot/study.json) retains 39 recoverable MCP errors, all in Dynamic, and zero terminal errors. Estimated cost was $0.50340 with recorded cache hits and $0.72277 at full rates against the $2 guard. In the CSV, `pilot-12-tools` through `pilot-96-tools` identify the catalog sizes within one paid batch. A is Static, B is Dynamic and the pair number is the capture order. MCP counts exclude local discovery searches. The [attempt log](experiments/exp-003/pilot/runs.csv) lists those searches separately.
 
 ## Reading the archive
 

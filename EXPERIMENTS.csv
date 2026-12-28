@@ -63,3 +63,27 @@ EXP-002,medium,60715bc,13,2026-12-27T18:17:46.426Z,medium-renewal-review,AB,40,D
 EXP-002,medium,60715bc,14,2026-12-27T18:18:02.930Z,medium-renewal-lists,BA,40,Direct MCP,A2A + MCP,,False,5845,21326,18176,770,3,13,0,,issueSlugs | seatSlugs,False,11485,19561,6528,2676,10,30,3,,issueSlugs
 EXP-002,medium,60715bc,15,2026-12-27T18:18:20.279Z,medium-release-gaps,BA,40,Direct MCP,A2A + MCP,,True,5830,15506,10112,571,4,16,0,,,False,16409,30906,13184,2700,17,39,4,,unacknowledged | acknowledgedCount
 EXP-002,medium,60715bc,16,2026-12-27T18:18:42.543Z,medium-release-lists,AB,40,Direct MCP,A2A + MCP,,False,3797,10122,5888,320,3,9,0,,staleIssues,False,7429,10652,1664,1062,9,11,3,,staleIssues
+EXP-003,pilot-12-tools,4151371,1,2026-12-28T01:47:58.573Z,q4-churn-refund-audit,AB,20,Static,Dynamic,,False,8366.136,22051,10112,656,3,11,0,,revenueAtRiskUsd,False,10034.597,27055,17024,860,5,17,0,,atRiskAccountCount | revenueAtRiskUsd | accounts
+EXP-003,pilot-16-tools,4151371,2,2026-12-28T01:48:17.063Z,pr-velocity-stale-triage,AB,20,Static,Dynamic,,True,4915.475,7866,3840,415,3,13,0,,,True,5948.399,6430,2816,374,4,8,0,,
+EXP-003,pilot-24-tools,4151371,3,2026-12-28T01:48:27.972Z,incident-root-cause,BA,20,Static,Dynamic,,True,4264.451,7833,4480,336,3,4,0,,,False,9408.212,7344,3584,543,5,6,0,,slackCorroborated
+EXP-003,pilot-32-tools,4151371,4,2026-12-28T01:48:41.690Z,enterprise-health-scoring,BA,20,Static,Dynamic,,False,7341.732,22773,8320,393,3,6,0,,ranked,False,7438.988,22989,6144,343,5,4,0,,accountCount | ranked
+EXP-003,pilot-64-tools,4151371,5,2026-12-28T01:48:56.533Z,q4-churn-refund-audit,AB,20,Static,Dynamic,,False,7898.484,39425,27648,563,5,9,0,,refundedAccountCount | revenueAtRiskUsd | accounts,False,6932.246,10516,4992,608,4,10,0,,atRiskAccountCount | revenueAtRiskUsd | accounts
+EXP-003,pilot-96-tools,4151371,6,2026-12-28T01:49:11.432Z,pr-velocity-stale-triage,AB,20,Static,Dynamic,,True,5480.386,20334,5760,434,3,13,0,,,True,6378.344,6344,2688,373,4,8,0,,
+EXP-003,pilot-16-tools,4151371,7,2026-12-28T01:49:23.335Z,incident-root-cause,BA,20,Static,Dynamic,,True,4596.802,6882,3840,385,3,5,0,,,True,5753.476,6067,1920,397,4,5,0,,
+EXP-003,pilot-24-tools,4151371,8,2026-12-28T01:49:33.723Z,enterprise-health-scoring,AB,20,Static,Dynamic,,False,9832.02,30590,7552,1001,4,26,0,,ranked,False,5220.335,19397,9600,364,4,7,0,,ranked
+EXP-003,pilot-32-tools,4151371,9,2026-12-28T01:49:48.747Z,q4-churn-refund-audit,AB,20,Static,Dynamic,,False,10350.754,21027,13952,1152,5,26,0,,revenueAtRiskUsd,False,10388.502,31377,14720,1025,6,20,0,,revenueAtRiskUsd
+EXP-003,pilot-64-tools,4151371,10,2026-12-28T01:50:09.531Z,pr-velocity-stale-triage,BA,20,Static,Dynamic,,True,5096.128,15168,8704,415,3,13,0,,,True,5739.735,6346,2688,374,4,8,0,,
+EXP-003,pilot-96-tools,4151371,11,2026-12-28T01:50:20.417Z,incident-root-cause,BA,20,Static,Dynamic,,True,5286.161,20033,6656,392,3,5,0,,,True,5672.172,5148,1536,371,4,5,0,,
+EXP-003,pilot-12-tools,4151371,12,2026-12-28T01:50:31.397Z,pr-velocity-stale-triage,BA,20,Static,Dynamic,,True,3823.919,7004,1280,341,3,8,0,,,True,5687.034,7698,3840,389,4,8,0,,
+EXP-003,pilot-24-tools,4151371,13,2026-12-28T01:50:40.947Z,q4-churn-refund-audit,BA,20,Static,Dynamic,,False,6606.7,28556,11648,624,4,9,0,,revenueAtRiskUsd,False,5688.425,20168,10240,565,4,6,0,,revenueAtRiskUsd
+EXP-003,pilot-32-tools,4151371,14,2026-12-28T01:50:53.281Z,pr-velocity-stale-triage,BA,20,Static,Dynamic,,True,4833.616,9984,5376,415,3,13,0,,,True,6331.213,6097,1664,373,4,8,0,,
+EXP-003,pilot-64-tools,4151371,15,2026-12-28T01:51:04.487Z,incident-root-cause,AB,20,Static,Dynamic,,True,4468.64,14142,8704,333,3,4,0,,,True,5748.497,5461,1792,367,4,4,0,,
+EXP-003,pilot-96-tools,4151371,16,2026-12-28T01:51:14.765Z,enterprise-health-scoring,AB,20,Static,Dynamic,,False,3661.219,30660,5888,413,2,6,0,,ranked,False,5753.977,21534,1152,361,4,7,0,,accountCount | ranked
+EXP-003,pilot-12-tools,4151371,17,2026-12-28T01:51:24.223Z,incident-root-cause,AB,20,Static,Dynamic,,True,3775.085,6051,3328,339,3,4,0,,,True,5091.492,5757,1792,374,4,4,0,,
+EXP-003,pilot-16-tools,4151371,18,2026-12-28T01:51:33.128Z,enterprise-health-scoring,AB,20,Static,Dynamic,,False,4287.055,20655,1792,293,3,6,0,,ranked,False,7780.725,43106,1024,1314,4,53,0,,ranked
+EXP-003,pilot-32-tools,4151371,19,2026-12-28T01:51:45.238Z,incident-root-cause,AB,20,Static,Dynamic,,True,4392.699,8958,2304,330,3,4,0,,,True,7155.641,5461,3584,372,4,4,0,,
+EXP-003,pilot-64-tools,4151371,20,2026-12-28T01:51:56.831Z,enterprise-health-scoring,BA,20,Static,Dynamic,,False,6699.315,37028,23936,349,4,7,0,,ranked,False,8367.429,13639,5632,652,4,20,0,,accountCount | ranked
+EXP-003,pilot-96-tools,4151371,21,2026-12-28T01:52:11.958Z,q4-churn-refund-audit,BA,20,Static,Dynamic,,False,8948.667,38277,20608,1109,5,26,0,,revenueAtRiskUsd,False,6636.426,24511,11776,284,4,5,0,,refundedAccountCount | atRiskAccountCount | revenueAtRiskUsd | accounts
+EXP-003,pilot-12-tools,4151371,22,2026-12-28T01:52:27.580Z,enterprise-health-scoring,BA,20,Static,Dynamic,,False,3984.232,16649,0,241,3,4,0,,ranked,False,4306.153,13189,1792,406,3,2,0,,ranked
+EXP-003,pilot-16-tools,4151371,23,2026-12-28T01:52:35.911Z,q4-churn-refund-audit,BA,20,Static,Dynamic,,False,6482.64,25006,12800,670,4,11,0,,revenueAtRiskUsd,False,10230.106,28863,8192,969,5,23,0,,atRiskAccountCount | revenueAtRiskUsd | accounts
+EXP-003,pilot-24-tools,4151371,24,2026-12-28T01:52:52.670Z,pr-velocity-stale-triage,AB,20,Static,Dynamic,,True,4250.896,8859,4608,415,3,13,0,,,True,5064.488,6164,1664,464,4,13,0,,
