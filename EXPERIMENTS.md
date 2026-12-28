@@ -36,6 +36,8 @@ The original and hard batches each ran one pair per question per configuration. 
 
 ## EXP-003 · When does searching for tools pay off?
 
+**Completed pilot · [Final finding](experiments/exp-003/README.md#final-finding).** Across two paid batches of 24 pairs each, Dynamic used fewer total tokens in both. Neither batch established a sustained gain in both tokens and median time at equal or better accuracy. The 64-tool threshold for token savings at comparable accuracy in the first batch did not hold in V2.
+
 The [protocol](experiments/exp-003/PLAN.md) and runner at `8544164` keep one agent, identical task rules and a common MCP catalog. The [offline check](experiments/exp-003/control/README.md) at `7faf0e9` covers 24 scripted pairs and stays outside the paid CSV. At 32 tools the script estimated 18.8% fewer tokens with discovery. The live pilot recorded 4.6% more at that size.
 
 **[Paid pilot](experiments/exp-003/pilot/README.md) · `4151371`.** We ran the four original questions once per arm at 12, 16, 24, 32, 64 and 96 tools. Static matched 12/24 and Dynamic matched 11/24. Both missed every refund audit and account health task. At 24 tools Dynamic missed the incident's Slack confirmation. The [replay](experiments/exp-003/pilot/replay.html) shows the search and the three channel history calls.

@@ -4,6 +4,17 @@ At what catalog size does an agent benefit from finding tools on demand? Both ar
 
 [Paid pilot](pilot/README.md) · [Live results replay](pilot/replay.html) · [Study plan](PLAN.md) · [Scripted control](control/README.md) · [Control replay](control/replay.html)
 
+## Final finding
+
+**Pilot complete.** Dynamic used fewer tokens overall in both paid batches. Across the six tested catalog sizes, neither batch established a size from which Dynamic consistently used fewer tokens, finished faster and matched or exceeded Static's accuracy.
+
+| Batch | Static correct | Dynamic correct | Dynamic token savings | Median time, Static / Dynamic |
+| --- | ---: | ---: | ---: | ---: |
+| [First pilot](pilot/README.md) | 12/24 | 11/24 | 24.0% | 5.01 s / 6.14 s |
+| [V2 rerun](v2/README.md) | 12/24 | 10/24 | 38.3% | 6.68 s / 6.95 s |
+
+In the first pilot, 64 tools met the token and accuracy rule. In V2, Dynamic missed the incident fingerprint at both 64 and 96 tools. Each batch tested four questions once per size and arm. V2 corrected the evidence and clarified the answer requirements, so we report the batches separately. These observations do not establish a general cutoff for switching to discovery.
+
 ## V2 paid rerun
 
 [Results and all 24 pairs](v2/README.md) · [Interactive replay](v2/replay.html) · [Answers](v2/answers.json) · [Attempt CSV](v2/runs.csv) · [Assistant messages and traces](v2/study.json) · [Frozen protocol](v2/PLAN.md)
