@@ -34,6 +34,10 @@ Direct MCP gives one agent 32 tools. A2A + MCP adds a coordinator and five speci
 
 The original and hard batches each ran one pair per question per configuration. Medium repeated four distinct questions four times. The proposed 40-pair main study on the original questions is still outstanding. None of these pilots enters its results.
 
+## EXP-003 · When does searching for tools pay off?
+
+The [protocol](experiments/exp-003/PLAN.md) and runner at `8544164` keep one agent, identical task rules and a common MCP catalog. The [offline check](experiments/exp-003/control/README.md) covers 24 pairs across six sizes, with 48 scripted matches and zero provider calls. At 32 tools the script used 18.8% fewer estimated tokens overall with discovery, but used 120 more on account health. The [replay](experiments/exp-003/control/replay.html) shows the extra search turn. The live crossover is open. These control rows stay outside the paid CSV.
+
 ## Reading the archive
 
 Open [Original](experiments/exp-002/pilot/replay.html), [Hard first](experiments/exp-002/hard/pilot/replay.html), [Hard repaired](experiments/exp-002/hard/rerun/replay.html), [Hard 40](experiments/exp-002/hard/turns-40/replay.html) or [Medium](experiments/exp-002/medium/replay.html) as a local HTML file. Replays do not make paid requests. The [original pilot notes](experiments/exp-002/pilot/README.md) explain why V1 and V2 are diagnostics.

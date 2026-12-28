@@ -8,7 +8,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | --- | --- | --- |
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
 | [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [Original](experiments/exp-002/pilot/README.md) · [Medium](experiments/exp-002/medium/README.md) · [Hard](experiments/exp-002/hard/README.md) · [Latest replay](experiments/exp-002/medium/replay.html) |
-| [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [Pilot protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/README.md) |
+| [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [Pilot protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/control/README.md) · [Replay](experiments/exp-003/control/replay.html) |
 | [EXP-004](experiments/exp-004/) | To be defined | Reserved |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |
 

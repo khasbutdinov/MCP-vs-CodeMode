@@ -2,7 +2,7 @@
 
 At what catalog size does an agent benefit from finding tools on demand? Both arms solve the same four questions with the same MCP tools. Static receives the entire catalog on every tool-enabled turn. Dynamic starts with one search function and keeps the schemas it finds.
 
-[Study plan](PLAN.md) · [Questions and rules](../exp-001/src/lib/scenarios/) · [Catalog and search](src/catalog.ts) · [Run order and scoring summary](src/study.ts)
+[Offline replay](control/replay.html) · [Control measurements](control/README.md) · [Study plan](PLAN.md) · [Questions and rules](../exp-001/src/lib/scenarios/) · [Catalog and search](src/catalog.ts) · [Run order and scoring summary](src/study.ts)
 
 ## Run the free control
 
