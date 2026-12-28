@@ -1,6 +1,7 @@
 import { limits, model, type Provider, price, maxRunUsd } from "../../exp-002/src/contract";
 import { connect, sizes, topK } from "./catalog";
 import { type Mode, type Run, run, topics } from "./run";
+import { metricKeys } from "./v2/grading";
 
 export const plan = {
   study: "EXP-003",
@@ -26,7 +27,7 @@ export const schedule = topics.flatMap((_, block) =>
 
 export type Study = {
   kind: "live" | "control";
-  plan: typeof plan;
+  plan: typeof plan & { version?: "v2" };
   runs: Run[];
   startedAt: string;
   budgetUsd?: number;
@@ -39,12 +40,13 @@ export async function sweep(
   revision: string,
   cap?: number,
   save?: (study: Study) => void,
+  v2 = false,
 ) {
   const live = provider.mode === "live";
   if (live && (!cap || !Number.isFinite(cap) || cap <= 0 || !save)) throw Error("Missing capture settings");
   const study: Study = {
     kind: live ? "live" : "control",
-    plan,
+    plan: v2 ? { ...plan, version: "v2" } : plan,
     runs: [],
     startedAt: new Date().toISOString(),
     revision,
@@ -54,7 +56,7 @@ export async function sweep(
   let spent = 0;
   for (const { size, id, order } of schedule) {
     if (live && !enoughBudget(spent, cap ?? 0)) throw Error("Budget cannot cover another complete pair.");
-    const gateway = await connect(size);
+    const gateway = await connect(size, v2);
     try {
       for (const mode of order) {
         const row = await run(gateway, provider, mode, id);
@@ -81,12 +83,20 @@ function median(values: number[]) {
   const a = values.toSorted((a, b) => a - b);
   return (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2;
 }
+export function meanScores(rows: Run[]) {
+  return Object.fromEntries(
+    metricKeys.map((k) => [k, rows.reduce((s, r) => s + (r.evaluation?.metrics[k] ?? 0), 0) / rows.length]),
+  );
+}
 export function metrics(rows: Run[]) {
   const usage = rows.map((row) => row.usage ?? row.proxy);
   const input = usage.reduce((sum, val) => sum + (val?.input ?? 0), 0);
   const output = usage.reduce((sum, val) => sum + (val?.output ?? 0), 0);
   return {
     matches: rows.filter((r) => r.match).length,
+    ...(rows.every((r) => r.evaluation)
+      ? { scores: meanScores(rows), legacyMatches: rows.filter((r) => r.evaluation?.legacy).length }
+      : {}),
     n: rows.length,
     input,
     output,
@@ -110,6 +120,7 @@ export function summarize(data: Study) {
         r.id === id &&
         r.size === size &&
         r.mode === mode &&
+        (data.plan.version === "v2" ? !!r.evaluation && !(!r.answer && r.match) : !r.evaluation) &&
         (live ? !!r.usage && !r.proxy : !!r.proxy && !r.usage)
       );
     });

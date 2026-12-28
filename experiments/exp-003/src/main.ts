@@ -44,6 +44,15 @@ function render(data: Study, path: string) {
 }
 const [cmd, ...args] = process.argv.slice(2);
 switch (cmd) {
+  case "control-v2":
+    render(await sweep(control, revision(), undefined, undefined, true), "build/v2");
+    break;
+  case "capture-v2":
+    render(await capture(args, revision(), true), "captures/v2/report");
+    break;
+  case "report-v2":
+    render(JSON.parse(readFileSync("captures/v2/study.json", "utf8")), "captures/v2/report");
+    break;
   case "demo":
   case "build":
     render(await sweep(control, revision()), "build");

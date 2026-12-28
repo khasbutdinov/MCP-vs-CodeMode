@@ -5,6 +5,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprot
 import { Ajv } from "ajv";
 import { executeTool } from "../../exp-001/src/lib/tools/registry";
 import { Failure, type Obj, type Tool, schemas } from "../../exp-002/src/contract";
+import { correctedSchema, readV2 } from "./v2/fixtures";
 
 export const sizes = [12, 16, 24, 32, 64, 96];
 export const topK = 6;
@@ -138,8 +139,8 @@ export function makeSearch(tools: Tool[]) {
 }
 
 export type Gateway = Awaited<ReturnType<typeof connect>>;
-export async function connect(size: number) {
-  const tools = catalog(size);
+export async function connect(size: number, v2 = false) {
+  const tools = v2 ? catalog(size).map(correctedSchema) : catalog(size);
   const ajv = new Ajv();
   const validators = new Map(tools.map((t) => [t.name, ajv.compile(t.inputSchema)]));
   const server = new Server({ name: "exp003-tools", version: "1.0.0" }, { capabilities: { tools: {} } });
@@ -154,7 +155,7 @@ export async function connect(size: number) {
       ? { ok: false as const, error: "Invalid tool or arguments" }
       : read
         ? { ok: true as const, data: read(args) }
-        : executeTool(name, args);
+        : (v2 ? readV2 : executeTool)(name, args);
     return {
       content: [{ type: "text", text: JSON.stringify(result.ok ? result.data : { error: result.error }) }],
       isError: !result.ok,
@@ -167,6 +168,7 @@ export async function connect(size: number) {
   const listed: Tool[] = (await client.listTools()).tools;
   return {
     tools: listed,
+    v2,
     search: makeSearch(listed),
     async call(name: string, args: Obj, signal: AbortSignal) {
       const reply = await client.callTool({ name, arguments: args }, undefined, { signal });

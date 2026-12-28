@@ -5,6 +5,7 @@ import type { ScenarioId } from "../../exp-001/src/lib/types";
 import {
   type Call,
   type Context,
+  type Obj,
   type Exchange,
   Failure,
   failureCode,
@@ -17,6 +18,10 @@ import { demo } from "../../exp-002/src/demo";
 import { payload } from "../../exp-002/src/live";
 import { mismatchedFields } from "../../exp-002/src/score";
 import { type Gateway, searchTool } from "./catalog";
+import { guidance } from "./v2/fixtures";
+import { type Grade, grade } from "./v2/grading";
+import { recordKeys } from "./v2/evidence";
+import type { Message, RecordedProvider } from "./v2/provider";
 
 export type Mode = "static" | "dynamic";
 export type Step = {
@@ -24,7 +29,17 @@ export type Step = {
   elapsedMs: number;
   usage?: Usage;
   proxy?: Usage;
-  actions: { name: string; ms: number; query?: string; matches?: string[]; error?: boolean }[];
+  assistant?: Message;
+  actions: {
+    name: string;
+    ms: number;
+    query?: string;
+    matches?: string[];
+    error?: boolean;
+    args?: Obj;
+    records?: string[];
+    errorDetail?: string;
+  }[];
 };
 export type Run = {
   mode: Mode;
@@ -32,6 +47,8 @@ export type Run = {
   startedAt: string;
   size: number;
   match: boolean;
+  answer?: Obj | null;
+  evaluation?: Grade;
   differences?: string[];
   elapsedMs: number;
   error?: string;
@@ -82,12 +99,18 @@ export const control: Provider = {
 };
 const tokenCount = (value: unknown) => encode(JSON.stringify(value)).length;
 
-export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: ScenarioId): Promise<Run> {
+export async function run(
+  gateway: Gateway,
+  provider: RecordedProvider,
+  mode: Mode,
+  id: ScenarioId,
+): Promise<Run> {
   const sample = topics.find((q) => q.id === id);
   if (!sample) throw new Failure("unknown_question");
   const live = provider.mode === "live";
   const signal = AbortSignal.timeout(limits.timeoutMs);
-  const input = { question: sample.question, rules: liveScenarioGuidance(id) };
+  const input = { question: sample.question, rules: gateway.v2 ? guidance(id) : liveScenarioGuidance(id) };
+  let answer: Obj | undefined;
   const available = new Set<string>();
   const history: Exchange[] = [];
   const trace: Step[] = [];
@@ -138,6 +161,7 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
         })
         .finally(() => {
           step.elapsedMs = elapsed(before);
+          if (gateway.v2) step.assistant = provider.takeReply?.();
         });
       signal.throwIfAborted();
       if (live && !step.usage) throw new Failure("missing_usage");
@@ -149,6 +173,10 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
         timingAdjustment += tick() - then;
       }
       if ("answer" in turn) {
+        if (gateway.v2) {
+          answer = turn.answer;
+          break;
+        }
         const then = tick();
         match = matchesGroundTruth(id, turn.answer);
         if (!match) differences = mismatchedFields(id, turn.answer);
@@ -164,6 +192,7 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
         signal.throwIfAborted();
         const t = tick();
         const action: Step["actions"][number] = { name, ms: 0 };
+        if (gateway.v2) action.args = args;
         step.actions.push(action);
         try {
           if (name === searchTool.name) {
@@ -174,6 +203,7 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
               Object.keys(args).length !== 1
             ) {
               action.error = true;
+              if (gateway.v2) action.errorDetail = "Invalid discovery query";
               return { error: "Supply a query of 1 to 256 characters." };
             }
             action.query = args.query;
@@ -182,6 +212,12 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
             return { matches: action.matches };
           }
           const response = await gateway.call(name, args, signal);
+          if (gateway.v2) {
+            const before = tick();
+            if (response.error) action.errorDetail = String((response.data as Obj)?.error ?? "Tool error");
+            else action.records = recordKeys(name, response.data);
+            timingAdjustment += tick() - before;
+          }
           if (response.error) action.error = true;
           return response.data;
         } finally {
@@ -199,12 +235,24 @@ export async function run(gateway: Gateway, provider: Provider, mode: Mode, id: 
   }
   const elapsedMs = elapsed(start + timingAdjustment);
   const usage = live && trace.length && trace.every((s) => s.usage) ? spent : null;
+  const evaluation = gateway.v2
+    ? grade(
+        id,
+        answer,
+        trace.flatMap((t) => t.actions),
+      )
+    : undefined;
+  if (evaluation) {
+    match = evaluation.match;
+    differences = evaluation.differences;
+  }
   return {
     size: gateway.tools.length,
     id,
     mode,
     startedAt,
     match,
+    ...(gateway.v2 ? { answer: answer ?? null, evaluation } : {}),
     differences,
     elapsedMs,
     trace,

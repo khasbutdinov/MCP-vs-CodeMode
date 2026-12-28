@@ -10,6 +10,7 @@ import { openAI } from "../../exp-002/src/live";
 import { mismatchedFields, score } from "../../exp-002/src/score";
 import { connect, sizes } from "../src/catalog";
 import { run, type Mode } from "../src/run";
+import { fixture } from "../src/v2/fixtures";
 
 const refund = "q4-churn-refund-audit";
 const health = "enterprise-health-scoring";
@@ -63,6 +64,12 @@ function answers(rows: Row[]) {
 }
 const facts = ledger(DATASET);
 const expected = answers(facts);
+
+test("V2 preserves the Q4 reference and every customer score independently of the model", () => {
+  const updated = ledger(fixture);
+  assert.deepEqual(answers(updated), expected);
+  assert.deepEqual(updated, facts);
+});
 
 test("independent SQL agrees exactly with both structured references, including rank and tie breaks", () => {
   assert.equal(facts.length, 48);

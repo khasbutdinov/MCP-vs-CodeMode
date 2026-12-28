@@ -17,7 +17,10 @@
     "dev": "npm run build && node build/src/main.js serve",
     "demo": "npm run compile && node build/src/main.js demo",
     "capture": "npm run compile && node build/src/main.js capture",
-    "report": "npm run compile && node build/src/main.js report"
+    "report": "npm run compile && node build/src/main.js report",
+    "control:v2": "npm run compile && node build/src/main.js control-v2",
+    "capture:v2": "npm run compile && node build/src/main.js capture-v2",
+    "report:v2": "npm run compile && node build/src/main.js report-v2"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

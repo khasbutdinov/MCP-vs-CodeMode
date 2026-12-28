@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { openAI } from "../../exp-002/src/live";
+import { recordedOpenAI } from "./v2/provider";
 import { enoughBudget, sweep, type Study } from "./study";
 
 export function authorize(args: string[], readKey: (previous: boolean) => string | undefined) {
@@ -30,14 +31,15 @@ function localKey(previous: boolean) {
   return parseEnv(readFileSync(file, "utf8")).OPENAI_API_KEY;
 }
 export const capturePath = "captures/pilot";
-export async function capture(args: string[], revision: string) {
+export async function capture(args: string[], revision: string, v2 = false) {
   const { key, cap } = authorize(args, localKey);
+  const folder = v2 ? "captures/v2" : capturePath;
   mkdirSync("captures", { recursive: true, mode: 0o700 });
-  mkdirSync(capturePath, { mode: 0o700 });
+  mkdirSync(folder, { mode: 0o700 });
   const checkpoint = (study: Study) => {
-    const dest = `${capturePath}/study.json`;
+    const dest = `${folder}/study.json`;
     writeFileSync(`${dest}.tmp`, `${JSON.stringify(study, null, 2)}\n`, { mode: 0o600 });
     renameSync(`${dest}.tmp`, dest);
   };
-  return sweep(openAI(key), revision, cap, checkpoint);
+  return sweep(v2 ? recordedOpenAI(key) : openAI(key), revision, cap, checkpoint, v2);
 }
