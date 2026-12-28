@@ -1,6 +1,6 @@
 # Agent Experiments
 
-[Run history and findings](EXPERIMENTS.md) · [All recorded pairs](EXPERIMENTS.csv) · [Latest paid pilot](experiments/exp-003/pilot/README.md)
+[Run history and findings](EXPERIMENTS.md) · [All recorded pairs](EXPERIMENTS.csv) · [Latest paid rerun](experiments/exp-003/v2/README.md)
 
 How do AI agents use tools, delegate work and check their answers? Each experiment includes its own setup, test cases and measurements when available.
 
@@ -8,7 +8,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | --- | --- | --- |
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
 | [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [Original](experiments/exp-002/pilot/README.md) · [Medium](experiments/exp-002/medium/README.md) · [Hard](experiments/exp-002/hard/README.md) · [Latest replay](experiments/exp-002/medium/replay.html) |
-| [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [Paid pilot](experiments/exp-003/pilot/README.md) · [Replay](experiments/exp-003/pilot/replay.html) · [Protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/control/README.md) |
+| [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [V2 rerun](experiments/exp-003/v2/README.md) · [V2 replay](experiments/exp-003/v2/replay.html) · [Answers](experiments/exp-003/v2/answers.json) · [First pilot](experiments/exp-003/pilot/README.md) · [First replay](experiments/exp-003/pilot/replay.html) · [Original protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/control/README.md) |
 | [EXP-004](experiments/exp-004/) | To be defined | Reserved |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |
 
@@ -38,6 +38,8 @@ npm run dev
 Open [the medium pilot](http://127.0.0.1:3202/medium), [the original pilot](http://127.0.0.1:3202), [the hard tasks](http://127.0.0.1:3202/hard) or [the scripted demo](http://127.0.0.1:3202/medium/demo). The [guide](experiments/exp-002/README.md) covers standalone replay, tests and the separate measurement procedure.
 
 ## Run EXP-003 locally
+
+Open the [V2 replay](experiments/exp-003/v2/replay.html) for all 24 new pairs, the four quality measures and the model's answers. Run `node experiments/exp-003/v2/check.mjs` from the root to reproduce the report numbers offline. For the new scripted control, run `npm run control:v2` after installing dependencies in `experiments/exp-003`. Open `build/v2/index.html`.
 
 Open the [recorded OpenAI pilot](experiments/exp-003/pilot/replay.html) directly. To verify the 24 pairs offline, run `node experiments/exp-003/pilot/check.mjs` from the repository root with Node.js 22 or newer. To run the separate scripted control, use the following commands.
 

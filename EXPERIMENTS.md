@@ -2,9 +2,9 @@
 
 [Source review](experiments/exp-002/LITERATURE.md) · [EXP-002 findings in context](experiments/exp-002/COMPARISON.md)
 
-[All 88 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [Latest interactive replay](experiments/exp-003/pilot/replay.html)
+[All 112 paired observations in CSV](EXPERIMENTS.csv) · [EXP-001](experiments/exp-001/README.md) · [EXP-002](experiments/exp-002/README.md) · [EXP-003](experiments/exp-003/README.md) · [Latest interactive replay](experiments/exp-003/v2/replay.html)
 
-Eleven recorded OpenAI batches across three studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
+Twelve recorded OpenAI batches across three studies as of December 28, 2026. Each pair contains two attempts on the same question. Earlier debugging runs, failed attempts and repeated questions stay visible. Different scoring rules, runners and question sets make an aggregate win rate misleading. Scripted controls are separate from paid observations.
 
 ## EXP-001 · Where should intermediate data be processed?
 
@@ -43,6 +43,12 @@ The [protocol](experiments/exp-003/PLAN.md) and runner at `8544164` keep one age
 Dynamic first met the sustained token rule at 64 tools. It used 64.7% fewer tokens there and 47.2% fewer at 96, with two correct answers per arm at both sizes. The larger catalogs included APIs in unrelated domains. Static had a lower median time at every size and was faster in all 11 pairs with two correct answers. We observed no joint crossover.
 
 All 182 requests returned usage. The [archive](experiments/exp-003/pilot/study.json) retains 39 recoverable MCP errors, all in Dynamic, and zero terminal errors. Estimated cost was $0.50340 with recorded cache hits and $0.72277 at full rates against the $2 guard. In the CSV, `pilot-12-tools` through `pilot-96-tools` identify the catalog sizes within one paid batch. A is Static, B is Dynamic and the pair number is the capture order. MCP counts exclude local discovery searches. The [attempt log](experiments/exp-003/pilot/runs.csv) lists those searches separately.
+
+**[V2 paid rerun](experiments/exp-003/v2/README.md) · `0cb2485`.** The [scoring audit](experiments/exp-003/audit/README.md) led to fixes in the data and answer contract. The [protocol](experiments/exp-003/v2/PLAN.md) at `fd59718` retained the original questions, pair order, catalog sizes, model and limits. All 48 attempts in the [offline control](experiments/exp-003/v2/control/runs.csv) passed all four measures. The original and corrected match rules agreed on every new live attempt. The first pilot remains a separate observation.
+
+Static matched 12/24 and Dynamic matched 10/24. Dynamic used 38.3% fewer tokens, with a median time of 6.95 s vs 6.68 s. At 64 and 96 tools Dynamic missed the incident identifier. No size met the sustained improvement rule. In six of the 12 refund answers, the risk rows summed to the correct $218,880 while the reported total was wrong. Four health attempts ended at a limit.
+
+The [V2 replay](experiments/exp-003/v2/replay.html) and [traces](experiments/exp-003/v2/study.json) preserve all 196 assistant messages. The [answers](experiments/exp-003/v2/answers.json) include 44 final JSON objects and four last messages without a final answer. The [attempt CSV](experiments/exp-003/v2/runs.csv) reports tool selection, data completeness, calculation and final accuracy. Estimated cost was $0.51561 with cache hits and $0.82078 at full rates against a $2 cap. In the combined CSV, `v2-12-tools` through `v2-96-tools` identify this single new batch. The match columns use the corrected criteria.
 
 ## Reading the archive
 
