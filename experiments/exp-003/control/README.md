@@ -2,6 +2,8 @@
 
 [Open the replay](replay.html) · [48 attempts](runs.csv) · [Full trace](study.json) · [Summary](summary.json) · [Protocol](../PLAN.md)
 
+The [subsequent paid pilot](../pilot/README.md) records the model's actual searches and provider usage. This page preserves the earlier offline estimates.
+
 Recorded at 2026-12-28 01:34 UTC from `85441648c25aa5ec43c52e7886f4ff75353e5c12`. The runner made zero provider requests. Each of the 24 pairs used the same data calls on both sides. All 48 scripted answers passed the EXP-001 checker.
 
 The script knows the route for each question. The counts below estimate the size of serialized requests and replies, including all discovery turns. Only a live run can tell us how a model searches, which questions it answers correctly and how long it takes.

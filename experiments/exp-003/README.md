@@ -2,7 +2,13 @@
 
 At what catalog size does an agent benefit from finding tools on demand? Both arms solve the same four questions with the same MCP tools. Static receives the entire catalog on every tool-enabled turn. Dynamic starts with one search function and keeps the schemas it finds.
 
-[Offline replay](control/replay.html) · [Control measurements](control/README.md) · [Study plan](PLAN.md) · [Questions and rules](../exp-001/src/lib/scenarios/) · [Catalog and search](src/catalog.ts) · [Run order and scoring summary](src/study.ts)
+[Paid pilot](pilot/README.md) · [Live results replay](pilot/replay.html) · [Study plan](PLAN.md) · [Scripted control](control/README.md) · [Control replay](control/replay.html)
+
+## Paid pilot
+
+Dynamic used fewer tokens at 64 and 96 tools with the same two correct answers out of four. Static had a lower median completion time at every tested size. Across all 24 pairs, Static matched 12 references and Dynamic matched 11. The [report](pilot/README.md) covers the individual questions, 39 recoverable MCP errors, the cache adjustment and the limits of the comparison.
+
+Open [the pilot replay](pilot/replay.html) directly or run `node pilot/check.mjs` for an offline audit of the saved measurements. The original [questions and rules](../exp-001/src/lib/scenarios/), [catalog and search](src/catalog.ts) and [run order and decision rule](src/study.ts) are available in the repository.
 
 ## Run the free control
 
