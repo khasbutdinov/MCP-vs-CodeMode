@@ -22,7 +22,7 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text().slice(0, 120));
     });
-    await page.goto(pathToFileURL(resolve(dir, "index.html")).href);
+    await page.goto(pathToFileURL(resolve(dir, dir === "pilot" ? "replay.html" : "index.html")).href);
     await page.waitForSelector("#on .quality");
     await page.evaluate(() => document.fonts.ready);
     const text = (s) => page.locator(s).innerText();

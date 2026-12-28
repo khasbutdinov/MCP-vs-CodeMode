@@ -2,6 +2,12 @@
 
 Does prompt caching reduce the cost of completing an MCP task without losing correct answers?
 
+**Completed pilot.** With caching, estimated model cost fell 56.7% from $0.0554039 to $0.0240055. Each arm answered 12/24 correctly. Median time increased from 4.20 s to 5.28 s. Caching was cheaper in 23 pairs and faster in eight. This is one workload with four recurring questions.
+
+[Paid report](pilot/README.md) · [Interactive replay](pilot/replay.html) · [Model answers](pilot/answers.json) · [All 188 requests](pilot/turns.csv) · [Full traces](pilot/study.json)
+
+Run `node pilot/check.mjs` to verify the archived study offline with Node.js 22 or later. It checks the usage, independent cost calculation, matched opening requests, replay and sensitivity results.
+
 [Study plan](PLAN.md) · [Policy and order](src/policy.ts) · [Request adapter](src/provider.ts) · [Measurements](src/study.ts) · [Tests](tests/experiment.test.ts)
 
 Two direct agents take turns on the same four tasks with the same 32 MCP tools. Both use GPT-6 Luna on the Responses API. Cache off uses explicit mode without breakpoints. Cache on allows the provider to select reusable prefixes. The [OpenAI guide](https://developers.openai.com/api/docs/guides/prompt-caching) explains these controls. The experiment checks actual reads and writes on every response. Six rounds yield 24 pairs.
