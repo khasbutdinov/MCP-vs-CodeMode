@@ -52,6 +52,10 @@ Static matched 12/24 and Dynamic matched 10/24. Dynamic used 38.3% fewer tokens,
 
 The [V2 replay](experiments/exp-003/v2/replay.html) and [traces](experiments/exp-003/v2/study.json) preserve all 196 assistant messages. The [answers](experiments/exp-003/v2/answers.json) include 44 final JSON objects and four last messages without a final answer. The [attempt CSV](experiments/exp-003/v2/runs.csv) reports tool selection, data completeness, calculation and final accuracy. Estimated cost was $0.51561 with cache hits and $0.82078 at full rates against a $2 cap. In the combined CSV, `v2-12-tools` through `v2-96-tools` identify this single new batch. The match columns use the corrected criteria.
 
+## EXP-004 · Does prompt caching reduce the cost of MCP tasks?
+
+The [plan](experiments/exp-004/PLAN.md) at `220bd18` compares implicit caching against explicit mode without breakpoints. Both arms use the same four questions and 32 MCP tools. The [offline control](experiments/exp-004/control/README.md) checked 24 pairs and 180 local tool calls. Scripted observations are excluded from the paid CSV.
+
 ## Reading the archive
 
 Open [Original](experiments/exp-002/pilot/replay.html), [Hard first](experiments/exp-002/hard/pilot/replay.html), [Hard repaired](experiments/exp-002/hard/rerun/replay.html), [Hard 40](experiments/exp-002/hard/turns-40/replay.html) or [Medium](experiments/exp-002/medium/replay.html) as a local HTML file. Replays do not make paid requests. The [original pilot notes](experiments/exp-002/pilot/README.md) explain why V1 and V2 are diagnostics.

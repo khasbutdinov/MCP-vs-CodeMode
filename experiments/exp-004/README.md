@@ -10,6 +10,8 @@ The primary comparison includes the full cost of each arm. A second calculation 
 
 ## Offline control
 
+[Recorded control](control/README.md) · [Interactive replay](control/replay.html) · [Attempt CSV](control/runs.csv) · [Scripted answers](control/answers.json)
+
 From `experiments/exp-004` with Node.js 22 or later, run the following commands.
 
 ```sh
