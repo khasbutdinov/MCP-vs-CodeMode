@@ -661,3 +661,130 @@ fieldset {
   border: 0;
   min-width: 0;
 }
+#quality {
+  padding: 22px 26px;
+  margin-top: 16px;
+}
+#score-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px;
+  margin: 19px 0 15px;
+}
+.measure b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.measure small {
+  font-size: 12px;
+  display: block;
+  color: var(--sub);
+  line-height: 1.4;
+  margin-top: 8px;
+}
+.track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.track span {
+  width: 53px;
+}
+.track strong {
+  font: 500 12px var(--mono);
+  text-align: right;
+  min-width: 46px;
+}
+.track div {
+  flex: 1;
+  background: #edf1f3;
+  height: 7px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: currentColor;
+}
+#score-note {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 12px;
+}
+.row-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.row-scores div {
+  padding: 10px;
+  background: #f4f6f8;
+  border-radius: 9px;
+}
+.row-scores span {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+.row-scores b {
+  font-size: 18px;
+}
+.breakdown {
+  font: 500 12px / 1.5 var(--mono);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.inspect {
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.inspect + ol {
+  margin-top: 22px;
+}
+.args {
+  font-size: 11px;
+  color: var(--sub);
+}
+.args summary {
+  padding: 3px 0;
+}
+.inspect pre,
+.args pre {
+  font: 500 11px / 1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 360px;
+  background: #f6f8fa;
+  color: var(--ink);
+  padding: 8px 9px;
+  border-radius: 7px;
+}
+@media (max-width: 1020px) {
+  #score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 28px;
+  }
+}
+@media (max-width: 610px) {
+  #score-grid {
+    grid-template-columns: 100%;
+    gap: 20px;
+  }
+  #quality {
+    padding: 17px;
+  }
+  #quality .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #scope button {
+    flex: 1;
+  }
+}

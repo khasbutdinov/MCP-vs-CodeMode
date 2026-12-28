@@ -1,0 +1,246 @@
+{
+  "grid": [
+    {
+      "size": 12,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 36843,
+        "output": 993,
+        "tokens": 37836,
+        "ms": 0.4185,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 33297,
+        "output": 1103,
+        "tokens": 34400,
+        "ms": 0.571,
+        "rounds": 12,
+        "searches": 4
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    },
+    {
+      "size": 16,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 40139,
+        "output": 993,
+        "tokens": 41132,
+        "ms": 0.522,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 36219,
+        "output": 1130,
+        "tokens": 37349,
+        "ms": 0.4865,
+        "rounds": 13,
+        "searches": 5
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": true
+    },
+    {
+      "size": 24,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 44579,
+        "output": 993,
+        "tokens": 45572,
+        "ms": 0.303,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 39839,
+        "output": 1203,
+        "tokens": 41042,
+        "ms": 0.6154999999999999,
+        "rounds": 14,
+        "searches": 8
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    },
+    {
+      "size": 32,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 49507,
+        "output": 993,
+        "tokens": 50500,
+        "ms": 0.4165,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 39977,
+        "output": 1203,
+        "tokens": 41180,
+        "ms": 0.34400000000000003,
+        "rounds": 14,
+        "searches": 8
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": true
+    },
+    {
+      "size": 64,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 70115,
+        "output": 993,
+        "tokens": 71108,
+        "ms": 0.4225,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 39977,
+        "output": 1203,
+        "tokens": 41180,
+        "ms": 0.5175000000000001,
+        "rounds": 14,
+        "searches": 8
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    },
+    {
+      "size": 96,
+      "static": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 90483,
+        "output": 993,
+        "tokens": 91476,
+        "ms": 0.4125,
+        "rounds": 8,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 4,
+        "scores": {
+          "toolSelection": 1,
+          "dataCompleteness": 1,
+          "calculation": 1,
+          "finalAnswer": 1
+        },
+        "legacyMatches": 4,
+        "n": 4,
+        "input": 39925,
+        "output": 1203,
+        "tokens": 41128,
+        "ms": 0.5555,
+        "rounds": 14,
+        "searches": 8
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    }
+  ],
+  "thresholds": null,
+  "uncachedUsd": null
+}

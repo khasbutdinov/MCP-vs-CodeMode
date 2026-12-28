@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { buildSync } from "esbuild";
 import type { Study, summarize } from "./study";
+import { metricKeys } from "./v2/grading";
 
 function read(path: string) {
   return readFileSync(path, "utf8");
@@ -30,9 +31,28 @@ export function publish(study: Study, summary: ReturnType<typeof summarize>, dir
     .replace("/* CSS */", () => css)
     .replace('"__DATA__"', () => json)
     .replace("/* APP */", () => script);
-  writeFileSync(`${dir}/index.html`, html);
+  writeFileSync(`${dir}/index.html`, html.replace(/[ \t]+$/gm, ""));
+  const v2 = study.plan.version === "v2";
+  if (v2) {
+    const answers = study.runs.map((r, index) => ({
+      pair: 1 + Math.floor(index / 2),
+      size: r.size,
+      id: r.id,
+      mode: r.mode,
+      answer: r.answer,
+      error: r.error ?? null,
+      lastMessage: r.trace.at(-1)?.assistant ?? null,
+      metrics: r.evaluation?.metrics,
+      diagnostics: r.evaluation?.diagnostics,
+      differences: r.differences,
+    }));
+    writeFileSync(`${dir}/answers.json`, `${JSON.stringify(answers, null, 2)}\n`);
+  }
   const csv = [
-    "kind,started_at,tools,question,arm,match,turns,searches,mcp_calls,input_tokens,output_tokens,elapsed_ms,error,differing_fields",
+    "kind,started_at,tools,question,arm,match,turns,searches,mcp_calls,input_tokens,output_tokens,elapsed_ms,error,differing_fields" +
+      (v2
+        ? ",tool_selection,data_completeness,calculation,final_answer,legacy_match,cached_input_tokens,tool_errors"
+        : ""),
   ];
   for (const r of study.runs) {
     const tokens = r.usage ?? r.proxy;
@@ -54,6 +74,14 @@ export function publish(study: Study, summary: ReturnType<typeof summarize>, dir
         r.elapsedMs,
         r.error,
         r.differences?.join("|"),
+        ...(v2
+          ? [
+              ...metricKeys.map((k) => r.evaluation?.metrics[k]),
+              r.evaluation?.legacy,
+              tokens?.cached,
+              actions.filter((a) => a.error).length,
+            ]
+          : []),
       ].join(","),
     );
   }

@@ -9,6 +9,14 @@ const { grid, thresholds } = summary;
 const { plan, runs } = study;
 const { topics } = plan;
 const live = study.kind === "live";
+const v2 = plan.version === "v2";
+const scores = [
+  ["toolSelection", "Tool selection", "Required capabilities vs. unrelated tools"],
+  ["dataCompleteness", "Data completeness", "Target records retrieved per source"],
+  ["calculation", "Calculation", "Correct values, joins and deductions"],
+  ["finalAnswer", "Final answer", "Full match including order and citations"],
+] as const;
+const percentage = (n: number) => `${(100 * n).toFixed(1)}%`;
 const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 const time = (ms: number) => (ms >= 1000 ? `${number(ms / 1000)} s` : `${number(ms)} ms`);
 const stamp = (n: number | null) => (n === null ? "not observed" : `${n} tools`);
@@ -23,7 +31,7 @@ const sizeDescription = (n: number) =>
       ? `${n} of the original 32 tools`
       : `32 original + ${n - 32} additional tools`;
 let size = 32;
-let topic = topics[3];
+let topic = topics[v2 ? 0 : 3];
 let metric: "tokens" | "ms" | "matches" = "tokens";
 let step = Infinity;
 let timer: number | undefined;
@@ -31,7 +39,7 @@ const selected = () => grid.find((g) => g.size === size) ?? grid[0];
 const pair = () => runs.filter((r) => r.size === size && r.id === topic.id);
 const steps = () => Math.max(1, ...pair().map((r) => r.trace.length));
 
-el("kind").textContent = live ? "OpenAI pilot" : "Scripted control";
+el("kind").textContent = (live ? "OpenAI pilot" : "Scripted control") + (v2 ? " · V2" : "");
 el("notice").innerHTML = thresholds
   ? `<b>First qualifying catalog</b> &nbsp; Tokens · ${stamp(thresholds.tokens)} &nbsp; / &nbsp; Time · ${stamp(thresholds.time)} &nbsp; / &nbsp; Both · ${stamp(thresholds.both)}. <a href="#method">Decision rule</a>`
   : "<b>Offline check</b> One script follows known routes. Tokens are local estimates and time excludes model inference. The live crossover is still unknown.";
@@ -39,7 +47,8 @@ el("credit").textContent = live ? plan.model : "Offline replay · No API calls";
 el("method-text").innerHTML =
   `<p>Each pair uses one question, one seeded data set and one MCP catalog. The two arms run separately, with alternating starting order across the study. Static sends all tool definitions on every tool-enabled turn. Dynamic starts with discover_tools, which ranks names and descriptions by keyword overlap. Up to six hits per search stay available for the rest of the run.</p>
 <p>Catalogs are nested. Sizes 12–32 draw from EXP-001. Sizes 64 and 96 add read-only fixture APIs in other domains. Both arms use a warm in-memory MCP connection. The clock includes searches, model turns and tool calls. Setup, scoring and offline token counting are excluded.</p>
-<p>Matches use the original EXP-001 structured checker. Each point combines four questions. Tokens sum inputs and outputs across all turns and questions. Time is the median wall time per question. The first qualifying size must tie or beat Static on matches and lower the chosen metric at that size and every larger tested size. The joint rule requires both time and token savings. One run per arm and question gives a pilot estimate only.</p>
+<p>${v2 ? "V2 checks all refunded customers, their Slack citations and the exact health ranking. It also retains the earlier score for each new answer. The rerun corrects the Slack dates and separates the billing and usage signals." : "Matches use the original EXP-001 structured checker."} Each point combines four questions. Tokens sum inputs and outputs across all turns and questions. Time is the median wall time per question. The first qualifying size must tie or beat Static on matches and lower the chosen metric at that size and every larger tested size. The joint rule requires both time and token savings. One run per arm and question gives a pilot estimate only.</p>
+${v2 ? "<p>Tool selection is F1 across required capabilities. Equivalent endpoints count once and irrelevant tools reduce precision. Coverage averages the retrieved fraction of target records across required sources. Calculation awards each correct derived field or score separately. The final measure is the fraction of exact structured passes. Each attempt has equal weight.</p>" : ""}
 <p>${live ? `OpenAI · ${safe(plan.model)}. Counts come from provider usage, including cached input. The uncached price estimate is $${summary.uncachedUsd?.toFixed(4)}.` : "The scripted controller builds searches from known data actions. It checks MCP calls and scoring. Estimates count serialized request and reply objects using gpt-tokenizer. These are engineering checks only. Accuracy, latency and the decision rule require live model calls."}</p>`;
 el("matrix").innerHTML =
   `<div class="scroll"><table><thead><tr><th>Tools</th><th>Arm</th><th>Matches</th><th>Input</th><th>Output</th><th>Total</th><th>Median time</th><th>Searches</th></tr></thead><tbody>${grid
@@ -122,7 +131,39 @@ function plot() {
   chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${el("chart-title").textContent} by catalog size. See All catalog sizes for values.">${band}${lines}${paths}${hits}</svg>`;
   el("sizes").style.paddingInline = `${left - 18}px 6px`;
 }
+let overall = v2 && live;
+function quality() {
+  if (!v2) return;
+  el("quality").hidden = false;
+  el("selected-score").textContent = `${size} tools`;
+  el("selected-score").setAttribute("aria-pressed", String(!overall));
+  el("all-score").setAttribute("aria-pressed", String(overall));
+  const rows = runs.filter((r) => overall || r.size === size);
+  el("score-grid").innerHTML = scores
+    .map(
+      ([key, name, help]) =>
+        `<div class="measure"><b>${name}</b>${series
+          .map((arm) => {
+            const subset = rows.filter((r) => r.mode === arm);
+            const n = subset.reduce((v, r) => v + (r.evaluation?.metrics[key] ?? 0), 0) / subset.length;
+            return `<div class="track ${arm}"><span>${label(arm)}</span><div><i style="width:${n * 100}%"></i></div><strong>${percentage(n)}</strong></div>`;
+          })
+          .join("")}<small>${help}</small></div>`,
+    )
+    .join("");
+  el("score-note").textContent =
+    `${rows.length / 2} paired questions · Original scoring rule on these same answers · ${series.map((m) => `${label(m)} ${rows.filter((r) => r.mode === m && r.evaluation?.legacy).length}/${rows.filter((r) => r.mode === m).length}`).join(" · ")}`;
+}
+el("all-score").onclick = () => {
+  overall = true;
+  quality();
+};
+el("selected-score").onclick = () => {
+  overall = false;
+  quality();
+};
 function overview() {
+  quality();
   const a = selected().static;
   const b = selected().dynamic;
   const pct = (100 * (b[metric] - a[metric])) / (a[metric] || 1);
@@ -147,6 +188,24 @@ function overview() {
  ${row("Searches", number(a.searches), number(b.searches), false)}
  </tbody></table>`;
 }
+function inspected(r: Run) {
+  const e = r.evaluation;
+  if (!e) return "";
+  const block = (title: string, value: unknown) =>
+    `<details class="inspect"><summary>${title}</summary><pre>${safe(JSON.stringify(value, null, 2))}</pre></details>`;
+  const arr = e.diagnostics.arr as
+    | { reported: unknown; expected: number; sumOfReportedRows: unknown }
+    | undefined;
+  const diagnostic = arr
+    ? `<p class="breakdown">ARR reported · ${safe(String(arr.reported))}<br>Sum of rows · ${safe(String(arr.sumOfReportedRows))}<br>Reference · ${number(arr.expected)}</p>`
+    : "";
+  return `<div class="row-scores">${scores.map(([k, title]) => `<div><span>${title}</span><b>${percentage(e.metrics[k])}</b></div>`).join("")}</div>
+ ${r.differences?.length ? `<p class="diff">Differences · ${r.differences.map(safe).join(", ")}</p>` : ""}
+ ${diagnostic}
+ ${block(live ? (r.answer ? "Model answer" : "Last response · no final answer") : "Scripted answer", r.answer ?? r.trace.at(-1)?.assistant ?? null)}
+ ${block("Scoring details", { legacyMatch: e.legacy, checks: e.checks, ...e.diagnostics })}
+ ${block("Evidence and missing records", { groups: e.groups, offTask: e.offTask })}`;
+}
 function lane(r: Run) {
   const done = step >= r.trace.length;
   const shown = r.trace.slice(0, step);
@@ -159,19 +218,26 @@ function lane(r: Run) {
           const hits = a.matches
             ? `<div class="hits">${a.matches.map((n) => `<code>${safe(n)}</code>`).join("") || "No hits"}</div>`
             : "";
-          return `<div class="action"><code>${safe(a.name)}</code>${a.error ? " · error" : ""}${a.query ? `<p>“${safe(a.query)}”</p>${hits}` : ""}</div>`;
+          const detail =
+            v2 && a.args && !a.query
+              ? `<details class="args"><summary>Arguments and records</summary><pre>${safe(JSON.stringify({ args: a.args, recordIds: a.records }, null, 2))}</pre></details>`
+              : "";
+          return `<div class="action"><code>${safe(a.name)}</code>${a.error ? ` · ${safe(a.errorDetail ?? "error")}` : ""}${a.query ? `<p>“${safe(a.query)}”</p>${hits}` : ""}${detail}</div>`;
         })
         .join("");
       const action =
         call || `<b>${r.error && i === r.trace.length - 1 ? safe(r.error) : "Return answer"}</b>`;
+      const message = s.assistant
+        ? `<details class="args reply"><summary>Assistant message</summary><pre>${safe(JSON.stringify(s.assistant, null, 2))}</pre></details>`
+        : "";
       const u = s.usage ?? s.proxy;
-      return `<li><div class="step-title"><b>Turn ${i + 1}</b><span>${s.schemas} schema${s.schemas === 1 ? "" : "s"} · ${u ? number(u.input + u.output) : "?"} tokens</span></div>${action}</li>`;
+      return `<li><div class="step-title"><b>Turn ${i + 1}</b><span>${s.schemas} schema${s.schemas === 1 ? "" : "s"} · ${u ? number(u.input + u.output) : "?"} tokens</span></div>${message}${action}</li>`;
     })
     .join("");
   el(r.mode).innerHTML =
     `<div class="row"><h3>${mode(r.mode)}</h3><span class="result">${done ? (r.error ? "Error" : r.match ? (live ? "Match" : "Check passed") : "Miss") : "In progress"}</span></div>
- <div class="count">${number(input)} in &nbsp;+&nbsp; ${number(output)} out &nbsp;·&nbsp; ${done ? time(r.elapsedMs) : "…"}</div><ol>${steps}</ol>
- ${done && r.differences?.length ? `<p class="diff">Mismatched fields · ${r.differences.map(safe).join(", ")}</p>` : ""}`;
+ <div class="count">${number(input)} in &nbsp;+&nbsp; ${number(output)} out &nbsp;·&nbsp; ${done ? time(r.elapsedMs) : "…"}</div>${done ? inspected(r) : ""}<ol>${steps}</ol>
+ ${!v2 && done && r.differences?.length ? `<p class="diff">Mismatched fields · ${r.differences.map(safe).join(", ")}</p>` : ""}`;
 }
 function renderPair() {
   el("pair-label").textContent = `${size} tools · ${live ? "Live capture" : "Scripted run"}`;
@@ -242,7 +308,7 @@ el("download").onclick = () => {
   link.href = URL.createObjectURL(
     new Blob([JSON.stringify({ study, summary }, null, 2)], { type: "application/json" }),
   );
-  link.download = `EXP-003-${study.kind}.json`;
+  link.download = `EXP-003-${v2 ? "v2-" : ""}${study.kind}.json`;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };

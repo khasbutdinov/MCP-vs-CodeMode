@@ -4,7 +4,17 @@ At what catalog size does an agent benefit from finding tools on demand? Both ar
 
 [Paid pilot](pilot/README.md) · [Live results replay](pilot/replay.html) · [Study plan](PLAN.md) · [Scripted control](control/README.md) · [Control replay](control/replay.html)
 
-## Paid pilot
+## V2 paid rerun
+
+[Results and all 24 pairs](v2/README.md) · [Interactive replay](v2/replay.html) · [Answers](v2/answers.json) · [Attempt CSV](v2/runs.csv) · [Assistant messages and traces](v2/study.json) · [Frozen protocol](v2/PLAN.md)
+
+Static matched 12/24 and Dynamic matched 10/24. Dynamic used 38.3% fewer tokens and missed the incident fingerprint at 64 and 96 tools. No size met the sustained improvement rule. The [audit](audit/README.md) led to corrected Slack dates, independent billing and usage evidence, explicit answer requirements and four separate measures. The V2 replay shows tool selection, data completeness, calculation and final accuracy. Expand a turn to see what the model returned.
+
+Run `node v2/check.mjs` to check the archived numbers without dependencies. After `npm ci`, use `npm run control:v2` for a fresh offline check in `build/v2`, `npm test` to replay saved tool arguments, `npm run audit:scores` for the independent SQL references and `node tests/v2-browser.mjs` to inspect the replay in a local Chrome installation.
+
+The separate `capture:v2` command requires the same explicit paid flags described below. It stores new recordings in `captures/v2` and refuses to overwrite a run. Use `npm run report:v2` to render that local capture offline. The V2 archive includes assistant text and arguments. Inspect them for sensitive content before sharing any new recording.
+
+## First paid pilot
 
 The [scoring audit](audit/README.md) independently checks the two questions both methods missed and compares the earlier EXP-001 and EXP-002 runs. Use `npm run audit:scores` to reproduce the offline checks.
 
@@ -12,7 +22,7 @@ Dynamic used fewer tokens at 64 and 96 tools with the same two correct answers o
 
 Open [the pilot replay](pilot/replay.html) directly or run `node pilot/check.mjs` for an offline audit of the saved measurements. The original [questions and rules](../exp-001/src/lib/scenarios/), [catalog and search](src/catalog.ts) and [run order and decision rule](src/study.ts) are available in the repository.
 
-## Run the free control
+## Run the original free control
 
 Use a checkout of this repository with Node.js 22 or newer. Run from `experiments/exp-003`. Only this directory needs dependencies.
 
@@ -34,7 +44,7 @@ npm run test:browser
 
 The last command uses a local Chrome installation. It exercises the replay with networking disabled at widths of 320, 390, 820 and 1,360 pixels.
 
-## Run the paid pilot separately
+## Run the original paid pilot separately
 
 A live run uses one OpenAI model for both arms and a fixed schedule. The model writes its own queries. Review the [plan](PLAN.md), the configured price assumptions and the spending cap before running. Set `OPENAI_API_KEY` in the local environment or an ignored `.env.local` file. To explicitly reuse the key file from EXP-002, append `--use-exp-002-key`. The program reads a single setting and leaves the file in place.
 
