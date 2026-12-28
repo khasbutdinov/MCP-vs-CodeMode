@@ -4,7 +4,20 @@ import { connect } from "../../exp-003/src/catalog";
 import { run, type Run } from "../../exp-003/src/run";
 import { grade, metricKeys } from "../../exp-003/src/v2/grading";
 import { adapter, type RequestLog, type Send } from "./provider";
-import { type Arm, allowance, arms, cost, dollars, full, guard, options, plan, schedule } from "./policy";
+import {
+  type Arm,
+  allowance,
+  arms,
+  cost,
+  dollars,
+  full,
+  guard,
+  options,
+  pilotPlan,
+  plan,
+  schedule,
+} from "./policy";
+import { withHistoryBounds } from "./history";
 
 export type Attempt = Omit<Run, "proxy" | "usage" | "mode" | "trace" | "elapsedMs"> & {
   pair: number;
@@ -92,7 +105,7 @@ function check(r: Attempt, live: boolean) {
     throw Error(r.error);
 }
 function validatePair(a: Attempt, b: Attempt, live: boolean) {
-  if (a.trace[0].request.digest !== b.trace[0].request.digest)
+  if (!a.trace[0].request.digest || a.trace[0].request.digest !== b.trace[0].request.digest)
     throw Error("Opening requests differ beyond cache mode");
   if (
     !live &&
@@ -119,7 +132,7 @@ export async function sweep(revision: string, paid?: Capture) {
   let model: string | undefined;
   for (const spec of schedule) {
     if (paid && !allowance(spent, paid.capNano)) throw Error("Insufficient headroom for another pair");
-    const gateway = await connect(plan.catalog, true);
+    const gateway = withHistoryBounds(await connect(plan.catalog, true));
     try {
       for (const arm of spec.order) {
         const { log, provider } = adapter(arm, data.cacheKey, paid?.send);
@@ -220,7 +233,7 @@ export function summarize(data: Study) {
   const { runs } = data;
   const live = data.kind === "live" || data.kind === "fixture";
   if (
-    !isDeepStrictEqual(data.plan, plan) ||
+    (!isDeepStrictEqual(data.plan, plan) && !isDeepStrictEqual(data.plan, pilotPlan)) ||
     runs.length !== 2 * schedule.length ||
     (!live && data.kind !== "control")
   )

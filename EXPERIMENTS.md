@@ -60,6 +60,8 @@ The [plan](experiments/exp-004/PLAN.md) at `220bd18` compares implicit caching a
 
 Off returned zero reads and writes on 84 requests. On read 528,080 input tokens from cache (83.5%) and wrote 103,916 across 104 requests. Pricing those same On requests at ordinary rates gives a separate 65.2% saving. [Inspect the replay](experiments/exp-004/pilot/replay.html) or [check the bill](experiments/exp-004/pilot/check.mjs). In the combined CSV, A means Off and B means On. Input includes all reads and writes. Use the [per-request ledger](experiments/exp-004/pilot/turns.csv) to price writes separately.
 
+**[EXP-004 request audit](experiments/exp-004/audit/README.md).** On requested 243 MCP calls in 81 batches. Off requested 246 in 60 batches. Adding 23 and 24 final answers accounts for every model turn. A Slack history filter hid evidence in nine calls across five pairs, including the On miss in pair 9. Excluding all five pairs leaves 214 MCP calls per arm, 66 Off requests and 82 On requests. On cost 55.6% less in that subset. The original pilot measures complete runs and cannot isolate cache latency. EXP-004 v2 normalizes dates before MCP dispatch. The [audit ledger](experiments/exp-004/audit/pairs.csv) and tests use the frozen pilot, with no new paid observations.
+
 ## Reading the archive
 
 Open [Original](experiments/exp-002/pilot/replay.html), [Hard first](experiments/exp-002/hard/pilot/replay.html), [Hard repaired](experiments/exp-002/hard/rerun/replay.html), [Hard 40](experiments/exp-002/hard/turns-40/replay.html) or [Medium](experiments/exp-002/medium/replay.html) as a local HTML file. Replays do not make paid requests. The [original pilot notes](experiments/exp-002/pilot/README.md) explain why V1 and V2 are diagnostics.

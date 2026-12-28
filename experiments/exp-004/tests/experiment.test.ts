@@ -207,6 +207,41 @@ test("no retry after a provider failure, and insufficient budget starts no reque
   assert.deepEqual(saved, ["", "provider_http_429"]);
   assert.equal(calls, 1);
 });
+test("both arms send the recovered incident messages back to the model and retain its original arguments", async () => {
+  const args = {
+    channel: "incidents",
+    oldest: "2026-12-17T00:00:00.000Z",
+    latest: "2026-12-20T00:00:00.000Z",
+    limit: 100,
+  };
+  const call = {
+    type: "function_call",
+    call_id: "history",
+    name: "slack__get_channel_history",
+    arguments: JSON.stringify(args),
+  };
+  const outputs: unknown[] = [];
+  const send: Send = async (request) => {
+    const items = request.input as Obj[];
+    const last = items.at(-1);
+    if (last?.type !== "function_call_output") return { ...body(), output: [call] };
+    outputs.push(JSON.parse(String(last.output)));
+    return body();
+  };
+  const study = await sweep("injected-test", { ...dummy, send });
+  assert.equal(study.plan.version, "v2");
+  assert.equal(outputs.length, 48);
+  for (const [i, r] of study.runs.entries()) {
+    const action = r.trace[0].actions[0];
+    assert.deepEqual(action.args, args);
+    assert.equal(action.records?.length, 4);
+    assert.ok(action.records?.includes("1797604320.000700"));
+    assert.deepEqual(
+      (outputs[i] as Obj[]).map((m) => m.ts),
+      action.records,
+    );
+  }
+});
 test("control pairs have identical requests and all four checks pass without recording fake measurements", async () => {
   const d = await sweep("test");
   const s = summarize(d);
@@ -291,6 +326,10 @@ test("replay control responses via a fake paid transport and differentiate hits,
   assert.throws(() => summarize(tampered), /saved evidence/);
   changed.runs[0].trace[0].request.digest = "different";
   assert.throws(() => summarize(changed), /Opening requests/);
+  changed.runs[0].trace[0].request.digest = "";
+  changed.runs[1].trace[0].request.digest = "";
+  assert.throws(() => summarize(changed), /Opening requests/);
+  changed.runs[1].trace[0].request.digest = d.runs[1].trace[0].request.digest;
   for (const r of changed.runs)
     if (r.arm === "on")
       for (const t of r.trace) {

@@ -2,11 +2,13 @@
 
 Does prompt caching reduce the cost of completing an MCP task without losing correct answers?
 
-**Completed pilot.** With caching, estimated model cost fell 56.7% from $0.0554039 to $0.0240055. Each arm answered 12/24 correctly. Median time increased from 4.20 s to 5.28 s. Caching was cheaper in 23 pairs and faster in eight. This is one workload with four recurring questions.
+**[Pilot audit](audit/README.md).** The On agent requested tools in 81 batches and Off in 60. This explains 104 vs 84 model turns after counting final answers. We found a Slack date filter bug in five pairs, including one missed answer. The original model decisions and scores remain available in the [pair ledger](audit/pairs.csv).
 
-[Paid report](pilot/README.md) · [Interactive replay](pilot/replay.html) · [Model answers](pilot/answers.json) · [All 188 requests](pilot/turns.csv) · [Full traces](pilot/study.json)
+**Observed pilot.** With caching, estimated model cost fell 56.7% from $0.0554039 to $0.0240055. Each arm answered 12/24 correctly. Median task time increased from 4.20 s to 5.28 s. On was cheaper in 23 pairs and faster in eight. The agents took different paths, so this pilot cannot isolate how caching affects request latency or establish equal accuracy.
 
-Run `node pilot/check.mjs` to verify the archived study offline with Node.js 22 or later. It checks the usage, independent cost calculation, matched opening requests, replay and sensitivity results.
+[Annotated replay](audit/replay.html) · [Paid report](pilot/README.md) · [Original replay](pilot/replay.html) · [Model answers](pilot/answers.json) · [All 188 requests](pilot/turns.csv) · [Full traces](pilot/study.json)
+
+Run `node pilot/check.mjs` to verify the archived study offline with Node.js 22 or later. Run `node audit/check.mjs` to reconcile all 489 MCP actions with the 188 replies and recompute the results after excluding the affected pairs. After `npm ci`, `npm run report -- --pilot` creates an annotated replay at `build/pilot/index.html` from the unchanged archive.
 
 [Study plan](PLAN.md) · [Policy and order](src/policy.ts) · [Request adapter](src/provider.ts) · [Measurements](src/study.ts) · [Tests](tests/experiment.test.ts)
 
@@ -32,12 +34,12 @@ Open `build/index.html` directly. Choose a question, round and turn. Inspect the
 
 ## Paid measurement
 
-The [protocol](PLAN.md) fixes the schedule, scoring, rates, limits and stop conditions. Check model access, pricing and the approved budget before running. Use a clean checkout and a local credential. The runner reads `OPENAI_API_KEY` from the environment or an ignored `.env.local`. To reuse the earlier experiment's ignored file, explicitly append `--use-exp-002-key`.
+The [original protocol](PLAN.md) fixes the schedule, scoring, rates, limits and stop conditions. Future runs use v2 with [normalized Slack history bounds](src/history.ts). Both arms keep the original questions, catalog and scoring. Check model access, pricing and the approved budget before running. Use a clean checkout and a local credential. The runner reads `OPENAI_API_KEY` from the environment or an ignored `.env.local`. To reuse the earlier experiment's ignored file, explicitly append `--use-exp-002-key`.
 
 ```sh
 npm run capture -- --confirm-paid --budget-usd=<approved-amount>
 ```
 
-The runner checks the offline control before opening a new private capture directory. It refuses to overwrite `captures/pilot`. It saves each attempt to `captures/pilot/study.json` before validating continuation. Unknown usage stops the batch. Preserve incomplete captures and the associated source revision for diagnosis.
+The runner checks the offline control before opening a new private capture directory. It refuses to overwrite `captures/v2` and leaves `captures/pilot` untouched. It saves each attempt to `captures/v2/study.json` before validating continuation. Unknown usage stops the batch. Preserve incomplete captures and the associated source revision for diagnosis.
 
-Use `npm run report` to regenerate a complete local report without provider access. The output in `captures/pilot/report` includes the standalone replay, `summary.json`, `runs.csv`, `turns.csv`, `answers.json` and `study.json`. Review model text and arguments before sharing. The [previous experiment](../exp-003/README.md) supplies the corrected data and four quality measures.
+Use `npm run report` to regenerate a complete v2 report without provider access. The output in `captures/v2/report` includes the standalone replay, `summary.json`, `runs.csv`, `turns.csv`, `answers.json` and `study.json`. Review model text and arguments before sharing. The [previous experiment](../exp-003/README.md) supplies the data and four quality measures.

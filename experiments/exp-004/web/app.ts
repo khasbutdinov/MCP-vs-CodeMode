@@ -6,6 +6,12 @@ const { study, summary }: { study: Study; summary: Summary } = JSON.parse(el("da
 const { topics, rates } = study.plan;
 const { off, on, comparison } = summary;
 const live = study.kind !== "control";
+const pilot = study.kind === "live" && study.plan.version === "v1";
+const bounded = (action: Attempt["trace"][number]["actions"][number]) =>
+  pilot && action.name === "slack.get_channel_history" && String(action.args?.oldest).includes("T");
+const affected = new Set(
+  study.runs.filter((r) => r.trace.some((t) => t.actions.some(bounded))).map((r) => r.pair),
+);
 const safe = (v: unknown) =>
   String(v)
     .replaceAll("&", "&amp;")
@@ -29,10 +35,10 @@ const verdict = {
   no_correct_answers: "Neither arm returned a correct answer",
   lower_accuracy: "Fewer correct answers with caching",
   no_cost_saving: "No cost saving",
-  lower_cost_at_equal_or_higher_accuracy: "Lower cost with accuracy preserved",
+  lower_cost_at_equal_or_higher_accuracy: "Lower cost with at least as many observed matches",
 };
 el("headline").innerHTML = comparison
-  ? `<div class="cap">Total cost · 24 pairs</div><strong>${pct(Math.abs(comparison.savings))} ${comparison.savings >= 0 ? "less" : "more"}</strong><p>${verdict[comparison.verdict as keyof typeof verdict]}. Estimated spend across both arms was ${money(comparison.totalUsd)}.</p>`
+  ? `<div class="cap">Total cost · 24 pairs</div><strong>${pct(Math.abs(comparison.savings))} ${comparison.savings >= 0 ? "less" : "more"}</strong><p>${verdict[comparison.verdict as keyof typeof verdict]}. Estimated spend across both arms was ${money(comparison.totalUsd)}.</p>${affected.size ? `<p>Audit · A Slack date filter hid evidence in ${affected.size} pairs. Original scores shown.</p>` : ""}`
   : `<div class="cap">Scripted checks · 24 pairs</div><strong>${off.correct + on.correct} / 48 passed</strong><p>The same script used both cache policies. Cost, latency and cache hits await a paid run.</p>`;
 const a = off.observed,
   b = on.observed;
@@ -45,6 +51,39 @@ ${row("MCP calls", off.toolCalls, on.toolCalls)}
 ${row("Tool errors", off.toolErrors, on.toolErrors)}
 </tbody></table>`;
 if (a && b) {
+  const counts = (arm: Arm) => {
+    const steps = study.runs.filter((r) => r.arm === arm).flatMap((r) => r.trace);
+    const batches = steps.filter((t) => t.actions.length);
+    return {
+      batches: batches.length,
+      singles: batches.filter((t) => t.actions.length === 1).length,
+      density: batches.length
+        ? (batches.reduce((s, t) => s + t.actions.length, 0) / batches.length).toFixed(2)
+        : "—",
+      answers: steps.filter((t) => !t.actions.length && t.assistant?.content).length,
+      average: seconds(steps.reduce((s, t) => s + (t.elapsedMs ?? 0), 0) / steps.length),
+    };
+  };
+  const left = counts("off"),
+    right = counts("on");
+  const audit = `<details class="sheet" id="audit"><summary>Request audit · ${off.turns} vs ${on.turns} model requests</summary>
+    <p>One model response can request several MCP calls. Each batch needs another model turn to use its results. A run can reach its limit before the final answer.</p>
+    <div class="scroll"><table>${head}<tbody>
+    ${row("Turns requesting tools", left.batches, right.batches)}
+    ${row("Turns returning an answer", left.answers, right.answers)}
+    ${row("Turns requesting just one tool call", left.singles, right.singles)}
+    ${row("MCP calls per tool batch", left.density, right.density)}
+    ${row("Mean time per model request", left.average, right.average)}
+    ${row("Median time per task", seconds(a.medianMs), seconds(b.medianMs))}
+    </tbody></table></div>
+    <p>Request time includes the network and the complete response. The agents selected their own tools and output lengths. The timing comparison covers those runs and cannot isolate cache latency.</p>
+    ${
+      pilot
+        ? `<p>In pair 4, On split the first seven calls into three batches and repeated four calls. In pair 9, the Slack fixture returned an empty history for a valid date range. Both original traces and scores are preserved.</p>
+    <p><button data-jump="4">Inspect batching · Pair 4</button> <button data-jump="9">Inspect Slack · Pair 9</button></p>`
+        : ""
+    }
+    </details>`;
   const extra = `<details class="sheet" id="billing"><summary>Cost, reuse and accuracy</summary><div class="scroll"><table>${head}<tbody>
  ${row("Input", num(a.input), num(b.input))}
  ${row("Ordinary input", num(a.ordinary), num(b.ordinary))}
@@ -63,7 +102,7 @@ if (a && b) {
  ${both("Final answer", "finalAnswer")}
  ${summary.questions.map((q, i) => row(safe(topics[i].title), `${q.off.correct}/6`, `${q.on.correct}/6`)).join("")}
  </tbody></table></div></details>`;
-  document.querySelector(".readout")?.insertAdjacentHTML("afterend", extra);
+  document.querySelector(".readout")?.insertAdjacentHTML("afterend", audit + extra);
 }
 const select = el("task") as HTMLSelectElement;
 topics.forEach((q, i) => {
@@ -88,11 +127,13 @@ function renderLane(r: Attempt, max: number) {
   const calls = t?.actions
     .map(
       (c) =>
-        `<details class="call"><summary><code>${safe(c.name)}</code><span>${c.error ? "Error" : `${c.records?.length ?? 0} IDs`}</span></summary><pre>${pretty({ arguments: c.args, recordIds: c.records, error: c.errorDetail })}</pre></details>`,
+        `<details class="call"><summary><code>${safe(c.name)}</code><span>${bounded(c) ? "Date filter bug" : c.error ? "Error" : `${c.records?.length ?? 0} IDs`}</span></summary>${bounded(c) ? "<p>This call returned zero messages. Replaying the same dates with the corrected filter returns four.</p>" : ""}<pre>${pretty({ arguments: c.args, recordIds: c.records, error: c.errorDetail })}</pre></details>`,
     )
     .join("");
   el(r.arm).innerHTML =
     `<div class="line"><h3>${dot(r.arm)}${label(r.arm)}</h3><span class="policy">${policy}</span></div>
+ <div class="ruler"><span>${r.trace.length} turns · MCP calls per turn</span><b>${r.elapsedMs === null ? "" : seconds(r.elapsedMs)}</b></div>
+ <div class="timeline">${r.trace.map((item, index) => `<button data-turn="${index}" aria-pressed="${index === step}" aria-label="Turn ${index + 1}, ${item.actions.length} tool calls">${item.actions.length || (item.assistant?.content ? "Answer" : "Stop")}</button>`).join("")}</div>
  ${
    t
      ? `<div class="ruler"><span>${live ? "Input tokens" : "Local token estimate"}</span><b>${num(volume)}</b></div>
@@ -130,9 +171,22 @@ function draw() {
   const requests = pair.map((r) => r.trace[step]?.request);
   const max = Math.max(...requests.map((t) => t?.receipt?.input ?? t?.estimatedInput ?? 0));
   for (const r of pair) renderLane(r, max);
-  const same = requests[0]?.digest === requests[1]?.digest;
+  const note = requests.some((r) => !r)
+    ? "Only one arm made a request on this turn."
+    : requests[0]?.digest === requests[1]?.digest
+      ? "Same request except cache mode."
+      : "Request bodies differ. Tool call IDs alone can change the digest.";
   el("note").innerHTML =
-    `<b>${same ? "Same request except cache mode." : "The two paths differ on this turn."}</b> ${live ? '<span class="legend"><i class="ordinary"></i> Ordinary <i class="written"></i> Written <i class="reused"></i> Read</span>' : "Bars estimate serialized request size locally. No cache reads or writes were simulated."}`;
+    `<b>${note}</b> ${live ? '<span class="legend"><i class="ordinary"></i> Ordinary <i class="written"></i> Written <i class="reused"></i> Read</span>' : "Bars estimate serialized request size locally. No cache reads or writes were simulated."}`;
+}
+for (const arm of ["off", "on"]) {
+  el(arm).onclick = (event) => {
+    const turn = (event.target as HTMLElement).dataset.turn;
+    if (turn === undefined) return;
+    step = Number(turn);
+    draw();
+    el(arm).querySelector<HTMLButtonElement>(`[data-turn="${step}"]`)?.focus({ preventScroll: true });
+  };
 }
 for (let i = 1; i <= study.plan.rounds; i++) {
   const button = document.createElement("button");
@@ -178,21 +232,25 @@ el("pairs").innerHTML =
     .filter((r) => r.arm === "off")
     .map((r) => {
       const other = study.runs.find((s) => s.arm === "on" && s.pair === r.pair) as Attempt;
-      return `<tr><td><button data-pair="${r.pair}">${r.pair} · ${safe(topics.find((t) => t.id === r.id)?.title)}</button></td><td>${r.round}</td>${[r, other].map((row) => `<td>${amount(row)} · ${row.match ? "Pass" : "Miss"}</td>`).join("")}</tr>`;
+      return `<tr><td><button data-pair="${r.pair}">${r.pair} · ${safe(topics.find((t) => t.id === r.id)?.title)}${affected.has(r.pair) ? " · Slack filter" : ""}</button></td><td>${r.round}</td>${[r, other].map((row) => `<td>${amount(row)} · ${row.match ? "Pass" : "Miss"}${live ? `<br>${row.trace.length} turns · ${seconds(row.elapsedMs ?? 0)}` : ""}</td>`).join("")}</tr>`;
     })
     .join("")}</tbody></table>`;
-el("pairs").onclick = (e) => {
-  const id = Number((e.target as HTMLElement).dataset.pair);
+function jump(id: number, turn = 0) {
   const r = study.runs.find((s) => s.pair === id);
   if (r) {
     select.value = r.id;
-    step = 0;
+    step = turn;
     round = r.round;
     draw();
     select.focus();
     el("task").scrollIntoView({ block: "center" });
   }
-};
+}
+el("pairs").onclick = (e) => jump(Number((e.target as HTMLElement).dataset.pair));
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-jump]")) {
+  const id = Number(button.dataset.jump);
+  button.onclick = () => jump(id, id === 9 ? 1 : 0);
+}
 el("prices").textContent =
   `${study.plan.model} · Standard USD rates per million tokens. Input $${rates.ordinary / 1000}, read $${rates.read / 1000}, write $${rates.write / 1000}, output $${rates.output / 1000}. The same-traffic estimate reprices the observed traffic without cache discounts or premiums.`;
 el("download").onclick = () => {

@@ -9,7 +9,7 @@ export const options = {
   off: { mode: "explicit", ttl: "30m" },
   on: { mode: "implicit", ttl: "30m" },
 } as const;
-export const plan = {
+export const pilotPlan = {
   study: "EXP-004",
   model: "gpt-6-luna",
   endpoint: "https://api.openai.com/v1/responses",
@@ -23,6 +23,11 @@ export const plan = {
   options,
   rounds: 6,
   primary: "Total cost over all scheduled attempts, conditional on accuracy parity and valid cache counters.",
+};
+export const plan = {
+  ...pilotPlan,
+  version: "v2",
+  fixture: "EXP-003 V2 with normalized Slack history bounds",
 };
 // Rotate question order and balance who starts by question and by round.
 export const schedule = Array.from({ length: plan.rounds }, (_, i) =>

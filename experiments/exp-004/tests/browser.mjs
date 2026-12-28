@@ -85,6 +85,26 @@ try {
     } else {
       await click("#billing summary");
       await fits();
+      if (dir === "build/pilot") {
+        await click("#audit summary");
+        assert.match(await text("#audit"), /84 vs 104/);
+        assert.match(await text("#audit"), /4\.10\s+3\.00/);
+        assert.equal(await page.locator("#pairs button").filter({ hasText: "Slack filter" }).count(), 5);
+        await click('[data-jump="4"]');
+        assert.match(await text("#order"), /Pair 4 ·/);
+        assert.equal(await page.locator("#off .timeline button").count(), 3);
+        assert.equal(await page.locator("#on .timeline button").count(), 8);
+        await click('#on [data-turn="3"]');
+        assert.match(await text("#note"), /Only one arm/);
+        await fits();
+        await click('[data-jump="9"]');
+        assert.equal(await text("#step"), "2 / 4");
+        const warning = page.locator("#on .call").filter({ hasText: "Date filter bug" });
+        await warning.locator("summary").click();
+        assert.match(await warning.innerText(), /returns four/);
+        await fits();
+        if (width === 1360) await page.screenshot({ path: "build/audit-detail.png", fullPage: true });
+      }
     }
     assert.deepEqual(errors, []);
     await page.close();

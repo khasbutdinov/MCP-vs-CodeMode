@@ -26,12 +26,13 @@ function revision() {
   }
 }
 const [cmd, ...args] = process.argv.slice(2);
+const pilot = cmd === "report" && args.includes("--pilot");
 let study: Study;
 if (cmd === "control") study = await sweep(revision());
 else if (cmd === "capture") study = await capture(args, revision());
-else if (cmd === "report") study = JSON.parse(readFileSync(`${folder}/study.json`, "utf8"));
+else if (cmd === "report") study = JSON.parse(readFileSync(`${pilot ? "pilot" : folder}/study.json`, "utf8"));
 else throw Error("Use control, report or capture.");
-const dir = cmd === "control" ? "build" : `${folder}/report`;
+const dir = cmd === "control" ? "build" : pilot ? "build/pilot" : `${folder}/report`;
 const s = publish(study, dir);
 console.log(
   `${study.kind} · ${s.pairs} pairs · Off ${s.off.correct}/${s.off.n} · On ${s.on.correct}/${s.on.n}`,

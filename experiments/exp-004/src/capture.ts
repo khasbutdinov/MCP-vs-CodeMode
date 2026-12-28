@@ -4,7 +4,7 @@ import { allowance } from "./policy";
 import { sweep, summarize, type Study } from "./study";
 import { http } from "./provider";
 
-export const folder = "captures/pilot";
+export const folder = "captures/v2";
 export function authorize(args: string[]) {
   const budget = args.find((a) => a.startsWith("--budget-usd="))?.slice("--budget-usd=".length);
   const previous = args.includes("--use-exp-002-key");

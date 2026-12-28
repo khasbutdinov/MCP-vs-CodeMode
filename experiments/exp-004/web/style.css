@@ -261,6 +261,29 @@ select {
   padding: 23px;
   min-width: 0;
 }
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 16px;
+}
+.timeline button {
+  min-width: 34px;
+  padding: 7px 10px;
+  color: var(--accent);
+  background: var(--light);
+  border-color: transparent;
+}
+.timeline button:hover {
+  border-color: var(--accent);
+}
+.timeline button[aria-pressed="true"] {
+  color: white;
+  background: var(--accent);
+}
+#audit button {
+  margin: 0 4px 6px 0;
+}
 h3 {
   font-size: 21px;
   letter-spacing: -0.03em;
