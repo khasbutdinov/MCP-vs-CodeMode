@@ -8,7 +8,7 @@ How do AI agents use tools, delegate work and check their answers? Each experime
 | --- | --- | --- |
 | [EXP-001](experiments/exp-001/) | How does direct tool calling compare with Code Mode? | [Eight paired runs](experiments/exp-001/results.json) · [Interactive results](https://khasbutdinov.github.io/ai-in-og/exp-001.html) |
 | [EXP-002](experiments/exp-002/) | When does delegating to specialists through A2A help an agent using MCP? | [Original](experiments/exp-002/pilot/README.md) · [Medium](experiments/exp-002/medium/README.md) · [Hard](experiments/exp-002/hard/README.md) · [Latest replay](experiments/exp-002/medium/replay.html) |
-| [EXP-003](experiments/exp-003/) | To be defined | Reserved |
+| [EXP-003](experiments/exp-003/) | At what catalog size does on-demand tool discovery pay off? | [Pilot protocol](experiments/exp-003/PLAN.md) · [Offline control](experiments/exp-003/README.md) |
 | [EXP-004](experiments/exp-004/) | To be defined | Reserved |
 | [EXP-005](experiments/exp-005/) | To be defined | Reserved |
 
@@ -36,6 +36,16 @@ npm run dev
 ```
 
 Open [the medium pilot](http://127.0.0.1:3202/medium), [the original pilot](http://127.0.0.1:3202), [the hard tasks](http://127.0.0.1:3202/hard) or [the scripted demo](http://127.0.0.1:3202/medium/demo). The [guide](experiments/exp-002/README.md) covers standalone replay, tests and the separate measurement procedure.
+
+## Run EXP-003 locally
+
+```sh
+cd experiments/exp-003
+npm ci
+npm run build
+```
+
+Open `build/index.html` to compare the same questions with 12, 16, 24, 32, 64 and 96 tools. This scripted control runs offline. The [guide](experiments/exp-003/README.md) describes the separate paid pilot.
 
 ## Add an experiment
 
