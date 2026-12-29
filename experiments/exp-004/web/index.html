@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>EXP-004 · MCP with vs without Prompt Caching</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#162f3a"/><path d="M9 22V14M16 22V7M23 22V11" stroke="#92f5cc" stroke-width="3" stroke-linecap="round"/></svg>Agent experiments <span> / &nbsp; EXP-004</span></div>
+<button type="button" id="download">Export JSON ↓</button></div></header>
+<main class="wrap">
+<div class="kicker"><span id="kind"></span><span>32 tools</span><span>04 questions</span><span>06 rounds</span></div>
+<h1>MCP with vs without Prompt Caching</h1>
+<p id="intro">Does reusing the prompt lower the cost of a complete MCP task while preserving accuracy?</p>
+<section class="readout" aria-label="Experiment overview"><div id="headline"></div><div id="totals"></div></section>
+<div class="section-title"><h2>Compare the requests</h2><span id="order"></span></div>
+<div class="pick">
+<label>Question<select id="task"></select></label>
+<div><div class="cap">Round</div><fieldset class="inline" id="rounds" aria-label="Round"></fieldset></div>
+<div><div class="cap">Model turn</div><div class="inline"><button type="button" aria-label="Previous turn" id="prev">←</button><span aria-live="polite" id="step"></span><button type="button" aria-label="Next turn" id="next">→</button></div></div>
+</div>
+<p id="question"></p>
+<div class="pair"><article class="lane off" id="off"></article><article class="lane on" id="on"></article></div>
+<div id="note"></div>
+<details class="sheet" id="ledger"><summary>All 24 pairs</summary><div class="scroll" id="pairs"></div></details>
+<details class="sheet" id="method"><summary>How to read this experiment</summary>
+<p>Each arm sees the same four questions, the same 32 MCP tool definitions and the same synthetic data. The model can choose its own calls. Six rounds balance which arm runs first. Every attempt begins with a new conversation. The cache key is shared across the batch.</p>
+<p>Off selects explicit caching with zero breakpoints. On uses automatic breakpoints with a 30-minute lifetime. The initial requests must be identical after removing the mode. The agent can take different paths from that point onward.</p>
+<p>We count reads and writes separately. Ordinary input equals input less both reads and writes. Costs include ordinary input, reads, writes and output, including unsuccessful attempts. The first round includes any warm-up cost. The token hit rate divides total reads by total input. A request hit means at least one billed read token.</p>
+<p>The primary test requires lower batch cost, at least as many correct answers and actual cache reads. Latency is a separate measurement. No reuse means the run offers no evidence about the benefit of a hit. Every turn lists tool calls and the assistant response. Expand the score details for missing evidence and field checks.</p>
+<p id="prices"></p></details>
+<footer><span>EXP-004 &nbsp; / &nbsp; MCP prompt caching</span><span id="rev"></span></footer>
+</main>
+<script type="application/json" id="data">"__DATA__"</script>
+<script>/*APP*/</script>
+</body></html>

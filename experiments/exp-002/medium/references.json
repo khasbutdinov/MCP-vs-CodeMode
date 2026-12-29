@@ -1,0 +1,20 @@
+{
+  "medium-release-lists": {
+    "failingPrs": [1842, 1855, 1860],
+    "staleIssues": ["LIN-120", "LIN-121", "LIN-122"],
+    "mentionedPrs": [1842, 1855]
+  },
+  "medium-release-gaps": {
+    "unacknowledged": [{"pr": 1860, "issue": "LIN-122", "owner": "mira.chen"}],
+    "acknowledgedCount": 2
+  },
+  "medium-renewal-lists": {
+    "refundSlugs": ["northwind-logistics", "brightline-health", "meridian-payments"],
+    "issueSlugs": ["northwind-logistics", "helios-analytics", "cobalt-freight", "meridian-payments", "ironleaf-security"],
+    "seatSlugs": ["northwind-logistics", "helios-analytics", "cobalt-freight", "ironleaf-security"]
+  },
+  "medium-renewal-review": {
+    "reviewSlugs": ["helios-analytics", "cobalt-freight", "meridian-payments", "ironleaf-security"],
+    "totalMrrUsd": 19680
+  }
+}

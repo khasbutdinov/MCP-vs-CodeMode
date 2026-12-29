@@ -1,0 +1,120 @@
+{
+  "id": "EXP-002",
+  "status": "design-only",
+  "title": "Direct MCP vs. A2A Delegation",
+  "baseline": {
+    "repository": "khasbutdinov/agent-experiments",
+    "revision": "1355bd24f87efcb41bdb584ff4ee8aa6414aa25f",
+    "seed": 20261225,
+    "directory": "experiments/exp-001",
+    "originalCaptureRevision": "51cf3fa0d9d3d93a17de6bcc3e7a0d415d290e87"
+  },
+  "suggestedProvider": "openai",
+  "suggestedModel": "gpt-5.4-mini",
+  "methods": [
+    {
+      "key": "directMcp",
+      "name": "Direct MCP"
+    },
+    {
+      "key": "a2aMcp",
+      "name": "A2A + MCP"
+    }
+  ],
+  "cases": [
+    {
+      "scenarioId": "q4-churn-refund-audit",
+      "title": "Q4 Churn & Refund Audit",
+      "question": "Which Q4 refunded accounts still have open high-priority Linear bugs, what Slack threads corroborate churn risk, and what ARR is at risk? revenueAtRiskUsd is the sum of ARR for those at-risk refunded accounts.",
+      "systems": [
+        "Stripe",
+        "Linear",
+        "Slack"
+      ]
+    },
+    {
+      "scenarioId": "pr-velocity-stale-triage",
+      "title": "PR Velocity & Stale Issue Triage",
+      "question": "Which open GitHub pull requests are failing CI and still linked to stale Linear issues?",
+      "systems": [
+        "GitHub",
+        "Linear"
+      ]
+    },
+    {
+      "scenarioId": "incident-root-cause",
+      "title": "Incident Root-Cause Correlation",
+      "question": "Match the December 18 error spike to the production deployment and identify the culprit commit, with Slack corroboration.",
+      "systems": [
+        "Telemetry",
+        "GitHub",
+        "Slack"
+      ]
+    },
+    {
+      "scenarioId": "enterprise-health-scoring",
+      "title": "Enterprise Account Health Scoring",
+      "question": "Score every account by usage drop, billing problems, and open tickets, then return the top 10 accounts in a ranked risk list.",
+      "systems": [
+        "Stripe",
+        "Linear",
+        "Telemetry"
+      ]
+    }
+  ],
+  "toolsByAgent": {
+    "github": [
+      "github.list_pull_requests",
+      "github.get_pull_request",
+      "github.list_commits",
+      "github.get_commit",
+      "github.list_check_runs",
+      "github.list_deployments",
+      "github.list_reviews"
+    ],
+    "linear": [
+      "linear.list_issues",
+      "linear.get_issue",
+      "linear.search_issues",
+      "linear.list_comments",
+      "linear.list_projects",
+      "linear.get_team",
+      "linear.list_labels"
+    ],
+    "stripe": [
+      "stripe.list_customers",
+      "stripe.get_customer",
+      "stripe.list_invoices",
+      "stripe.get_invoice",
+      "stripe.list_refunds",
+      "stripe.list_subscriptions",
+      "stripe.list_charges"
+    ],
+    "slack": [
+      "slack.list_channels",
+      "slack.search_messages",
+      "slack.get_thread",
+      "slack.get_channel_history",
+      "slack.list_users"
+    ],
+    "telemetry": [
+      "telemetry.query_errors",
+      "telemetry.get_error_group",
+      "telemetry.query_metrics",
+      "telemetry.list_services",
+      "telemetry.list_alerts",
+      "telemetry.get_trace"
+    ]
+  },
+  "proposedRuns": {
+    "pilotPairsPerScenario": 1,
+    "mainPairsPerScenario": 10,
+    "balancedOrder": [
+      "AB",
+      "BA"
+    ],
+    "includePilotInMain": false
+  },
+  "siteFormat": "paired-v1",
+  "targetDirectory": "experiments/exp-002"
+}

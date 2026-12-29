@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "gpt-tokenizer": [
+        "./node_modules/gpt-tokenizer"
+      ],
+      "@modelcontextprotocol/sdk/*": [
+        "./node_modules/@modelcontextprotocol/sdk/dist/esm/*"
+      ],
+      "ajv": [
+        "./node_modules/ajv"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "web"
+  ]
+}

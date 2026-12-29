@@ -1,0 +1,511 @@
+{
+  "generatedAt": "2026-12-26T18:43:07.458Z",
+  "note": "Real BYOK live runs captured by scripts/capture-live-results.mjs. Built-in simulation results are not stored here.",
+  "provider": "openai",
+  "runs": [
+    {
+      "capturedAt": "2026-12-26T18:42:31.286Z",
+      "provider": "openai",
+      "scenarioId": "q4-churn-refund-audit",
+      "comparison": {
+        "tokensSavedPct": 91,
+        "classicRoundTrips": 4,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 9545,
+        "codeModeLatencyMs": 14748,
+        "classicCostPerThousandUsd": 19.5473,
+        "codeModeCostPerThousandUsd": 5.9228,
+        "classicCostPerThousandUsdCached": 8.8337,
+        "codeModeCostPerThousandUsdCached": 5.9228,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 4,
+        "toolCalls": 15,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 4892,
+          "output": 284,
+          "total": 8121
+        },
+        "billedInputTokens": 21803,
+        "billedOutputTokens": 710,
+        "latencyMs": 9545,
+        "modeledLlmMs": 9544,
+        "measuredExecMs": 1,
+        "estimatedCostUsd": 0.019547250000000002,
+        "estimatedCostUsdCached": 0.00883365,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 15872,
+        "contextWindowTokens": 21803,
+        "contextFillPct": 17
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 351,
+          "intermediate": 0,
+          "output": 169,
+          "total": 520
+        },
+        "billedInputTokens": 841,
+        "billedOutputTokens": 1176,
+        "latencyMs": 14748,
+        "modeledLlmMs": 14699,
+        "measuredExecMs": 49,
+        "estimatedCostUsd": 0.005922750000000001,
+        "estimatedCostUsdCached": 0.005922750000000001,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 841,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:42:35.953Z",
+      "provider": "openai",
+      "scenarioId": "pr-velocity-stale-triage",
+      "comparison": {
+        "tokensSavedPct": 87.6,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4568,
+        "codeModeLatencyMs": 3913,
+        "classicCostPerThousandUsd": 9.7013,
+        "codeModeCostPerThousandUsd": 3.0195,
+        "classicCostPerThousandUsdCached": 3.2213,
+        "codeModeCostPerThousandUsdCached": 3.0195,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 13,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 2778,
+          "output": 123,
+          "total": 5846
+        },
+        "billedInputTokens": 10631,
+        "billedOutputTokens": 384,
+        "latencyMs": 4568,
+        "modeledLlmMs": 4568,
+        "measuredExecMs": 0,
+        "estimatedCostUsd": 0.00970125,
+        "estimatedCostUsdCached": 0.00322125,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 9600,
+        "contextWindowTokens": 10631,
+        "contextFillPct": 8.3
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 402,
+          "intermediate": 0,
+          "output": 30,
+          "total": 432
+        },
+        "billedInputTokens": 840,
+        "billedOutputTokens": 531,
+        "latencyMs": 3913,
+        "modeledLlmMs": 3884,
+        "measuredExecMs": 29,
+        "estimatedCostUsd": 0.0030195000000000005,
+        "estimatedCostUsdCached": 0.0030195000000000005,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 840,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:42:41.328Z",
+      "provider": "openai",
+      "scenarioId": "incident-root-cause",
+      "comparison": {
+        "tokensSavedPct": 84.1,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 3575,
+        "codeModeLatencyMs": 5266,
+        "classicCostPerThousandUsd": 8.868,
+        "codeModeCostPerThousandUsd": 4.1678,
+        "classicCostPerThousandUsdCached": 3.5976,
+        "codeModeCostPerThousandUsdCached": 4.1678,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 5,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 1441,
+          "output": 119,
+          "total": 4505
+        },
+        "billedInputTokens": 9772,
+        "billedOutputTokens": 342,
+        "latencyMs": 3575,
+        "modeledLlmMs": 3575,
+        "measuredExecMs": 0,
+        "estimatedCostUsd": 0.008868000000000001,
+        "estimatedCostUsdCached": 0.0035976,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 7808,
+        "contextWindowTokens": 9772,
+        "contextFillPct": 7.6
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 368,
+          "intermediate": 0,
+          "output": 118,
+          "total": 486
+        },
+        "billedInputTokens": 823,
+        "billedOutputTokens": 789,
+        "latencyMs": 5266,
+        "modeledLlmMs": 5238,
+        "measuredExecMs": 28,
+        "estimatedCostUsd": 0.00416775,
+        "estimatedCostUsdCached": 0.00416775,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 823,
+        "contextFillPct": 0.6
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:42:46.036Z",
+      "provider": "openai",
+      "scenarioId": "enterprise-health-scoring",
+      "comparison": {
+        "tokensSavedPct": 95.4,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4612,
+        "codeModeLatencyMs": 4458,
+        "classicCostPerThousandUsd": 28.4633,
+        "codeModeCostPerThousandUsd": 4.0868,
+        "classicCostPerThousandUsdCached": 5.5673,
+        "codeModeCostPerThousandUsdCached": 4.0868,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 8,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 13296,
+          "output": 203,
+          "total": 16444
+        },
+        "billedInputTokens": 35365,
+        "billedOutputTokens": 431,
+        "latencyMs": 4612,
+        "modeledLlmMs": 4611,
+        "measuredExecMs": 1,
+        "estimatedCostUsd": 0.02846325,
+        "estimatedCostUsdCached": 0.00556725,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 33920,
+        "contextWindowTokens": 35365,
+        "contextFillPct": 27.6
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 436,
+          "intermediate": 0,
+          "output": 156,
+          "total": 592
+        },
+        "billedInputTokens": 877,
+        "billedOutputTokens": 762,
+        "latencyMs": 4458,
+        "modeledLlmMs": 4406,
+        "measuredExecMs": 52,
+        "estimatedCostUsd": 0.00408675,
+        "estimatedCostUsdCached": 0.00408675,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 877,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:42:52.384Z",
+      "provider": "openai",
+      "scenarioId": "q4-churn-refund-audit",
+      "comparison": {
+        "tokensSavedPct": 87.5,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4010,
+        "codeModeLatencyMs": 6239,
+        "classicCostPerThousandUsd": 13.9125,
+        "codeModeCostPerThousandUsd": 5.943,
+        "classicCostPerThousandUsdCached": 4.9269,
+        "codeModeCostPerThousandUsdCached": 5.943,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 12,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 4673,
+          "output": 116,
+          "total": 7734
+        },
+        "billedInputTokens": 15718,
+        "billedOutputTokens": 472,
+        "latencyMs": 4010,
+        "modeledLlmMs": 4009,
+        "measuredExecMs": 1,
+        "estimatedCostUsd": 0.0139125,
+        "estimatedCostUsdCached": 0.0049269000000000005,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 13312,
+        "contextWindowTokens": 15718,
+        "contextFillPct": 12.3
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 360,
+          "intermediate": 0,
+          "output": 298,
+          "total": 658
+        },
+        "billedInputTokens": 850,
+        "billedOutputTokens": 1179,
+        "latencyMs": 6239,
+        "modeledLlmMs": 6210,
+        "measuredExecMs": 29,
+        "estimatedCostUsd": 0.005943,
+        "estimatedCostUsdCached": 0.005943,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 850,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:42:56.766Z",
+      "provider": "openai",
+      "scenarioId": "pr-velocity-stale-triage",
+      "comparison": {
+        "tokensSavedPct": 87.5,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4284,
+        "codeModeLatencyMs": 3543,
+        "classicCostPerThousandUsd": 9.7013,
+        "codeModeCostPerThousandUsd": 2.9978,
+        "classicCostPerThousandUsdCached": 2.7028,
+        "codeModeCostPerThousandUsdCached": 2.9978,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 13,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 2779,
+          "output": 123,
+          "total": 5847
+        },
+        "billedInputTokens": 10631,
+        "billedOutputTokens": 384,
+        "latencyMs": 4284,
+        "modeledLlmMs": 4284,
+        "measuredExecMs": 0,
+        "estimatedCostUsd": 0.00970125,
+        "estimatedCostUsdCached": 0.0027028499999999997,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 10368,
+        "contextWindowTokens": 10631,
+        "contextFillPct": 8.3
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 415,
+          "intermediate": 0,
+          "output": 28,
+          "total": 443
+        },
+        "billedInputTokens": 853,
+        "billedOutputTokens": 524,
+        "latencyMs": 3543,
+        "modeledLlmMs": 3514,
+        "measuredExecMs": 29,
+        "estimatedCostUsd": 0.00299775,
+        "estimatedCostUsdCached": 0.00299775,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 853,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:43:02.353Z",
+      "provider": "openai",
+      "scenarioId": "incident-root-cause",
+      "comparison": {
+        "tokensSavedPct": 86.1,
+        "classicRoundTrips": 4,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4488,
+        "codeModeLatencyMs": 5489,
+        "classicCostPerThousandUsd": 10.539,
+        "codeModeCostPerThousandUsd": 4.6447,
+        "classicCostPerThousandUsdCached": 3.3678,
+        "codeModeCostPerThousandUsdCached": 4.6447,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 4,
+        "toolCalls": 5,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 983,
+          "output": 125,
+          "total": 4053
+        },
+        "billedInputTokens": 12054,
+        "billedOutputTokens": 333,
+        "latencyMs": 4488,
+        "modeledLlmMs": 4487,
+        "measuredExecMs": 1,
+        "estimatedCostUsd": 0.010539,
+        "estimatedCostUsdCached": 0.0033678000000000002,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 10624,
+        "contextWindowTokens": 12054,
+        "contextFillPct": 9.4
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 368,
+          "intermediate": 0,
+          "output": 93,
+          "total": 461
+        },
+        "billedInputTokens": 823,
+        "billedOutputTokens": 895,
+        "latencyMs": 5489,
+        "modeledLlmMs": 5447,
+        "measuredExecMs": 42,
+        "estimatedCostUsd": 0.00464475,
+        "estimatedCostUsdCached": 0.00464475,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 823,
+        "contextFillPct": 0.6
+      },
+      "answersMatch": false
+    },
+    {
+      "capturedAt": "2026-12-26T18:43:07.458Z",
+      "provider": "openai",
+      "scenarioId": "enterprise-health-scoring",
+      "comparison": {
+        "tokensSavedPct": 95.3,
+        "classicRoundTrips": 3,
+        "codeModeRoundTrips": 2,
+        "classicLatencyMs": 4489,
+        "codeModeLatencyMs": 5027,
+        "classicCostPerThousandUsd": 28.4048,
+        "codeModeCostPerThousandUsd": 4.3478,
+        "classicCostPerThousandUsdCached": 8.1008,
+        "codeModeCostPerThousandUsdCached": 4.3478,
+        "pricingModel": "gpt-5.4-mini",
+        "answersMatch": false
+      },
+      "classic": {
+        "engine": "classic",
+        "roundTrips": 3,
+        "toolCalls": 8,
+        "tokens": {
+          "schemas": 2945,
+          "intermediate": 13290,
+          "output": 190,
+          "total": 16425
+        },
+        "billedInputTokens": 35365,
+        "billedOutputTokens": 418,
+        "latencyMs": 4489,
+        "modeledLlmMs": 4489,
+        "measuredExecMs": 0,
+        "estimatedCostUsd": 0.02840475,
+        "estimatedCostUsdCached": 0.00810075,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 30080,
+        "contextWindowTokens": 35365,
+        "contextFillPct": 27.6
+      },
+      "codeMode": {
+        "engine": "codemode",
+        "roundTrips": 2,
+        "toolCalls": 1,
+        "tokens": {
+          "schemas": 436,
+          "intermediate": 0,
+          "output": 134,
+          "total": 570
+        },
+        "billedInputTokens": 877,
+        "billedOutputTokens": 820,
+        "latencyMs": 5027,
+        "modeledLlmMs": 4967,
+        "measuredExecMs": 60,
+        "estimatedCostUsd": 0.00434775,
+        "estimatedCostUsdCached": 0.00434775,
+        "pricingModel": "gpt-5.4-mini",
+        "cachedInputTokens": 0,
+        "contextWindowTokens": 877,
+        "contextFillPct": 0.7
+      },
+      "answersMatch": false
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "pairs": 4,
+  "outcome": {
+    "both": 0,
+    "onlyA": 0,
+    "onlyB": 0,
+    "neither": 4
+  },
+  "directMcp": {
+    "attempts": 4,
+    "matches": 0,
+    "accuracy": 0,
+    "medianMs": 13893.5,
+    "faster": 4,
+    "fewerTokens": 4,
+    "modelCalls": 31,
+    "mcpCalls": 148,
+    "a2aCalls": 0,
+    "errors": 0,
+    "failures": {},
+    "missingUsage": 0,
+    "rankOrder": {
+      "passed": 0,
+      "checked": 0
+    },
+    "slackEvidence": {
+      "passed": 0,
+      "checked": 0
+    },
+    "billedInputTokens": 250566,
+    "billedOutputTokens": 5108,
+    "medianTokens": 62791,
+    "tokensPerMatch": null,
+    "listUsd": 0.2109105
+  },
+  "a2aMcp": {
+    "attempts": 4,
+    "matches": 0,
+    "accuracy": 0,
+    "medianMs": 30117,
+    "faster": 0,
+    "fewerTokens": 0,
+    "modelCalls": 112,
+    "mcpCalls": 180,
+    "a2aCalls": 30,
+    "errors": 0,
+    "failures": {},
+    "missingUsage": 0,
+    "rankOrder": {
+      "passed": 0,
+      "checked": 0
+    },
+    "slackEvidence": {
+      "passed": 0,
+      "checked": 0
+    },
+    "billedInputTokens": 285862,
+    "billedOutputTokens": 19296,
+    "medianTokens": 71229,
+    "tokensPerMatch": null,
+    "listUsd": 0.3012285
+  },
+  "attempts": 8,
+  "exclusions": [],
+  "scenarios": [
+    {
+      "scenarioId": "hard-incident-exposure",
+      "pairs": 1,
+      "outcome": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 0,
+        "neither": 1
+      },
+      "directMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 19052,
+        "faster": 1,
+        "fewerTokens": 1,
+        "modelCalls": 13,
+        "mcpCalls": 17,
+        "a2aCalls": 0,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 67760,
+        "billedOutputTokens": 688,
+        "medianTokens": 68448,
+        "tokensPerMatch": null,
+        "listUsd": 0.053916
+      },
+      "a2aMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 29882,
+        "faster": 0,
+        "fewerTokens": 0,
+        "modelCalls": 32,
+        "mcpCalls": 32,
+        "a2aCalls": 7,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 68903,
+        "billedOutputTokens": 2852,
+        "medianTokens": 71755,
+        "tokensPerMatch": null,
+        "listUsd": 0.06451125
+      }
+    },
+    {
+      "scenarioId": "hard-release-queues",
+      "pairs": 1,
+      "outcome": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 0,
+        "neither": 1
+      },
+      "directMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 10312,
+        "faster": 1,
+        "fewerTokens": 1,
+        "modelCalls": 5,
+        "mcpCalls": 38,
+        "a2aCalls": 0,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 55961,
+        "billedOutputTokens": 1173,
+        "medianTokens": 57134,
+        "tokensPerMatch": null,
+        "listUsd": 0.04724925
+      },
+      "a2aMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 34506,
+        "faster": 0,
+        "fewerTokens": 0,
+        "modelCalls": 27,
+        "mcpCalls": 52,
+        "a2aCalls": 9,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 64266,
+        "billedOutputTokens": 6437,
+        "medianTokens": 70703,
+        "tokensPerMatch": null,
+        "listUsd": 0.077166
+      }
+    },
+    {
+      "scenarioId": "hard-renewal-coverage",
+      "pairs": 1,
+      "outcome": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 0,
+        "neither": 1
+      },
+      "directMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 11583,
+        "faster": 1,
+        "fewerTokens": 1,
+        "modelCalls": 6,
+        "mcpCalls": 29,
+        "a2aCalls": 0,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 83674,
+        "billedOutputTokens": 991,
+        "medianTokens": 84665,
+        "tokensPerMatch": null,
+        "listUsd": 0.067215
+      },
+      "a2aMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 30352,
+        "faster": 0,
+        "fewerTokens": 0,
+        "modelCalls": 33,
+        "mcpCalls": 56,
+        "a2aCalls": 8,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 92290,
+        "billedOutputTokens": 5459,
+        "medianTokens": 97749,
+        "tokensPerMatch": null,
+        "listUsd": 0.093783
+      }
+    },
+    {
+      "scenarioId": "hard-rescue-budget",
+      "pairs": 1,
+      "outcome": {
+        "both": 0,
+        "onlyA": 0,
+        "onlyB": 0,
+        "neither": 1
+      },
+      "directMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 16204,
+        "faster": 1,
+        "fewerTokens": 1,
+        "modelCalls": 7,
+        "mcpCalls": 64,
+        "a2aCalls": 0,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 43171,
+        "billedOutputTokens": 2256,
+        "medianTokens": 45427,
+        "tokensPerMatch": null,
+        "listUsd": 0.04253025
+      },
+      "a2aMcp": {
+        "attempts": 1,
+        "matches": 0,
+        "accuracy": 0,
+        "medianMs": 22086,
+        "faster": 0,
+        "fewerTokens": 0,
+        "modelCalls": 20,
+        "mcpCalls": 40,
+        "a2aCalls": 6,
+        "errors": 0,
+        "failures": {},
+        "missingUsage": 0,
+        "rankOrder": {
+          "passed": 0,
+          "checked": 0
+        },
+        "slackEvidence": {
+          "passed": 0,
+          "checked": 0
+        },
+        "billedInputTokens": 60403,
+        "billedOutputTokens": 4548,
+        "medianTokens": 64951,
+        "tokensPerMatch": null,
+        "listUsd": 0.06576825
+      }
+    }
+  ]
+}

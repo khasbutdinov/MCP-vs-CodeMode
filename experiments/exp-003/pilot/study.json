@@ -1,0 +1,5273 @@
+{
+  "kind": "live",
+  "plan": {
+    "study": "EXP-003",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "seed": 20261225,
+    "sizes": [
+      12,
+      16,
+      24,
+      32,
+      64,
+      96
+    ],
+    "topics": [
+      {
+        "id": "q4-churn-refund-audit",
+        "title": "Q4 Churn & Refund Audit",
+        "question": "Which Q4 refunded accounts still have open high-priority Linear bugs, what Slack threads corroborate churn risk, and what ARR is at risk? revenueAtRiskUsd is the sum of ARR for those at-risk refunded accounts."
+      },
+      {
+        "id": "pr-velocity-stale-triage",
+        "title": "PR Velocity & Stale Issue Triage",
+        "question": "Which open GitHub pull requests are failing CI and still linked to stale Linear issues?"
+      },
+      {
+        "id": "incident-root-cause",
+        "title": "Incident Root-Cause Correlation",
+        "question": "Match the December 18 error spike to the production deployment and identify the culprit commit, with Slack corroboration."
+      },
+      {
+        "id": "enterprise-health-scoring",
+        "title": "Enterprise Account Health Scoring",
+        "question": "Score every account by usage drop, billing problems, and open tickets, then return the top 10 accounts in a ranked risk list."
+      }
+    ],
+    "limits": {
+      "input": 100000,
+      "output": 16000,
+      "perResponse": 4800,
+      "timeoutMs": 180000,
+      "turns": 20,
+      "toolCalls": 64,
+      "parallel": 4,
+      "attempts": 1
+    },
+    "topK": 6,
+    "criteria": "At least as many correct answers, fewer combined tokens and lower median elapsed time at this and every larger measured size in the full grid."
+  },
+  "runs": [
+    {
+      "size": 12,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:47:58.573Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 8366.136,
+      "trace": [
+        {
+          "schemas": 12,
+          "elapsedMs": 2646.804,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 5.382
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 4.877
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 4.799
+            },
+            {
+              "name": "stripe.list_customers",
+              "ms": 4.722
+            }
+          ],
+          "usage": {
+            "input": 1585,
+            "output": 145,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 2155.232,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 4.093
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.531
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.363
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.253
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.912
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.77
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.716
+            }
+          ],
+          "usage": {
+            "input": 8701,
+            "output": 207,
+            "cached": 1536
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 3526.521,
+          "actions": [],
+          "usage": {
+            "input": 11765,
+            "output": 304,
+            "cached": 8576
+          }
+        }
+      ],
+      "usage": {
+        "input": 22051,
+        "output": 656,
+        "cached": 10112
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:48:06.988Z",
+      "match": false,
+      "differences": [
+        "atRiskAccountCount",
+        "revenueAtRiskUsd",
+        "accounts"
+      ],
+      "elapsedMs": 10034.597,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1387.575,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 1.477,
+              "query": "refunds Stripe Linear Slack accounts issues customers mrr arr threads",
+              "matches": [
+                "stripe.list_customers",
+                "stripe.list_refunds",
+                "linear.list_issues",
+                "slack.get_thread",
+                "stripe.list_subscriptions",
+                "stripe.list_invoices"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 29,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1920.249,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.225
+            },
+            {
+              "name": "stripe.list_refunds",
+              "ms": 0.924
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.878
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.855
+            }
+          ],
+          "usage": {
+            "input": 1184,
+            "output": 149,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1799.934,
+          "actions": [
+            {
+              "name": "slack.get_thread",
+              "ms": 1.345,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.169,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.112,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.068,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.292,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.222,
+              "error": true
+            }
+          ],
+          "usage": {
+            "input": 7944,
+            "output": 187,
+            "cached": 1152
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2377.947,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 0.563
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.462
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.436
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.417
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.214
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.18
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.161
+            }
+          ],
+          "usage": {
+            "input": 8194,
+            "output": 216,
+            "cached": 7808
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2533.67,
+          "actions": [],
+          "usage": {
+            "input": 9158,
+            "output": 279,
+            "cached": 8064
+          }
+        }
+      ],
+      "usage": {
+        "input": 27055,
+        "output": 860,
+        "cached": 17024
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:48:17.063Z",
+      "match": true,
+      "elapsedMs": 4915.475,
+      "trace": [
+        {
+          "schemas": 16,
+          "elapsedMs": 1340.198,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.264
+            }
+          ],
+          "usage": {
+            "input": 1686,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 2041.191,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 2.202
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.803
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.719
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.637
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.942
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.842
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.803
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.771
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.527
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.476
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.444
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.396
+            }
+          ],
+          "usage": {
+            "input": 2421,
+            "output": 277,
+            "cached": 1536
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1506.443,
+          "actions": [],
+          "usage": {
+            "input": 3759,
+            "output": 114,
+            "cached": 2304
+          }
+        }
+      ],
+      "usage": {
+        "input": 7866,
+        "output": 415,
+        "cached": 3840
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:48:21.982Z",
+      "match": true,
+      "elapsedMs": 5948.399,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1030.2,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.226,
+              "query": "GitHub pull requests CI checks Linear issues linked_issue open pull requests list issues checks",
+              "matches": [
+                "github.list_pull_requests",
+                "github.list_check_runs",
+                "linear.list_issues",
+                "github.list_commits",
+                "github.list_deployments",
+                "linear.get_issue"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 33,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1018.168,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.994
+            }
+          ],
+          "usage": {
+            "input": 1094,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2134.124,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.253
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.87
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.817
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.77
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.963
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.895
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.857
+            }
+          ],
+          "usage": {
+            "input": 1829,
+            "output": 203,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1752.183,
+          "actions": [],
+          "usage": {
+            "input": 3094,
+            "output": 114,
+            "cached": 1792
+          }
+        }
+      ],
+      "usage": {
+        "input": 6430,
+        "output": 374,
+        "cached": 2816
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:48:27.972Z",
+      "match": false,
+      "differences": [
+        "slackCorroborated"
+      ],
+      "elapsedMs": 9408.212,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 2971.364,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.181,
+              "query": "incident spike errors deployments slack commits production deploys fingerprints",
+              "matches": [
+                "telemetry.query_errors",
+                "github.get_commit",
+                "github.list_commits",
+                "github.list_deployments",
+                "slack.get_channel_history",
+                "slack.get_thread"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 27,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1515.66,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 3.105
+            },
+            {
+              "name": "slack.get_channel_history",
+              "ms": 2.5
+            }
+          ],
+          "usage": {
+            "input": 975,
+            "output": 133,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1551.725,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 1.806
+            },
+            {
+              "name": "slack.get_channel_history",
+              "ms": 1.556
+            }
+          ],
+          "usage": {
+            "input": 1707,
+            "output": 140,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1714.487,
+          "actions": [
+            {
+              "name": "github.get_commit",
+              "ms": 1.452
+            },
+            {
+              "name": "slack.get_channel_history",
+              "ms": 1.162
+            }
+          ],
+          "usage": {
+            "input": 2002,
+            "output": 101,
+            "cached": 1664
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1641.256,
+          "actions": [],
+          "usage": {
+            "input": 2206,
+            "output": 142,
+            "cached": 1920
+          }
+        }
+      ],
+      "usage": {
+        "input": 7344,
+        "output": 543,
+        "cached": 3584
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:48:37.385Z",
+      "match": true,
+      "elapsedMs": 4264.451,
+      "trace": [
+        {
+          "schemas": 24,
+          "elapsedMs": 1305.577,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 0.904
+            }
+          ],
+          "usage": {
+            "input": 2058,
+            "output": 57,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1472.734,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 2.174
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.821
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 1.741
+            }
+          ],
+          "usage": {
+            "input": 2618,
+            "output": 144,
+            "cached": 1920
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1475.712,
+          "actions": [],
+          "usage": {
+            "input": 3157,
+            "output": 135,
+            "cached": 2560
+          }
+        }
+      ],
+      "usage": {
+        "input": 7833,
+        "output": 336,
+        "cached": 4480
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:48:41.690Z",
+      "match": false,
+      "differences": [
+        "accountCount",
+        "ranked"
+      ],
+      "elapsedMs": 7438.988,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1026.264,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.18,
+              "query": "accounts invoices subscriptions telemetry linear issues customer data",
+              "matches": [
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues",
+                "stripe.get_customer",
+                "linear.get_team",
+                "linear.list_comments"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1952.318,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.454
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 2.121,
+              "error": true
+            }
+          ],
+          "usage": {
+            "input": 1021,
+            "output": 60,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1502.074,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.1,
+              "query": "telemetry usage prior_30d last_30d account_slug",
+              "matches": [
+                "telemetry.query_metrics",
+                "telemetry.get_error_group",
+                "telemetry.get_trace",
+                "telemetry.list_alerts",
+                "telemetry.list_services",
+                "telemetry.query_errors"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 5740,
+            "output": 30,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 13,
+          "elapsedMs": 1231.106,
+          "actions": [
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.359
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 1.937
+            }
+          ],
+          "usage": {
+            "input": 6196,
+            "output": 69,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 13,
+          "elapsedMs": 1710.219,
+          "actions": [],
+          "usage": {
+            "input": 9446,
+            "output": 159,
+            "cached": 6144
+          }
+        }
+      ],
+      "usage": {
+        "input": 22989,
+        "output": 343,
+        "cached": 6144
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:48:49.144Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 7341.732,
+      "trace": [
+        {
+          "schemas": 32,
+          "elapsedMs": 1051.22,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.914
+            }
+          ],
+          "usage": {
+            "input": 2565,
+            "output": 21,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 3948.696,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 3.63
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 3.286
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 3.232
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 3.156
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.496
+            }
+          ],
+          "usage": {
+            "input": 5947,
+            "output": 132,
+            "cached": 2432
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 2319.939,
+          "actions": [],
+          "usage": {
+            "input": 14261,
+            "output": 240,
+            "cached": 5888
+          }
+        }
+      ],
+      "usage": {
+        "input": 22773,
+        "output": 393,
+        "cached": 8320
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:48:56.533Z",
+      "match": false,
+      "differences": [
+        "refundedAccountCount",
+        "revenueAtRiskUsd",
+        "accounts"
+      ],
+      "elapsedMs": 7898.484,
+      "trace": [
+        {
+          "schemas": 64,
+          "elapsedMs": 1167.414,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 0.705
+            }
+          ],
+          "usage": {
+            "input": 4282,
+            "output": 61,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1176.211,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 4.481
+            }
+          ],
+          "usage": {
+            "input": 4757,
+            "output": 21,
+            "cached": 4224
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1369.458,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.545
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 2.153
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 2.105
+            }
+          ],
+          "usage": {
+            "input": 8139,
+            "output": 92,
+            "cached": 4608
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1837.496,
+          "actions": [
+            {
+              "name": "slack.get_thread",
+              "ms": 1.405
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.161
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.086
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1
+            }
+          ],
+          "usage": {
+            "input": 10903,
+            "output": 143,
+            "cached": 8064
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 2297.97,
+          "actions": [],
+          "usage": {
+            "input": 11344,
+            "output": 246,
+            "cached": 10752
+          }
+        }
+      ],
+      "usage": {
+        "input": 39425,
+        "output": 563,
+        "cached": 27648
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:49:04.444Z",
+      "match": false,
+      "differences": [
+        "atRiskAccountCount",
+        "revenueAtRiskUsd",
+        "accounts"
+      ],
+      "elapsedMs": 6932.246,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1167.672,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 2.061,
+              "query": "refunds Stripe Linear Slack accounts issues customers mrr arr threads",
+              "matches": [
+                "stripe.get_customer",
+                "stripe.list_customers",
+                "stripe.list_refunds",
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 29,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1517.139,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 2.647
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.893
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.827
+            }
+          ],
+          "usage": {
+            "input": 1119,
+            "output": 130,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1990.852,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.731
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.464
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.424
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.395
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.399
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.327
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.297
+            }
+          ],
+          "usage": {
+            "input": 4010,
+            "output": 166,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2242.069,
+          "actions": [],
+          "usage": {
+            "input": 4812,
+            "output": 283,
+            "cached": 3968
+          }
+        }
+      ],
+      "usage": {
+        "input": 10516,
+        "output": 608,
+        "cached": 4992
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:49:11.432Z",
+      "match": true,
+      "elapsedMs": 5480.386,
+      "trace": [
+        {
+          "schemas": 96,
+          "elapsedMs": 1056.709,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.477
+            }
+          ],
+          "usage": {
+            "input": 5842,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 2624.446,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.524
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.267
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.213
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.185
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.747
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.663
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.634
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.608
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.39
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.344
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.303
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.277
+            }
+          ],
+          "usage": {
+            "input": 6577,
+            "output": 277,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 1785.424,
+          "actions": [],
+          "usage": {
+            "input": 7915,
+            "output": 133,
+            "cached": 5760
+          }
+        }
+      ],
+      "usage": {
+        "input": 20334,
+        "output": 434,
+        "cached": 5760
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:49:16.915Z",
+      "match": true,
+      "elapsedMs": 6378.344,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1063.98,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.888,
+              "query": "GitHub pull requests CI checks Linear issues linked_issue open pull requests list issues",
+              "matches": [
+                "github.list_pull_requests",
+                "github.get_pull_request",
+                "github.list_check_runs",
+                "linear.list_issues",
+                "github.list_reviews",
+                "github.list_commits"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 32,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1243.08,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.608
+            }
+          ],
+          "usage": {
+            "input": 1065,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2187.093,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.477
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 2.188
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 2.143
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 2.117
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.337
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.253
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.224
+            }
+          ],
+          "usage": {
+            "input": 1800,
+            "output": 203,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1872.82,
+          "actions": [],
+          "usage": {
+            "input": 3066,
+            "output": 114,
+            "cached": 1664
+          }
+        }
+      ],
+      "usage": {
+        "input": 6344,
+        "output": 373,
+        "cached": 2688
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:49:23.335Z",
+      "match": true,
+      "elapsedMs": 5753.476,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 985.263,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.089,
+              "query": "incident spike deployment slack errors commits production deploys fingerprints",
+              "matches": [
+                "telemetry.query_errors",
+                "github.list_commits",
+                "github.list_deployments",
+                "slack.get_channel_history",
+                "slack.get_thread",
+                "slack.search_messages"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 27,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1708.981,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 2.673
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 2.161
+            },
+            {
+              "name": "github.list_deployments",
+              "ms": 2.095
+            }
+          ],
+          "usage": {
+            "input": 1013,
+            "output": 159,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1372.741,
+          "actions": [
+            {
+              "name": "github.list_commits",
+              "ms": 2.956
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 2.697
+            }
+          ],
+          "usage": {
+            "input": 2063,
+            "output": 75,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1675.321,
+          "actions": [],
+          "usage": {
+            "input": 2537,
+            "output": 136,
+            "cached": 1920
+          }
+        }
+      ],
+      "usage": {
+        "input": 6067,
+        "output": 397,
+        "cached": 1920
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:49:29.092Z",
+      "match": true,
+      "elapsedMs": 4596.802,
+      "trace": [
+        {
+          "schemas": 16,
+          "elapsedMs": 1291.359,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 0.599
+            }
+          ],
+          "usage": {
+            "input": 1727,
+            "output": 57,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1644.282,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 1.728
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.428
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.327
+            },
+            {
+              "name": "github.list_commits",
+              "ms": 1.294
+            }
+          ],
+          "usage": {
+            "input": 2287,
+            "output": 184,
+            "cached": 1664
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1651.248,
+          "actions": [],
+          "usage": {
+            "input": 2868,
+            "output": 144,
+            "cached": 2176
+          }
+        }
+      ],
+      "usage": {
+        "input": 6882,
+        "output": 385,
+        "cached": 3840
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:49:33.723Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 9832.02,
+      "trace": [
+        {
+          "schemas": 24,
+          "elapsedMs": 864.237,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.911
+            }
+          ],
+          "usage": {
+            "input": 2190,
+            "output": 21,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1278.684,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 1.632
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 1.494
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 1.457
+            }
+          ],
+          "usage": {
+            "input": 5572,
+            "output": 82,
+            "cached": 2048
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 5643.157,
+          "actions": [
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.71
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.041
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 1.982
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 1.961
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.337
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.294
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.27
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.251
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.268
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.243
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.223
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.204
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.243
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.215
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.196
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.177
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.871
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.849
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.83
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.81
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.096
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.076
+            }
+          ],
+          "usage": {
+            "input": 10669,
+            "output": 747,
+            "cached": 5504
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 2021.296,
+          "actions": [],
+          "usage": {
+            "input": 12159,
+            "output": 151,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 30590,
+        "output": 1001,
+        "cached": 7552
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:49:43.493Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 5220.335,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 826.491,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 1.459,
+              "query": "accounts telemetry invoices subscriptions linear issues customer data",
+              "matches": [
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues",
+                "stripe.get_customer",
+                "stripe.list_invoices",
+                "stripe.list_subscriptions"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1329.191,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.038
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 1.738
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 1.707
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 1.69
+            }
+          ],
+          "usage": {
+            "input": 1108,
+            "output": 100,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1340.482,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.541
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.467
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.45
+            }
+          ],
+          "usage": {
+            "input": 8669,
+            "output": 82,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1713.693,
+          "actions": [],
+          "usage": {
+            "input": 9034,
+            "output": 157,
+            "cached": 8576
+          }
+        }
+      ],
+      "usage": {
+        "input": 19397,
+        "output": 364,
+        "cached": 9600
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:49:48.747Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 10350.754,
+      "trace": [
+        {
+          "schemas": 32,
+          "elapsedMs": 1076.601,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 0.604
+            }
+          ],
+          "usage": {
+            "input": 2554,
+            "output": 61,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 1692.319,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.519
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.405
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.378
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.36
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.153
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.126
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.112
+            }
+          ],
+          "usage": {
+            "input": 3029,
+            "output": 166,
+            "cached": 2432
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 2824.371,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 0.813
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.598
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.57
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.552
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.379
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.351
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.326
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.299
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.333
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.273
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.234
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.216
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.117
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.088
+            }
+          ],
+          "usage": {
+            "input": 3831,
+            "output": 471,
+            "cached": 2944
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 1948.341,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 4.01
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.795
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.755
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 3.728
+            }
+          ],
+          "usage": {
+            "input": 4923,
+            "output": 128,
+            "cached": 3712
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 2786.47,
+          "actions": [],
+          "usage": {
+            "input": 6690,
+            "output": 326,
+            "cached": 4864
+          }
+        }
+      ],
+      "usage": {
+        "input": 21027,
+        "output": 1152,
+        "cached": 13952
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:49:59.099Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 10388.502,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1060.449,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.582,
+              "query": "refunds Stripe Linear Slack accounts mrr arr issues threads",
+              "matches": [
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues",
+                "slack.get_thread",
+                "stripe.list_refunds",
+                "stripe.get_customer"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 28,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1321.65,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 1.96
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.404
+            }
+          ],
+          "usage": {
+            "input": 1078,
+            "output": 100,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1988.804,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.135
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.819
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.773
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.747
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.261
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.206
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.181
+            }
+          ],
+          "usage": {
+            "input": 6324,
+            "output": 166,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1984.439,
+          "actions": [
+            {
+              "name": "slack.get_thread",
+              "ms": 1.325,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.19,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.155,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.135,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.287,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.241,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.216,
+              "error": true
+            }
+          ],
+          "usage": {
+            "input": 7126,
+            "output": 285,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1438.972,
+          "actions": [
+            {
+              "name": "linear.search_issues",
+              "ms": 2.445
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 2.099
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 2.055
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 2.028
+            }
+          ],
+          "usage": {
+            "input": 7482,
+            "output": 124,
+            "cached": 6272
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2568.343,
+          "actions": [],
+          "usage": {
+            "input": 8792,
+            "output": 322,
+            "cached": 7424
+          }
+        }
+      ],
+      "usage": {
+        "input": 31377,
+        "output": 1025,
+        "cached": 14720
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:50:09.531Z",
+      "match": true,
+      "elapsedMs": 5739.735,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1153.949,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.201,
+              "query": "GitHub pull requests CI checks Linear issues linked_issue open pull requests list issues checks",
+              "matches": [
+                "github.list_pull_requests",
+                "github.get_pull_request",
+                "github.list_check_runs",
+                "linear.list_issues",
+                "github.list_reviews",
+                "github.list_commits"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 33,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1444.895,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.543
+            }
+          ],
+          "usage": {
+            "input": 1066,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1575.652,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.989
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.816
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.77
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.745
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.353
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.315
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.297
+            }
+          ],
+          "usage": {
+            "input": 1801,
+            "output": 203,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1558.023,
+          "actions": [],
+          "usage": {
+            "input": 3066,
+            "output": 114,
+            "cached": 1664
+          }
+        }
+      ],
+      "usage": {
+        "input": 6346,
+        "output": 374,
+        "cached": 2688
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:50:15.274Z",
+      "match": true,
+      "elapsedMs": 5096.128,
+      "trace": [
+        {
+          "schemas": 64,
+          "elapsedMs": 1119.494,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 0.811
+            }
+          ],
+          "usage": {
+            "input": 4120,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 2234.486,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.814
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.616
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.564
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.54
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.996
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.921
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.881
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.86
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.427
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.37
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.305
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.274
+            }
+          ],
+          "usage": {
+            "input": 4855,
+            "output": 277,
+            "cached": 3968
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1727.313,
+          "actions": [],
+          "usage": {
+            "input": 6193,
+            "output": 114,
+            "cached": 4736
+          }
+        }
+      ],
+      "usage": {
+        "input": 15168,
+        "output": 415,
+        "cached": 8704
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:50:20.417Z",
+      "match": true,
+      "elapsedMs": 5672.172,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1186.448,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.413,
+              "query": "incident spike deployment slack errors commits production deploys fingerprints incidents channel",
+              "matches": [
+                "slack.get_channel_history",
+                "slack.list_channels",
+                "slack.get_thread",
+                "slack.search_messages",
+                "telemetry.query_errors",
+                "github.get_commit"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 29,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1365.383,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 1.545
+            },
+            {
+              "name": "slack.list_channels",
+              "ms": 1.318
+            }
+          ],
+          "usage": {
+            "input": 888,
+            "output": 91,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1627.446,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 1.356
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.202
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.166
+            }
+          ],
+          "usage": {
+            "input": 1598,
+            "output": 134,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1485.47,
+          "actions": [],
+          "usage": {
+            "input": 2208,
+            "output": 117,
+            "cached": 1536
+          }
+        }
+      ],
+      "usage": {
+        "input": 5148,
+        "output": 371,
+        "cached": 1536
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:50:26.096Z",
+      "match": true,
+      "elapsedMs": 5286.161,
+      "trace": [
+        {
+          "schemas": 96,
+          "elapsedMs": 1335.794,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 0.933
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.752
+            }
+          ],
+          "usage": {
+            "input": 5883,
+            "output": 105,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 1924.802,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 1.977
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 1.756
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 1.698
+            }
+          ],
+          "usage": {
+            "input": 6741,
+            "output": 131,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 2008.525,
+          "actions": [],
+          "usage": {
+            "input": 7409,
+            "output": 156,
+            "cached": 6656
+          }
+        }
+      ],
+      "usage": {
+        "input": 20033,
+        "output": 392,
+        "cached": 6656
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:50:31.397Z",
+      "match": true,
+      "elapsedMs": 5687.034,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1044.04,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.202,
+              "query": "GitHub pull requests Linear issues CI checks linked_issue open pull requests list issues",
+              "matches": [
+                "github.list_pull_requests",
+                "github.list_check_runs",
+                "linear.list_issues",
+                "github.list_deployments",
+                "stripe.list_customers",
+                "stripe.list_invoices"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 32,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1476.721,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 2.966
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 2.383
+            }
+          ],
+          "usage": {
+            "input": 1112,
+            "output": 80,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1498.804,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.593
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.452
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.407
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.387
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.139
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.101
+            }
+          ],
+          "usage": {
+            "input": 2900,
+            "output": 163,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1656.68,
+          "actions": [],
+          "usage": {
+            "input": 3273,
+            "output": 114,
+            "cached": 2816
+          }
+        }
+      ],
+      "usage": {
+        "input": 7698,
+        "output": 389,
+        "cached": 3840
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:50:37.090Z",
+      "match": true,
+      "elapsedMs": 3823.919,
+      "trace": [
+        {
+          "schemas": 12,
+          "elapsedMs": 925.817,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 1.019
+            }
+          ],
+          "usage": {
+            "input": 1423,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1553.955,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.294
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.911
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.818
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.785
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.788
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.728
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.685
+            }
+          ],
+          "usage": {
+            "input": 2158,
+            "output": 203,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1333.489,
+          "actions": [],
+          "usage": {
+            "input": 3423,
+            "output": 114,
+            "cached": 1280
+          }
+        }
+      ],
+      "usage": {
+        "input": 7004,
+        "output": 341,
+        "cached": 1280
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:50:40.947Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 5688.425,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1038.07,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.37,
+              "query": "refunds Linear issues Stripe customers Slack threads accounts ARR mrr_usd labels priority open high-priority bugs churn risk",
+              "matches": [
+                "stripe.get_customer",
+                "linear.list_issues",
+                "stripe.list_refunds",
+                "linear.get_issue",
+                "linear.search_issues",
+                "stripe.list_customers"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 40,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1247.959,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 2.456
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.929
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.828
+            },
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.772
+            }
+          ],
+          "usage": {
+            "input": 1130,
+            "output": 149,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1218.021,
+          "actions": [
+            {
+              "name": "linear.search_issues",
+              "ms": 0.909
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 0.825
+            }
+          ],
+          "usage": {
+            "input": 8250,
+            "output": 108,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2174.415,
+          "actions": [],
+          "usage": {
+            "input": 10213,
+            "output": 268,
+            "cached": 8192
+          }
+        }
+      ],
+      "usage": {
+        "input": 20168,
+        "output": 565,
+        "cached": 10240
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:50:46.641Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 6606.7,
+      "trace": [
+        {
+          "schemas": 24,
+          "elapsedMs": 1380.109,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 1.136
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.972
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.933
+            }
+          ],
+          "usage": {
+            "input": 2179,
+            "output": 127,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1301.302,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.319
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.934
+            }
+          ],
+          "usage": {
+            "input": 5067,
+            "output": 60,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1732.731,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 1.061
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.898
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.836
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.814
+            }
+          ],
+          "usage": {
+            "input": 9757,
+            "output": 157,
+            "cached": 2048
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 2155.512,
+          "actions": [],
+          "usage": {
+            "input": 11553,
+            "output": 280,
+            "cached": 9600
+          }
+        }
+      ],
+      "usage": {
+        "input": 28556,
+        "output": 624,
+        "cached": 11648
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:50:53.281Z",
+      "match": true,
+      "elapsedMs": 6331.213,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1800.973,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.377,
+              "query": "GitHub pull requests CI checks Linear issues linked_issue open pull requests stale issues",
+              "matches": [
+                "github.get_pull_request",
+                "github.list_pull_requests",
+                "github.list_check_runs",
+                "linear.list_issues",
+                "linear.get_issue",
+                "linear.search_issues"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 32,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1116.022,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 5.633
+            }
+          ],
+          "usage": {
+            "input": 983,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1794.686,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.569
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.453
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.428
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.41
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.421
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.393
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.376
+            }
+          ],
+          "usage": {
+            "input": 1718,
+            "output": 203,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1605.549,
+          "actions": [],
+          "usage": {
+            "input": 2983,
+            "output": 114,
+            "cached": 1664
+          }
+        }
+      ],
+      "usage": {
+        "input": 6097,
+        "output": 373,
+        "cached": 1664
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:50:59.624Z",
+      "match": true,
+      "elapsedMs": 4833.616,
+      "trace": [
+        {
+          "schemas": 32,
+          "elapsedMs": 1126.143,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 0.826
+            }
+          ],
+          "usage": {
+            "input": 2392,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 2277.551,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.744
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.467
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.437
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.418
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.333
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.31
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.291
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.271
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.279
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.251
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.234
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.223
+            }
+          ],
+          "usage": {
+            "input": 3127,
+            "output": 277,
+            "cached": 2304
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 1409.646,
+          "actions": [],
+          "usage": {
+            "input": 4465,
+            "output": 114,
+            "cached": 3072
+          }
+        }
+      ],
+      "usage": {
+        "input": 9984,
+        "output": 415,
+        "cached": 5376
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:51:04.487Z",
+      "match": true,
+      "elapsedMs": 4468.64,
+      "trace": [
+        {
+          "schemas": 64,
+          "elapsedMs": 1203.703,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 7.469
+            }
+          ],
+          "usage": {
+            "input": 4161,
+            "output": 57,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1772.193,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 2.864
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 2.644
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 2.618
+            }
+          ],
+          "usage": {
+            "input": 4721,
+            "output": 144,
+            "cached": 4096
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1473.404,
+          "actions": [],
+          "usage": {
+            "input": 5260,
+            "output": 132,
+            "cached": 4608
+          }
+        }
+      ],
+      "usage": {
+        "input": 14142,
+        "output": 333,
+        "cached": 8704
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:08.961Z",
+      "match": true,
+      "elapsedMs": 5748.497,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1150.141,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.88,
+              "query": "incident spike deployment slack commit error group production deploy search",
+              "matches": [
+                "slack.search_messages",
+                "telemetry.get_error_group",
+                "telemetry.query_errors",
+                "github.get_commit",
+                "github.list_commits",
+                "github.list_deployments"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 27,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1314.803,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 0.689
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.534
+            }
+          ],
+          "usage": {
+            "input": 983,
+            "output": 105,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1482.755,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 0.883
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 0.58
+            }
+          ],
+          "usage": {
+            "input": 1841,
+            "output": 102,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1794.135,
+          "actions": [],
+          "usage": {
+            "input": 2183,
+            "output": 133,
+            "cached": 1792
+          }
+        }
+      ],
+      "usage": {
+        "input": 5461,
+        "output": 367,
+        "cached": 1792
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:51:14.765Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 3661.219,
+      "trace": [
+        {
+          "schemas": 96,
+          "elapsedMs": 1520.132,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 3.267
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 3.029
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.988
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.967
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 1.86
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 1.804
+            }
+          ],
+          "usage": {
+            "input": 6015,
+            "output": 145,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 2129.059,
+          "actions": [],
+          "usage": {
+            "input": 24645,
+            "output": 268,
+            "cached": 5888
+          }
+        }
+      ],
+      "usage": {
+        "input": 30660,
+        "output": 413,
+        "cached": 5888
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:18.432Z",
+      "match": false,
+      "differences": [
+        "accountCount",
+        "ranked"
+      ],
+      "elapsedMs": 5753.977,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1058.715,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.44,
+              "query": "accounts customer telemetry invoices subscriptions linear issues list",
+              "matches": [
+                "linear.list_issues",
+                "linear.list_comments",
+                "linear.list_labels",
+                "linear.list_projects",
+                "stripe.list_invoices",
+                "stripe.list_subscriptions"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1264.744,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.246
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 2.008
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 1.963
+            },
+            {
+              "name": "linear.list_labels",
+              "ms": 1.935
+            }
+          ],
+          "usage": {
+            "input": 1101,
+            "output": 96,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1585.2,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 1.852
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.551
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.498
+            }
+          ],
+          "usage": {
+            "input": 6428,
+            "output": 90,
+            "cached": 1152
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1827.904,
+          "actions": [],
+          "usage": {
+            "input": 13419,
+            "output": 150,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 21534,
+        "output": 361,
+        "cached": 1152
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:51:24.223Z",
+      "match": true,
+      "elapsedMs": 3775.085,
+      "trace": [
+        {
+          "schemas": 12,
+          "elapsedMs": 1183.028,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 1.028
+            }
+          ],
+          "usage": {
+            "input": 1464,
+            "output": 57,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1226.184,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 1.625
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.355
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.327
+            }
+          ],
+          "usage": {
+            "input": 2024,
+            "output": 153,
+            "cached": 1408
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1354.712,
+          "actions": [],
+          "usage": {
+            "input": 2563,
+            "output": 129,
+            "cached": 1920
+          }
+        }
+      ],
+      "usage": {
+        "input": 6051,
+        "output": 339,
+        "cached": 3328
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:28.002Z",
+      "match": true,
+      "elapsedMs": 5091.492,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 826.061,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.273,
+              "query": "incident spike deployment slack errors commits production deploys search",
+              "matches": [
+                "slack.search_messages",
+                "github.list_deployments",
+                "slack.get_thread",
+                "telemetry.query_errors",
+                "github.list_check_runs",
+                "telemetry.query_metrics"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 27,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1323.506,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 2.007
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.281
+            }
+          ],
+          "usage": {
+            "input": 1009,
+            "output": 105,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1499.963,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 0.682
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.538
+            }
+          ],
+          "usage": {
+            "input": 1867,
+            "output": 109,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1431.738,
+          "actions": [],
+          "usage": {
+            "input": 2427,
+            "output": 133,
+            "cached": 1792
+          }
+        }
+      ],
+      "usage": {
+        "input": 5757,
+        "output": 374,
+        "cached": 1792
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:51:33.128Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 4287.055,
+      "trace": [
+        {
+          "schemas": 16,
+          "elapsedMs": 1143.788,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 2.033
+            }
+          ],
+          "usage": {
+            "input": 1859,
+            "output": 21,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1322.175,
+          "actions": [
+            {
+              "name": "stripe.list_invoices",
+              "ms": 2.391
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 2.233
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 2.191
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 2.165
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.347
+            }
+          ],
+          "usage": {
+            "input": 5241,
+            "output": 132,
+            "cached": 1792
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1806.154,
+          "actions": [],
+          "usage": {
+            "input": 13555,
+            "output": 140,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 20655,
+        "output": 293,
+        "cached": 1792
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:37.419Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 7780.725,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 856.668,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.32,
+              "query": "accounts invoices subscriptions telemetry linear issues customer data",
+              "matches": [
+                "linear.get_issue",
+                "linear.list_issues",
+                "stripe.get_customer",
+                "stripe.list_invoices",
+                "stripe.list_subscriptions",
+                "telemetry.query_metrics"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1283.174,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 5.051
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 4.673
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 4.562
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 4.469
+            },
+            {
+              "name": "telemetry.query_metrics",
+              "ms": 0.5
+            }
+          ],
+          "usage": {
+            "input": 1156,
+            "output": 123,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 4153.733,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.929
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.258
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.214
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.188
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.661
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.56
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.535
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.514
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.331
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.275
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.25
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.23
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.263
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.231
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.209
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.188
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.287
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.26
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.24
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 3.221
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.375
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.3
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.26
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.227
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.426
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.4
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.383
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.361
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.259
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.23
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.207
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.187
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.233
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.214
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.193
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.171
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.239
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.203
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.188
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.163
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.214
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.188
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.163
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.147
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.87
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.301
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.28
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.265
+            }
+          ],
+          "usage": {
+            "input": 18057,
+            "output": 1027,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1451.514,
+          "actions": [],
+          "usage": {
+            "input": 23307,
+            "output": 139,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 43106,
+        "output": 1314,
+        "cached": 1024
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "incident-root-cause",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:51:45.238Z",
+      "match": true,
+      "elapsedMs": 4392.699,
+      "trace": [
+        {
+          "schemas": 32,
+          "elapsedMs": 1160.687,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 1.133
+            }
+          ],
+          "usage": {
+            "input": 2433,
+            "output": 57,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 1713.146,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 0.97
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.829
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 0.801
+            }
+          ],
+          "usage": {
+            "input": 2993,
+            "output": 144,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 32,
+          "elapsedMs": 1511.79,
+          "actions": [],
+          "usage": {
+            "input": 3532,
+            "output": 129,
+            "cached": 2304
+          }
+        }
+      ],
+      "usage": {
+        "input": 8958,
+        "output": 330,
+        "cached": 2304
+      },
+      "proxy": null
+    },
+    {
+      "size": 32,
+      "id": "incident-root-cause",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:49.635Z",
+      "match": true,
+      "elapsedMs": 7155.641,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1077.142,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.377,
+              "query": "incident spike deployment slack commit error group production deploy search",
+              "matches": [
+                "slack.search_messages",
+                "telemetry.get_error_group",
+                "telemetry.query_errors",
+                "github.get_commit",
+                "github.list_commits",
+                "github.list_deployments"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 454,
+            "output": 27,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1485.536,
+          "actions": [
+            {
+              "name": "telemetry.query_errors",
+              "ms": 1.353
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.895
+            }
+          ],
+          "usage": {
+            "input": 983,
+            "output": 105,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 3018.681,
+          "actions": [
+            {
+              "name": "github.list_deployments",
+              "ms": 0.948
+            },
+            {
+              "name": "github.get_commit",
+              "ms": 0.622
+            }
+          ],
+          "usage": {
+            "input": 1841,
+            "output": 102,
+            "cached": 1792
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1558.73,
+          "actions": [],
+          "usage": {
+            "input": 2183,
+            "output": 138,
+            "cached": 1792
+          }
+        }
+      ],
+      "usage": {
+        "input": 5461,
+        "output": 372,
+        "cached": 3584
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:51:56.831Z",
+      "match": false,
+      "differences": [
+        "accountCount",
+        "ranked"
+      ],
+      "elapsedMs": 8367.429,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 955.271,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.325,
+              "query": "accounts invoices subscriptions telemetry linear issues customer data",
+              "matches": [
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues",
+                "stripe.get_customer",
+                "linear.get_team",
+                "linear.list_comments"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1120.168,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 0.932
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 0.774
+            }
+          ],
+          "usage": {
+            "input": 1021,
+            "output": 65,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2780.434,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.022,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.665,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.61,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.577,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.333,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.276,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.223,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.201,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.238,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.209,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.191,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.152,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.234,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.2,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.178,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.149,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.12,
+              "error": true
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.091,
+              "error": true
+            }
+          ],
+          "usage": {
+            "input": 5738,
+            "output": 397,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 3493.648,
+          "actions": [],
+          "usage": {
+            "input": 6294,
+            "output": 165,
+            "cached": 5632
+          }
+        }
+      ],
+      "usage": {
+        "input": 13639,
+        "output": 652,
+        "cached": 5632
+      },
+      "proxy": null
+    },
+    {
+      "size": 64,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:52:05.206Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 6699.315,
+      "trace": [
+        {
+          "schemas": 64,
+          "elapsedMs": 1173.749,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 6.433
+            }
+          ],
+          "usage": {
+            "input": 4293,
+            "output": 25,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1265.923,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 6.102
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 5.975
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 5.96
+            }
+          ],
+          "usage": {
+            "input": 7392,
+            "output": 82,
+            "cached": 4224
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 2400.307,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.015
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.715
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.68
+            }
+          ],
+          "usage": {
+            "input": 12489,
+            "output": 82,
+            "cached": 7296
+          }
+        },
+        {
+          "schemas": 64,
+          "elapsedMs": 1823.37,
+          "actions": [],
+          "usage": {
+            "input": 12854,
+            "output": 160,
+            "cached": 12416
+          }
+        }
+      ],
+      "usage": {
+        "input": 37028,
+        "output": 349,
+        "cached": 23936
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:52:11.958Z",
+      "match": false,
+      "differences": [
+        "refundedAccountCount",
+        "atRiskAccountCount",
+        "revenueAtRiskUsd",
+        "accounts"
+      ],
+      "elapsedMs": 6636.426,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 2992.654,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.472,
+              "query": "refunds Stripe customers Linear issues Slack threads accounts ARR mrr_usd labels priority open high-priority bugs",
+              "matches": [
+                "stripe.get_customer",
+                "linear.list_issues",
+                "linear.get_issue",
+                "linear.list_labels",
+                "linear.search_issues",
+                "stripe.list_customers"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 38,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1197.65,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 3.745
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 3.477
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 3.432
+            },
+            {
+              "name": "linear.search_issues",
+              "ms": 3.405
+            }
+          ],
+          "usage": {
+            "input": 1078,
+            "output": 123,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1188.821,
+          "actions": [
+            {
+              "name": "linear.search_issues",
+              "ms": 1.084
+            }
+          ],
+          "usage": {
+            "input": 10816,
+            "output": 55,
+            "cached": 1024
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1244.754,
+          "actions": [],
+          "usage": {
+            "input": 12042,
+            "output": 68,
+            "cached": 10752
+          }
+        }
+      ],
+      "usage": {
+        "input": 24511,
+        "output": 284,
+        "cached": 11776
+      },
+      "proxy": null
+    },
+    {
+      "size": 96,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:52:18.604Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 8948.667,
+      "trace": [
+        {
+          "schemas": 96,
+          "elapsedMs": 1197.626,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 0.937
+            }
+          ],
+          "usage": {
+            "input": 6004,
+            "output": 61,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 1548.209,
+          "actions": [
+            {
+              "name": "stripe.get_customer",
+              "ms": 1.033
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.883
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.849
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.829
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.285
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.254
+            },
+            {
+              "name": "stripe.get_customer",
+              "ms": 0.23
+            }
+          ],
+          "usage": {
+            "input": 6479,
+            "output": 166,
+            "cached": 5888
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 2738.691,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 1.394
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.073
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.025
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.414
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.325
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.299
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.274
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.389
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.36
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.339
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.319
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.155
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.112
+            }
+          ],
+          "usage": {
+            "input": 7281,
+            "output": 471,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 1322.829,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 0.405
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.337
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.325
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.318
+            }
+          ],
+          "usage": {
+            "input": 8373,
+            "output": 128,
+            "cached": 6400
+          }
+        },
+        {
+          "schemas": 96,
+          "elapsedMs": 2108.408,
+          "actions": [],
+          "usage": {
+            "input": 10140,
+            "output": 283,
+            "cached": 8320
+          }
+        }
+      ],
+      "usage": {
+        "input": 38277,
+        "output": 1109,
+        "cached": 20608
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "enterprise-health-scoring",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:52:27.580Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 4306.153,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1261.719,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.199,
+              "query": "accounts customer billing invoices subscriptions telemetry linear issues open tickets",
+              "matches": [
+                "linear.list_issues",
+                "stripe.list_invoices",
+                "stripe.list_customers",
+                "stripe.list_subscriptions",
+                "telemetry.query_metrics",
+                "telemetry.query_errors"
+              ]
+            },
+            {
+              "name": "discover_tools",
+              "ms": 0.035,
+              "query": "list accounts customers mrr_usd stripe customer id",
+              "matches": [
+                "stripe.list_customers",
+                "stripe.list_invoices",
+                "stripe.list_subscriptions",
+                "stripe.list_refunds",
+                "github.list_check_runs",
+                "github.list_deployments"
+              ]
+            },
+            {
+              "name": "discover_tools",
+              "ms": 0.038,
+              "query": "telemetry usage prior_30d last_30d api_requests account_slug",
+              "matches": [
+                "telemetry.query_metrics",
+                "github.list_pull_requests",
+                "telemetry.query_errors",
+                "stripe.list_customers",
+                "github.list_check_runs",
+                "stripe.list_subscriptions"
+              ]
+            },
+            {
+              "name": "discover_tools",
+              "ms": 0.034,
+              "query": "linear issues priority labels open status account slug",
+              "matches": [
+                "linear.list_issues",
+                "stripe.list_customers",
+                "stripe.list_subscriptions",
+                "github.list_pull_requests",
+                "stripe.list_invoices",
+                "telemetry.query_metrics"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 586,
+            "output": 118,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 11,
+          "elapsedMs": 1250.697,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 2.541
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.955
+            }
+          ],
+          "usage": {
+            "input": 1843,
+            "output": 58,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 11,
+          "elapsedMs": 1783.244,
+          "actions": [],
+          "usage": {
+            "input": 10760,
+            "output": 230,
+            "cached": 1792
+          }
+        }
+      ],
+      "usage": {
+        "input": 13189,
+        "output": 406,
+        "cached": 1792
+      },
+      "proxy": null
+    },
+    {
+      "size": 12,
+      "id": "enterprise-health-scoring",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:52:31.897Z",
+      "match": false,
+      "differences": [
+        "ranked"
+      ],
+      "elapsedMs": 3984.232,
+      "trace": [
+        {
+          "schemas": 12,
+          "elapsedMs": 995.807,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 0.707
+            }
+          ],
+          "usage": {
+            "input": 1596,
+            "output": 21,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1295.665,
+          "actions": [
+            {
+              "name": "linear.list_issues",
+              "ms": 2.509
+            },
+            {
+              "name": "stripe.list_invoices",
+              "ms": 2.272
+            },
+            {
+              "name": "stripe.list_subscriptions",
+              "ms": 2.243
+            }
+          ],
+          "usage": {
+            "input": 4978,
+            "output": 82,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 12,
+          "elapsedMs": 1681.936,
+          "actions": [],
+          "usage": {
+            "input": 10075,
+            "output": 138,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 16649,
+        "output": 241,
+        "cached": 0
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "q4-churn-refund-audit",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:52:35.911Z",
+      "match": false,
+      "differences": [
+        "atRiskAccountCount",
+        "revenueAtRiskUsd",
+        "accounts"
+      ],
+      "elapsedMs": 10230.106,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1224.634,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.142,
+              "query": "refunds Linear issues Stripe customers Slack threads accounts ARR mrr_usd labels priority open high-priority bugs",
+              "matches": [
+                "stripe.get_customer",
+                "linear.list_issues",
+                "linear.get_issue",
+                "stripe.list_customers",
+                "stripe.list_refunds",
+                "slack.get_thread"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 575,
+            "output": 38,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1624.408,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 2.078
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.639
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 1.579
+            },
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.553
+            },
+            {
+              "name": "stripe.list_customers",
+              "ms": 0.283
+            },
+            {
+              "name": "stripe.list_customers",
+              "ms": 0.181
+            }
+          ],
+          "usage": {
+            "input": 1133,
+            "output": 201,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1710.079,
+          "actions": [
+            {
+              "name": "slack.get_thread",
+              "ms": 0.861,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.567,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.443,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.415,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.248,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.197,
+              "error": true
+            },
+            {
+              "name": "slack.get_thread",
+              "ms": 0.177,
+              "error": true
+            }
+          ],
+          "usage": {
+            "input": 8305,
+            "output": 229,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 3381.602,
+          "actions": [
+            {
+              "name": "linear.get_issue",
+              "ms": 1.857
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 1.264
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 1.205
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 1.182
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.389
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.348
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.328
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.31
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.19
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.157
+            }
+          ],
+          "usage": {
+            "input": 8605,
+            "output": 209,
+            "cached": 8192
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 2267.426,
+          "actions": [],
+          "usage": {
+            "input": 10245,
+            "output": 292,
+            "cached": 0
+          }
+        }
+      ],
+      "usage": {
+        "input": 28863,
+        "output": 969,
+        "cached": 8192
+      },
+      "proxy": null
+    },
+    {
+      "size": 16,
+      "id": "q4-churn-refund-audit",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:52:46.150Z",
+      "match": false,
+      "differences": [
+        "revenueAtRiskUsd"
+      ],
+      "elapsedMs": 6482.64,
+      "trace": [
+        {
+          "schemas": 16,
+          "elapsedMs": 944.311,
+          "actions": [
+            {
+              "name": "stripe.list_refunds",
+              "ms": 0.967
+            }
+          ],
+          "usage": {
+            "input": 1848,
+            "output": 61,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1656.956,
+          "actions": [
+            {
+              "name": "stripe.list_customers",
+              "ms": 1.02
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.93
+            },
+            {
+              "name": "linear.list_issues",
+              "ms": 0.915
+            }
+          ],
+          "usage": {
+            "input": 2323,
+            "output": 87,
+            "cached": 1792
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 1695.263,
+          "actions": [
+            {
+              "name": "slack.search_messages",
+              "ms": 1.422
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.048
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1.02
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 1
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.417
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.36
+            },
+            {
+              "name": "slack.search_messages",
+              "ms": 0.338
+            }
+          ],
+          "usage": {
+            "input": 8884,
+            "output": 210,
+            "cached": 2176
+          }
+        },
+        {
+          "schemas": 16,
+          "elapsedMs": 2161.929,
+          "actions": [],
+          "usage": {
+            "input": 11951,
+            "output": 312,
+            "cached": 8832
+          }
+        }
+      ],
+      "usage": {
+        "input": 25006,
+        "output": 670,
+        "cached": 12800
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "pr-velocity-stale-triage",
+      "mode": "static",
+      "startedAt": "2026-12-28T01:52:52.670Z",
+      "match": true,
+      "elapsedMs": 4250.896,
+      "trace": [
+        {
+          "schemas": 24,
+          "elapsedMs": 1028.229,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 0.654
+            }
+          ],
+          "usage": {
+            "input": 2017,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1842.607,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 1.048
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.802
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.759
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.738
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.424
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.382
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.364
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.328
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.344
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.295
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.277
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.262
+            }
+          ],
+          "usage": {
+            "input": 2752,
+            "output": 277,
+            "cached": 1920
+          }
+        },
+        {
+          "schemas": 24,
+          "elapsedMs": 1371.809,
+          "actions": [],
+          "usage": {
+            "input": 4090,
+            "output": 114,
+            "cached": 2688
+          }
+        }
+      ],
+      "usage": {
+        "input": 8859,
+        "output": 415,
+        "cached": 4608
+      },
+      "proxy": null
+    },
+    {
+      "size": 24,
+      "id": "pr-velocity-stale-triage",
+      "mode": "dynamic",
+      "startedAt": "2026-12-28T01:52:56.926Z",
+      "match": true,
+      "elapsedMs": 5064.488,
+      "trace": [
+        {
+          "schemas": 1,
+          "elapsedMs": 1002.352,
+          "actions": [
+            {
+              "name": "discover_tools",
+              "ms": 0.203,
+              "query": "GitHub pull requests Linear issues CI checks linked_issue open pull requests",
+              "matches": [
+                "github.get_pull_request",
+                "github.list_pull_requests",
+                "github.list_check_runs",
+                "linear.get_issue",
+                "linear.list_issues",
+                "linear.search_issues"
+              ]
+            }
+          ],
+          "usage": {
+            "input": 413,
+            "output": 30,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 918.08,
+          "actions": [
+            {
+              "name": "github.list_pull_requests",
+              "ms": 3.551
+            }
+          ],
+          "usage": {
+            "input": 981,
+            "output": 24,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1841.389,
+          "actions": [
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.678
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.467
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.431
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.406
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.386
+            },
+            {
+              "name": "github.list_check_runs",
+              "ms": 0.359
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.331
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.315
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.305
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.283
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.259
+            },
+            {
+              "name": "linear.get_issue",
+              "ms": 0.227
+            }
+          ],
+          "usage": {
+            "input": 1716,
+            "output": 277,
+            "cached": 0
+          }
+        },
+        {
+          "schemas": 7,
+          "elapsedMs": 1289.018,
+          "actions": [],
+          "usage": {
+            "input": 3054,
+            "output": 133,
+            "cached": 1664
+          }
+        }
+      ],
+      "usage": {
+        "input": 6164,
+        "output": 464,
+        "cached": 1664
+      },
+      "proxy": null
+    }
+  ],
+  "startedAt": "2026-12-28T01:47:58.540Z",
+  "revision": "7faf0e93735c6b11c95a91bea0f0a4585a72ec5d",
+  "budgetUsd": 2
+}

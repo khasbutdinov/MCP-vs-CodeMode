@@ -1,0 +1,166 @@
+{
+  "grid": [
+    {
+      "size": 12,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 51755,
+        "output": 1577,
+        "tokens": 53332,
+        "ms": 3904.0755,
+        "rounds": 12,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 2,
+        "n": 4,
+        "input": 53699,
+        "output": 2029,
+        "tokens": 55728,
+        "ms": 5389.263,
+        "rounds": 16,
+        "searches": 7
+      },
+      "quality": true,
+      "lowerTokens": false,
+      "faster": false
+    },
+    {
+      "size": 16,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 60409,
+        "output": 1763,
+        "tokens": 62172,
+        "ms": 4756.1385,
+        "rounds": 13,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 2,
+        "n": 4,
+        "input": 84466,
+        "output": 3054,
+        "tokens": 87520,
+        "ms": 6864.562,
+        "rounds": 17,
+        "searches": 4
+      },
+      "quality": true,
+      "lowerTokens": false,
+      "faster": false
+    },
+    {
+      "size": 24,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 75838,
+        "output": 2376,
+        "tokens": 78214,
+        "ms": 5435.5755,
+        "rounds": 14,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 1,
+        "n": 4,
+        "input": 53073,
+        "output": 1936,
+        "tokens": 55009,
+        "ms": 5454.38,
+        "rounds": 17,
+        "searches": 4
+      },
+      "quality": false,
+      "lowerTokens": true,
+      "faster": false
+    },
+    {
+      "size": 32,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 62742,
+        "output": 2290,
+        "tokens": 65032,
+        "ms": 6087.674,
+        "rounds": 14,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 2,
+        "n": 4,
+        "input": 65924,
+        "output": 2113,
+        "tokens": 68037,
+        "ms": 7297.3145,
+        "rounds": 19,
+        "searches": 5
+      },
+      "quality": true,
+      "lowerTokens": false,
+      "faster": false
+    },
+    {
+      "size": 64,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 105763,
+        "output": 1660,
+        "tokens": 107423,
+        "ms": 5897.7215,
+        "rounds": 15,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 2,
+        "n": 4,
+        "input": 35962,
+        "output": 2001,
+        "tokens": 37963,
+        "ms": 6340.3715,
+        "rounds": 16,
+        "searches": 4
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    },
+    {
+      "size": 96,
+      "static": {
+        "matches": 2,
+        "n": 4,
+        "input": 109304,
+        "output": 2348,
+        "tokens": 111652,
+        "ms": 5383.2735,
+        "rounds": 13,
+        "searches": 0
+      },
+      "dynamic": {
+        "matches": 2,
+        "n": 4,
+        "input": 57537,
+        "output": 1389,
+        "tokens": 58926,
+        "ms": 6066.1605,
+        "rounds": 16,
+        "searches": 4
+      },
+      "quality": true,
+      "lowerTokens": true,
+      "faster": false
+    }
+  ],
+  "thresholds": {
+    "tokens": 64,
+    "time": null,
+    "both": null
+  },
+  "uncachedUsd": 0.722766
+}
